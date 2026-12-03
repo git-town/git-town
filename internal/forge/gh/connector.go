@@ -31,6 +31,7 @@ var (
 type Connector struct {
 	Backend        subshelldomain.Querier
 	BrowserEnabled browserdomain.BrowserEnabled
+	FinalMessages  stringslice.Collector
 	Frontend       subshelldomain.Runner
 	Log            print.Logger
 }
@@ -48,25 +49,21 @@ func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error 
 	}
 	if hasBody {
 		if data.Interactive.IsEnabled() {
-			bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
-			if err != nil {
-				return err
+			var bodyFilePath string
+			var err error
+			bodyFilePath, err = createProposalFile(body)
+			if err == nil {
+				defer func() {
+					_ = os.Remove(bodyFilePath)
+				}()
+				args = append(args, "--body-file="+bodyFilePath, "--editor")
+				goto InteractiveSetupDone
 			}
-			defer func() {
-				_ = os.Remove(bodyFile.Name())
-			}()
-			if _, err := bodyFile.WriteString(body.String()); err != nil {
-				_ = bodyFile.Close()
-				return err
-			}
-			if err := bodyFile.Close(); err != nil {
-				return err
-			}
-			args = append(args, "--body-file="+bodyFile.Name(), "--editor")
-		} else {
-			args = append(args, "--body="+body.String())
+			self.FinalMessages.Addf(messages.ProposeCannotCreateTempFile, err.Error())
 		}
+		args = append(args, "--body="+body.String())
 	}
+InteractiveSetupDone:
 	infoMissing := !hasTitle || !hasBody
 	if infoMissing && data.Interactive.IsDisabled() {
 		args = append(args, "--fill")
@@ -256,6 +253,24 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 		}
 	}
 	return result
+}
+
+// createProposalFile creates the temporary file needed for creating a proposal interactively
+func createProposalFile(body gitdomain.ProposalBody) (filename string, err error) { //nolint:nonamedreturns
+	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
+	if err != nil {
+		return "", err
+	}
+	if _, err := bodyFile.WriteString(body.String()); err != nil {
+		_ = bodyFile.Close()
+		_ = os.Remove(bodyFile.Name())
+		return "", err
+	}
+	if err := bodyFile.Close(); err != nil {
+		_ = os.Remove(bodyFile.Name())
+		return "", err
+	}
+	return bodyFile.Name(), nil
 }
 
 var (

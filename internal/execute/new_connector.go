@@ -18,6 +18,7 @@ func (self OpenRepoResult) NewConnector(remoteURL Option[giturl.Parts]) (Option[
 		BrowserEnabled:      config.BrowserEnabled,
 		BrowserExecutable:   config.BrowserExecutable,
 		ConfigDir:           self.ConfigDir,
+		FinalMessages:       self.FinalMessages,
 		ForgejoToken:        config.ForgejoToken,
 		ForgeType:           config.ForgeType,
 		Frontend:            self.Frontend,

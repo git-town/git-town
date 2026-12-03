@@ -270,6 +270,7 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 	ProposalSourceCannotUpdate              = "cannot update the proposal source branch on your forge"
 	ProposalTargetBranchUpdateProblem       = "cannot update the target branch of proposal %d on your forge"
 	ProposalURLProblem                      = "cannot determine proposal URL from %s to %s: %w"
+	ProposeCannotCreateTempFile             = "creating the proposal non-interactively because I cannot create a temporary file: %v"
 	ProposeDetached                         = "please check out the branch to propose"
 	PrototypeDetachedHead                   = "please check out the branch to make a prototype branch"
 	PrototypeRemoved                        = "branch %s is no longer a prototype branch"
