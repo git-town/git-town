@@ -163,7 +163,7 @@ func TestConnectorCreateProposalCleansUpBodyFileWhenGhFails(t *testing.T) {
 	frontend.err = errors.New("test error")
 	connector := newTestConnector(frontend)
 	args := createProposalArgs()
-	args.Interactive = clidomain.Interactive("")
+	args.Interactive = clidomain.InteractiveEnabled
 	args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
 	args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
 	err := connector.CreateProposal(args)
