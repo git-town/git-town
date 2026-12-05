@@ -1,0 +1,12 @@
+# rumdl configuration file for formating CHANGELOG.md
+
+include = ["CHANGELOG.md"]
+exclude = ["vendor/**", "tools/node_modules/**", "website/book/**"]
+
+# heading-increment
+[MD001]
+enabled = false
+
+# text-wrap
+[MD013]
+reflow = false # Enable automatic text reflow/wrapping
