@@ -3,11 +3,11 @@
 <a type="git-town-command" />
 
 ```command-summary
-git town completions (bash|fish|powershell|zsh) [-h | --help] [--no-descriptions]
+git town completions (bash|fish|nushell|powershell|zsh) [-h | --help] [--no-descriptions]
 ```
 
 The _completions_ command outputs shell scripts that enable auto-completion
-for Git Town in Bash, Fish, PowerShell, or Zsh.
+for Git Town in Bash, Fish, Nushell, PowerShell, or Zsh.
 When set up, typing `git town <tab key>` in your terminal will auto-complete
 subcommands.
 
@@ -31,6 +31,23 @@ git town completions fish | source
 
 To load completions for each session,
 add the above line to your `~/.config/fish/config.fish`.
+
+### Nushell
+
+To install autocompletions for Nushell, save them into a file:
+
+```nu
+git town completions nushell | save --force ($nu.default-config-dir | path join "git-town-completions.nu")
+```
+
+Then add this line to your `config.nu` file:
+
+```nu
+use ($nu.default-config-dir | path join "git-town-completions.nu") *
+```
+
+The generated file doesn't update itself.
+Run the first command again after updating Git Town.
 
 ### PowerShell
 
