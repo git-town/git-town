@@ -3,8 +3,8 @@ Feature: handle conflicts between the main branch and its tracking branch
   Background:
     Given a Git repo with origin
     And the branches
-      | NAME    | TYPE    | PARENT | LOCATIONS     |
-      | feature | feature | main   | local, origin |
+      | NAME    | TYPE    | PARENT | LOCATIONS |
+      | feature | feature | main   | local     |
     And the commits
       | BRANCH | LOCATION | MESSAGE                   | FILE NAME        | FILE CONTENT   |
       | main   | local    | conflicting local commit  | conflicting_file | local content  |
@@ -68,7 +68,7 @@ Feature: handle conflicts between the main branch and its tracking branch
       |         | git push                                                                     |
       |         | git checkout feature                                                         |
       | feature | git -c rebase.updateRefs=false rebase --onto main {{ sha 'initial commit' }} |
-      |         | git push --force-with-lease --force-if-includes                              |
+      |         | git push -u origin feature                                                   |
     And no rebase is now in progress
     And all branches are now synchronized
     And these committed files exist now
@@ -85,7 +85,7 @@ Feature: handle conflicts between the main branch and its tracking branch
       | main    | git push                                                                     |
       |         | git checkout feature                                                         |
       | feature | git -c rebase.updateRefs=false rebase --onto main {{ sha 'initial commit' }} |
-      |         | git push --force-with-lease --force-if-includes                              |
+      |         | git push -u origin feature                                                   |
     And no rebase is now in progress
     And all branches are now synchronized
     And these committed files exist now
