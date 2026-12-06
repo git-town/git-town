@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"time"
 
@@ -472,6 +473,23 @@ echo "new line" >> file
 		return nil
 	})
 
+	sc.Step(`^Git Town reports progress (\d+) times? in the terminal$`, func(ctx context.Context, want int) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		output := state.runResult.GetOrPanic().Output
+		progressRunPattern := regexp.MustCompile(`(?s)\x1b]9;4;1;0\a(.*?)\x1b]9;4;0\a`)
+		progressUpdatePattern := regexp.MustCompile(`\x1b]9;4;1;([1-9][0-9]?|100)\a`)
+		have := 0
+		for _, progressRun := range progressRunPattern.FindAllStringSubmatch(output, -1) {
+			if progressUpdatePattern.MatchString(progressRun[1]) {
+				have++
+			}
+		}
+		if have != want || (want == 0 && strings.Contains(output, "\x1b]9;4;")) {
+			return fmt.Errorf("expected %d progress runs but found %d in %q", want, have, output)
+		}
+		return nil
+	})
+
 	sc.Step(`^Git Town runs no commands$`, func(ctx context.Context) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		commands := output.GitCommandsInGitTownOutput(state.runResult.GetOrPanic().Output)
@@ -887,6 +905,15 @@ echo "new line" >> file
 			scenarioState: state,
 			tty:           false,
 		})
+	})
+
+	sc.Step(`^I run "([^"]+)" in a pseudo-terminal$`, func(ctx context.Context, command string) {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		script := "script -q /dev/null " + command
+		if runtime.GOOS == "linux" {
+			script = shellquote.Join("script", "-q", "-e", "-c", command, "/dev/null")
+		}
+		runCommand(runCommandArgs{captureState: true, command: script, scenarioState: state, tty: true})
 	})
 
 	sc.Step(`^I run "([^"]+)" in the "([^"]+)" folder$`, func(ctx context.Context, cmd, folderName string) {
