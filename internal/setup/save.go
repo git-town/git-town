@@ -16,6 +16,36 @@ import (
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 )
 
+func AdvancedSetupSettings(config configdomain.PartialConfig) configdomain.PartialConfig {
+	result := configdomain.EmptyPartialConfig()
+	result.AutoSync = config.AutoSync
+	result.BranchPrefix = config.BranchPrefix
+	result.ContributionRegex = config.ContributionRegex
+	result.Detached = config.Detached
+	result.FeatureRegex = config.FeatureRegex
+	result.IgnoreUncommitted = config.IgnoreUncommitted
+	result.Interactive = config.Interactive
+	result.NewBranchType = config.NewBranchType
+	result.ObservedRegex = config.ObservedRegex
+	result.Order = config.Order
+	result.PerennialRegex = config.PerennialRegex
+	result.ProposalBreadcrumb = config.ProposalBreadcrumb
+	result.ProposalBreadcrumbDirection = config.ProposalBreadcrumbDirection
+	result.PushBranches = config.PushBranches
+	result.PushHook = config.PushHook
+	result.ShareNewBranches = config.ShareNewBranches
+	result.ShipDeleteTrackingBranch = config.ShipDeleteTrackingBranch
+	result.ShipStrategy = config.ShipStrategy
+	result.Stash = config.Stash
+	result.SyncFeatureStrategy = config.SyncFeatureStrategy
+	result.SyncPerennialStrategy = config.SyncPerennialStrategy
+	result.SyncPrototypeStrategy = config.SyncPrototypeStrategy
+	result.SyncTags = config.SyncTags
+	result.SyncUpstream = config.SyncUpstream
+	result.UnknownBranchType = config.UnknownBranchType
+	return result
+}
+
 func Save(userInput UserInput, unvalidatedConfig config.UnvalidatedConfig, data Data, enterAll bool, frontend subshelldomain.Runner) error {
 	fc := gohacks.ErrorCollector{}
 	fc.Check(
@@ -55,7 +85,7 @@ func Save(userInput UserInput, unvalidatedConfig config.UnvalidatedConfig, data 
 	}
 	switch userInput.StorageLocation {
 	case dialog.ConfigStorageOptionFile:
-		return saveAllToFile(userInput, unvalidatedConfig.File, unvalidatedConfig.GitLocal, frontend)
+		return saveAllToFile(userInput, unvalidatedConfig.File, unvalidatedConfig.GitLocal, enterAll, frontend)
 	case dialog.ConfigStorageOptionGit:
 		return saveAllToGit(userInput, unvalidatedConfig.GitLocal, unvalidatedConfig.File, data, enterAll, frontend)
 	}
@@ -80,9 +110,12 @@ func saveAliases(valuesToWriteToGit configdomain.Aliases, valuesAlreadyInGit con
 	return nil
 }
 
-func saveAllToFile(userInput UserInput, existingConfigFile configdomain.PartialConfig, gitConfig configdomain.PartialConfig, runner subshelldomain.Runner) error {
+func saveAllToFile(userInput UserInput, existingConfigFile configdomain.PartialConfig, gitConfig configdomain.PartialConfig, enterAll bool, runner subshelldomain.Runner) error {
 	userInput.Data.MainBranch = Some(userInput.ValidatedConfig.MainBranch)
 	configData := existingConfigFile.Merge(userInput.Data)
+	if !enterAll {
+		configData = AdvancedSetupSettings(gitConfig).Merge(existingConfigFile).Merge(userInput.Data)
+	}
 	if err := configfile.Save(configData); err != nil {
 		return err
 	}
@@ -184,10 +217,7 @@ func saveAllToFile(userInput UserInput, existingConfigFile configdomain.PartialC
 		_ = gitconfig.RemovePerennialBranches(runner)
 	}
 	// keep-sorted end
-	if err := saveUnknownBranchType(userInput.Data.UnknownBranchType, gitConfig.UnknownBranchType, runner); err != nil {
-		return err
-	}
-	return saveFeatureRegex(userInput.Data.FeatureRegex, gitConfig.FeatureRegex, runner)
+	return nil
 }
 
 func saveAllToGit(userInput UserInput, existingGitConfig configdomain.PartialConfig, configFile configdomain.PartialConfig, data Data, enterAll bool, frontend subshelldomain.Runner) error {
