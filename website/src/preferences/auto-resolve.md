@@ -8,6 +8,19 @@ please [report it](https://github.com/git-town/git-town/issues)
 and then use this configuration setting to disable auto-resolution
 as a temporary workaround until the issue is addressed.
 
+When Git Town resolves a phantom merge conflict while merging a parent branch,
+it prints a summary at the end of the command.
+The summary names each resolved file,
+the type of phantom conflict that Git Town detected, and which version it kept.
+Please include this summary in bug reports.
+
+Git Town currently detects this type of phantom merge conflict:
+
+- `parent-matches-root`: the parent branch
+  and the main branch have the same version of the file,
+  and the current branch already contained this version.
+  Git Town keeps the version on the current branch.
+
 ## CLI flags
 
 In one-off situations you can call commands

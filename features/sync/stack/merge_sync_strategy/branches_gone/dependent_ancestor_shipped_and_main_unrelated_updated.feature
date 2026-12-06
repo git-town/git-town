@@ -34,6 +34,10 @@ Feature: shipped the head branch of a synced stack with dependent changes while 
       |        | git add file                                      |
       |        | git commit --no-edit                              |
       |        | git push                                          |
+    And Git Town prints:
+      """
+      auto-resolved phantom merge conflict in "file" (type: parent-matches-root): kept the version on branch "beta" because branches "alpha" and "main" have the same version of this file and "beta" already contained it
+      """
     And all branches are now synchronized
     And these commits exist now
       | BRANCH | LOCATION      | MESSAGE                       | FILE NAME | FILE CONTENT  |

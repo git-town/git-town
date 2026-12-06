@@ -9,6 +9,7 @@ import (
 type PhantomConflict struct {
 	FilePath   string
 	Resolution gitdomain.ConflictResolution
+	Type       gitdomain.PhantomConflictType
 }
 
 func DetectPhantomMergeConflicts(conflictInfos []MergeConflict, parentBranchOpt Option[gitdomain.LocalBranchName], rootBranch gitdomain.LocalBranchName) []PhantomConflict {
@@ -30,6 +31,7 @@ func DetectPhantomMergeConflicts(conflictInfos []MergeConflict, parentBranchOpt 
 			result = append(result, PhantomConflict{
 				FilePath:   currentInfo.FilePath,
 				Resolution: gitdomain.ConflictResolutionOurs,
+				Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
 			})
 		}
 	}

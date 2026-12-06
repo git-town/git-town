@@ -2,6 +2,7 @@ package opcodes
 
 import (
 	"errors"
+	"fmt"
 
 	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
@@ -45,10 +46,16 @@ func (self *ConflictMergePhantomResolveAll) Run(args shared.RunArgs) error {
 	phantomMergeConflicts := git.DetectPhantomMergeConflicts(mergeConflits, self.ParentBranch, rootBranch)
 	newOpcodes := []shared.Opcode{}
 	for _, phantomMergeConflict := range phantomMergeConflicts {
-		newOpcodes = append(newOpcodes, &ConflictResolve{
-			FilePath:   phantomMergeConflict.FilePath,
-			Resolution: phantomMergeConflict.Resolution,
-		})
+		newOpcodes = append(newOpcodes,
+			&ConflictResolve{
+				FilePath:   phantomMergeConflict.FilePath,
+				Resolution: phantomMergeConflict.Resolution,
+			},
+			// queued after the resolution so that only successfully resolved files get reported
+			&MessageQueue{
+				Message: fmt.Sprintf(messages.ConflictPhantomResolved, phantomMergeConflict.FilePath, phantomMergeConflict.Type, self.CurrentBranch, self.ParentBranch.GetOrZero(), rootBranch, self.CurrentBranch),
+			},
+		)
 	}
 	newOpcodes = append(newOpcodes, &ConflictMergePhantomFinalize{})
 	args.PrependOpcodes(newOpcodes...)
