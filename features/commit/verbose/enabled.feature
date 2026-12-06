@@ -32,7 +32,6 @@ Feature: commit verbosely
       |          | git stash list                                                                                                                                                                                                                                                                                                                        |
       |          | git for-each-ref --format=refname:%(refname)%00branchname:%(refname:lstrip=2)%00sha:%(objectname)%00head:%(if)%(HEAD)%(then)Y%(else)N%(end)%00worktreepath:%(worktreepath)%00symref:%(if)%(symref)%(then)Y%(else)N%(end)%00upstream:%(upstream:lstrip=2)%00track:%(upstream:track,nobracket) --sort=refname refs/heads/ refs/remotes/ |
       |          | git remote                                                                                                                                                                                                                                                                                                                            |
-      |          | git log branch-1..branch-2 --format=%s --reverse                                                                                                                                                                                                                                                                                      |
       | branch-2 | git checkout branch-1                                                                                                                                                                                                                                                                                                                 |
       | branch-1 | git commit -m commit-1b                                                                                                                                                                                                                                                                                                               |
       |          | git checkout branch-2                                                                                                                                                                                                                                                                                                                 |
@@ -46,7 +45,7 @@ Feature: commit verbosely
       |          | git stash list                                                                                                                                                                                                                                                                                                                        |
     And Git Town prints:
       """
-      Ran 26 shell commands.
+      Ran 25 shell commands.
       """
     And these commits exist now
       | BRANCH   | LOCATION      | MESSAGE                               | FILE NAME | FILE CONTENT |

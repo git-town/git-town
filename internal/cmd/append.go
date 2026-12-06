@@ -367,7 +367,7 @@ func determineAppendData(args determineAppendDataArgs, repo execute.OpenRepoResu
 		branchNamesToSync = validatedConfig.RemovePerennials(branchNamesToSync)
 	}
 	branchInfosToSync, nonExistingBranches := branchesSnapshot.Branches.Select(branchNamesToSync...)
-	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig.ValidatedConfigData.MainBranch)
+	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}

@@ -50,11 +50,12 @@ When run on the main branch or a perennial branch:
 If the repository contains an "upstream" remote, syncs the main branch with its upstream counterpart. You can disable this by running "git config %s false".`
 )
 
-func BranchesToSync(branchInfosToSync gitdomain.BranchInfos, allBranchInfos gitdomain.BranchInfos, repo execute.OpenRepoResult, mainBranch gitdomain.LocalBranchName) (configdomain.BranchesToSync, error) {
+func BranchesToSync(branchInfosToSync gitdomain.BranchInfos, allBranchInfos gitdomain.BranchInfos, repo execute.OpenRepoResult, validatedConfig config.ValidatedConfig) (configdomain.BranchesToSync, error) {
+	mainBranch := validatedConfig.ValidatedConfigData.MainBranch
 	result := make(configdomain.BranchesToSync, len(branchInfosToSync))
 	for b, branchInfo := range branchInfosToSync {
 		branchNameToSync := branchInfo.GetLocalOrRemoteName()
-		if branchNameToSync.LocalName() == mainBranch {
+		if branchNameToSync.LocalName() == mainBranch || !needsFirstCommitMessage(branchInfo, validatedConfig) {
 			result[b] = configdomain.BranchToSync{
 				BranchInfo:         branchInfo,
 				FirstCommitMessage: None[gitdomain.CommitMessage](),
@@ -333,7 +334,7 @@ func determineSyncData(repo execute.OpenRepoResult, args determineSyncDataArgs) 
 		allBranchNamesToSync = allBranchNamesToSync.Remove(perennialAndMain...)
 	}
 	branchInfosToSync, nonExistingBranches := branchesSnapshot.Branches.Select(allBranchNamesToSync...)
-	branchesToSync, err := BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig.ValidatedConfigData.MainBranch)
+	branchesToSync, err := BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
@@ -472,6 +473,17 @@ Start:
 		PendingCommand:          None[string](),
 		RunState:                runState,
 	})
+}
+
+// needsFirstCommitMessage indicates whether syncing the given branch might use the message of its first commit.
+// Only the "compress" sync strategy uses it, and BranchesProgram syncs only branches that exist locally.
+func needsFirstCommitMessage(branchInfo gitdomain.BranchInfo, validatedConfig config.ValidatedConfig) bool {
+	localName, hasLocalName := branchInfo.LocalName().Get()
+	if !hasLocalName {
+		return false
+	}
+	syncStrategy, hasSyncStrategy := FeatureSyncStrategy(validatedConfig.BranchType(localName), validatedConfig.NormalConfig).Get()
+	return hasSyncStrategy && syncStrategy == configdomain.SyncStrategyCompress
 }
 
 func validateSyncData(data syncData) error {

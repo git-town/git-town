@@ -230,7 +230,7 @@ func determineCommitData(repo execute.OpenRepoResult, commitMessage Option[gitdo
 	allBranchNamesToSync = allBranchNamesToSync.Remove(perennialAndMain...) // we only want to sync the just committed changes back into the initial branch
 	allBranchNamesToSync = allBranchNamesToSync.Remove(branchToCommitInto)  // we only want to sync the just committed changes back into the initial branch
 	branchInfosToSync, _ := branchesSnapshot.Branches.Select(allBranchNamesToSync...)
-	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig.ValidatedConfigData.MainBranch)
+	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig)
 	if err != nil {
 		return emptyCommitData, configdomain.ProgramFlowExit, err
 	}

@@ -65,25 +65,6 @@ main
 `
 )
 
-// provides the strategy to use to sync a branch after beaming some of its commits to its new parent branch
-func afterBeamToParentSyncStrategy(branchType configdomain.BranchType, config config.NormalConfig) Option[configdomain.SyncStrategy] {
-	switch branchType {
-	case
-		configdomain.BranchTypeContributionBranch,
-		configdomain.BranchTypeObservedBranch,
-		configdomain.BranchTypeMainBranch,
-		configdomain.BranchTypePerennialBranch:
-		return None[configdomain.SyncStrategy]()
-	case
-		configdomain.BranchTypeFeatureBranch,
-		configdomain.BranchTypeParkedBranch:
-		return Some(config.SyncFeatureStrategy.SyncStrategy())
-	case configdomain.BranchTypePrototypeBranch:
-		return Some(config.SyncPrototypeStrategy.SyncStrategy())
-	}
-	panic("unhandled branch type: " + branchType.String())
-}
-
 type prependArgs struct {
 	argv          []string
 	beam          configdomain.Beam
@@ -216,7 +197,7 @@ func determinePrependData(args prependArgs, repo execute.OpenRepoResult) (prepen
 		branchNamesToSync = validatedConfig.RemovePerennials(branchNamesToSync)
 	}
 	branchInfosToSync, nonExistingBranches := branchesSnapshot.Branches.Select(branchNamesToSync...)
-	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig.ValidatedConfigData.MainBranch)
+	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
@@ -592,7 +573,7 @@ func prependProgram(repo execute.OpenRepoResult, data prependData, finalMessages
 
 // basic sync of the current branch with its parent after beaming some commits into the parent
 func syncWithParent(prog Mutable[program.Program], parentName gitdomain.LocalBranchName, initialBranchInfo gitdomain.BranchInfo, initialBranchType configdomain.BranchType, config config.NormalConfig) {
-	if syncStrategy, hasSyncStrategy := afterBeamToParentSyncStrategy(initialBranchType, config).Get(); hasSyncStrategy {
+	if syncStrategy, hasSyncStrategy := sync.FeatureSyncStrategy(initialBranchType, config).Get(); hasSyncStrategy {
 		switch syncStrategy {
 		case configdomain.SyncStrategyCompress, configdomain.SyncStrategyMerge:
 			prog.Value.Add(
