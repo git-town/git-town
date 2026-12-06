@@ -9,6 +9,7 @@ Feature: change existing information in Git metadata
       | production | (none)    | local, origin |
     And the main branch is "main"
     And local Git setting "git-town.auto-sync" is "false"
+    And local Git setting "git-town.compress-strategy" is "squash"
     And local Git setting "git-town.detached" is "false"
     And local Git setting "git-town.ignore-uncommitted" is "true"
     And local Git setting "git-town.interactive" is "true"
@@ -38,6 +39,7 @@ Feature: change existing information in Git metadata
       | branch prefix                 | k g - enter            |
       | new branch type               | down enter             |
       | unknown branch type           | down enter             |
+      | compress strategy             | up enter               |
       | sync feature strategy         | down enter             |
       | sync perennial strategy       | down enter             |
       | sync prototype strategy       | down enter             |
@@ -86,6 +88,7 @@ Feature: change existing information in Git metadata
       | git config git-town.github-connector api                 |
       | git config git-town.auto-sync true                       |
       | git config git-town.branch-prefix kg-                    |
+      | git config git-town.compress-strategy fixup              |
       | git config git-town.contribution-regex cont              |
       | git config git-town.detached true                        |
       | git config git-town.feature-regex feat                   |

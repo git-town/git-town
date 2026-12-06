@@ -9,6 +9,7 @@ Feature: setup a new repo when I have configured some things in global Git metad
     And Git Town is not configured
     And global Git setting "git-town.auto-sync" is "false"
     And global Git setting "git-town.branch-prefix" is "kg-"
+    And global Git setting "git-town.compress-strategy" is "squash"
     And global Git setting "git-town.contribution-regex" is "^cont-"
     And global Git setting "git-town.detached" is "false"
     And global Git setting "git-town.feature-regex" is "^feat-"
@@ -51,6 +52,7 @@ Feature: setup a new repo when I have configured some things in global Git metad
       | branch prefix                 | enter       |
       | new branch type               | enter       |
       | unknown branch type           | enter       |
+      | compress strategy             | enter       |
       | sync feature strategy         | enter       |
       | sync perennial strategy       | enter       |
       | sync prototype strategy       | enter       |

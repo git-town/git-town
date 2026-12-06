@@ -3,7 +3,7 @@
 <a type="git-town-command" />
 
 ```command-summary
-git town compress [--dry-run] [-h | --help] [--(non)-interactive] [(-m | --message) <text>] [--no-verify] [-s | --stack] [-v | --verbose]
+git town compress [--dry-run] [-h | --help] [--(non)-interactive] [(-m | --message) <text>] [--no-verify] [-s | --stack] [--strategy <name>] [-v | --verbose]
 ```
 
 The _compress_ command squashes all commits on a branch into a single commit.
@@ -145,6 +145,28 @@ As usual, the new `commit 1a` contains the changes made in `branch 1`,
 i.e. the changes from the old `commit 1a`, `commit 1b`, and `commit 1c`.
 The new `commit 2a` contains the changes made in `branch 2`,
 i.e. the changes from the old `commit 2a`, `commit 2b`, and `commit 2c`.
+
+#### `--strategy <fixup|squash>`
+
+The `--strategy` flag selects how `git town compress` composes the commit
+message of the compressed commit.
+It overrides the [compress-strategy](../preferences/compress-strategy.md)
+setting for this one run.
+
+With `--strategy=fixup`,
+the compressed commit uses the message of the first commit
+and discards the messages of the other commits.
+This is the default behavior.
+
+With `--strategy=squash`,
+the compressed commit contains the non-merge commit messages in their original
+order without reformatting them.
+It puts an empty line between them.
+If the compressed range contains only merge commits,
+it uses the merge commit messages instead of producing an empty message.
+You cannot use `--message` together with an explicit `--strategy=squash` flag.
+When the squash strategy comes from the configuration,
+`--message` overrides it for that run.
 
 #### `-v`<br>`--verbose`
 

@@ -90,6 +90,7 @@ func NewPartialConfigFromSnapshot(snapshot configdomain.SingleSnapshot, updateOu
 	branchPrefix, errBranchPrefix := loadErr(snapshot, configdomain.KeyBranchPrefix, configdomain.ParseBranchPrefix, ignoreUnknown)
 	branchTypeOverrides, errBranchTypeOverride := NewBranchTypeOverridesInSnapshot(snapshot, ignoreUnknown, runner)
 	browserExecutable, browserEnabled, errBrowser := browserdomain.ParseBrowserOpt(NewOptionIfExists(browserStr, hasBrowser))
+	compressStrategy, errCompressStrategy := loadErr(snapshot, configdomain.KeyCompressStrategy, configdomain.ParseCompressStrategy, ignoreUnknown)
 	contributionRegex, errContributionRegex := loadErr(snapshot, configdomain.KeyContributionRegex, configdomain.ParseContributionRegex, ignoreUnknown)
 	detached, errDetached := loadErr(snapshot, configdomain.KeyDetached, gohacks.ParseBoolOpt[configdomain.Detached], ignoreUnknown)
 	displayTypes, errDisplayTypes := loadErr(snapshot, configdomain.KeyDisplayTypes, configdomain.ParseDisplayTypes, ignoreUnknown)
@@ -130,6 +131,7 @@ func NewPartialConfigFromSnapshot(snapshot configdomain.SingleSnapshot, updateOu
 		errBranchPrefix,
 		errBranchTypeOverride,
 		errBrowser,
+		errCompressStrategy,
 		errContributionRegex,
 		errDetached,
 		errDisplayTypes,
@@ -172,6 +174,7 @@ func NewPartialConfigFromSnapshot(snapshot configdomain.SingleSnapshot, updateOu
 		BranchTypeOverrides:         branchTypeOverrides,
 		BrowserExecutable:           browserExecutable,
 		BrowserEnabled:              browserEnabled,
+		CompressStrategy:            compressStrategy,
 		ForgejoToken:                load(snapshot, configdomain.KeyForgejoToken, forgedomain.ParseForgejoToken),
 		ContributionRegex:           contributionRegex,
 		Detached:                    detached,

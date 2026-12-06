@@ -56,6 +56,9 @@ Feature: show the configuration
         git user name: user
         git user email: (configured)
 
+      Compress:
+        compress strategy: fixup
+
       Create:
         branch prefix: (not set)
         new branch type: (not set)
@@ -161,6 +164,9 @@ Feature: show the configuration
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: fixup
 
       Create:
         branch prefix: (not set)
@@ -293,6 +299,9 @@ Feature: show the configuration
         git user name: user
         git user email: (configured)
 
+      Compress:
+        compress strategy: fixup
+
       Create:
         branch prefix: (not set)
         new branch type: (not set)
@@ -367,6 +376,9 @@ Feature: show the configuration
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: fixup
 
       Create:
         branch prefix: (not set)
@@ -448,6 +460,9 @@ Feature: show the configuration
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: fixup
 
       Create:
         branch prefix: (not set)

@@ -6,6 +6,7 @@ Feature: migrate existing configuration in Git metadata to a config file
     And the main branch is "main"
     And local Git setting "git-town.auto-sync" is "false"
     And local Git setting "git-town.branch-prefix" is "acme-"
+    And local Git setting "git-town.compress-strategy" is "squash"
     And local Git setting "git-town.contribution-regex" is "coworker-.*"
     And local Git setting "git-town.dev-remote" is "fork"
     And local Git setting "git-town.feature-regex" is "user-.*"
@@ -51,6 +52,7 @@ Feature: migrate existing configuration in Git metadata to a config file
       | branch prefix                 | enter      |
       | new branch type               | enter      |
       | unknown branch type           | enter      |
+      | compress strategy             | enter      |
       | sync feature strategy         | enter      |
       | sync perennial strategy       | enter      |
       | sync prototype strategy       | enter      |
@@ -76,6 +78,7 @@ Feature: migrate existing configuration in Git metadata to a config file
       | COMMAND                                                   |
       | git config --unset git-town.auto-sync                     |
       | git config --unset git-town.branch-prefix                 |
+      | git config --unset git-town.compress-strategy             |
       | git config --unset git-town.contribution-regex            |
       | git config --unset git-town.dev-remote                    |
       | git config --unset git-town.feature-regex                 |
@@ -104,6 +107,7 @@ Feature: migrate existing configuration in Git metadata to a config file
       | git config --unset git-town.unknown-branch-type           |
       | git config --unset git-town.perennial-branches            |
     And local Git setting "git-town.auto-sync" now doesn't exist
+    And local Git setting "git-town.compress-strategy" now doesn't exist
     And local Git setting "git-town.contribution-regex" now doesn't exist
     And local Git setting "git-town.feature-regex" now doesn't exist
     And local Git setting "git-town.forge-type" now doesn't exist
@@ -145,6 +149,9 @@ Feature: migrate existing configuration in Git metadata to a config file
       perennials = ["qa"]
       perennial-regex = "release-.*"
       unknown-type = "observed"
+
+      [compress]
+      strategy = "squash"
 
       [create]
       branch-prefix = "acme-"

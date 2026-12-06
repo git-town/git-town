@@ -55,6 +55,7 @@ func TestSave(t *testing.T) {
 				AutoResolve:       Some(configdomain.AutoResolve(false)),
 				BranchPrefix:      Some(configdomain.BranchPrefix("feature-")),
 				BrowserExecutable: Some(browserdomain.BrowserExecutable("chrome")),
+				CompressStrategy:  Some(configdomain.CompressStrategySquash),
 				ContributionRegex: contributionRegex,
 				Detached:          Some(configdomain.Detached(true)),
 				DevRemote:         Some(gitdomain.RemoteOrigin),
@@ -107,6 +108,9 @@ order = "desc"
 perennials = ["qa", "staging"]
 perennial-regex = "perennial-"
 unknown-type = "prototype"
+
+[compress]
+strategy = "squash"
 
 [create]
 branch-prefix = "feature-"

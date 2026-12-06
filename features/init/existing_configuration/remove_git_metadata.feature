@@ -72,6 +72,7 @@ Feature: remove existing configuration in Git metadata
       | branch prefix                 | backspace backspace backspace enter                                         |                     |
       | new branch type               | up enter                                                                    |                     |
       | unknown branch type           | up enter                                                                    |                     |
+      | compress strategy             | enter                                                                       |                     |
       | sync feature strategy         | up enter                                                                    |                     |
       | sync perennial strategy       | down enter                                                                  |                     |
       | sync prototype strategy       | up enter                                                                    |                     |
@@ -118,6 +119,7 @@ Feature: remove existing configuration in Git metadata
       | git config --unset git-town.forge-type                 |
       | git config git-town.auto-sync true                     |
       | git config --unset git-town.branch-prefix              |
+      | git config git-town.compress-strategy fixup            |
       | git config --unset git-town.contribution-regex         |
       | git config git-town.detached false                     |
       | git config --unset git-town.feature-regex              |

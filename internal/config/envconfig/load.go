@@ -20,6 +20,7 @@ const (
 	bitbucketAPIToken           = "GIT_TOWN_BITBUCKET_API_TOKEN"
 	bitbucketUserName           = "GIT_TOWN_BITBUCKET_USERNAME"
 	branchPrefix                = "GIT_TOWN_BRANCH_PREFIX"
+	compressStrategy            = "GIT_TOWN_COMPRESS_STRATEGY"
 	contributionRegex           = "GIT_TOWN_CONTRIBUTION_REGEX"
 	detached                    = "GIT_TOWN_DETACHED"
 	devRemote                   = "GIT_TOWN_DEV_REMOTE"
@@ -74,6 +75,7 @@ func Load(env EnvVars) (configdomain.PartialConfig, error) {
 	autoSync, errAutoSync := load(env, autoSync, gohacks.ParseBoolOpt[configdomain.AutoSync])
 	branchPrefix, errBranchPrefix := load(env, branchPrefix, configdomain.ParseBranchPrefix)
 	browserExecutable, browserEnabled, errBrowser := browserdomain.ParseBrowserOpt(env.GetOpt(Browser))
+	compressStrategy, errCompressStrategy := load(env, compressStrategy, configdomain.ParseCompressStrategy)
 	contributionRegex, errContribRegex := load(env, contributionRegex, configdomain.ParseContributionRegex)
 	detached, errDetached := load(env, detached, gohacks.ParseBoolOpt[configdomain.Detached])
 	displayTypesOpt, errDisplayTypes := load(env, displayTypes, configdomain.ParseDisplayTypes)
@@ -115,6 +117,7 @@ func Load(env EnvVars) (configdomain.PartialConfig, error) {
 		errAutoSync,
 		errBranchPrefix,
 		errBrowser,
+		errCompressStrategy,
 		errContribRegex,
 		errDetached,
 		errDisplayTypes,
@@ -159,6 +162,7 @@ func Load(env EnvVars) (configdomain.PartialConfig, error) {
 		BrowserEnabled:              browserEnabled,
 		BrowserExecutable:           browserExecutable,
 		ForgejoToken:                forgedomain.ParseForgejoToken(env.Get(forgejoToken)),
+		CompressStrategy:            compressStrategy,
 		ContributionRegex:           contributionRegex,
 		Detached:                    detached,
 		DevRemote:                   gitdomain.NewRemote(env.Get(devRemote)),

@@ -18,6 +18,7 @@ Feature: display configuration defined in environment variables
       | GIT_TOWN_BITBUCKET_USERNAME            | bitbucket-user     |
       | GIT_TOWN_BRANCH_PREFIX                 | acme-              |
       | BROWSER                                | firefox            |
+      | GIT_TOWN_COMPRESS_STRATEGY             | squash             |
       | GIT_TOWN_FORGEJO_TOKEN                 | forgejo-token      |
       | GIT_TOWN_CONTRIBUTION_REGEX            | ^renovate/         |
       | GIT_TOWN_DETACHED                      | true               |
@@ -74,6 +75,9 @@ Feature: display configuration defined in environment variables
         offline: yes
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: squash
 
       Create:
         branch prefix: acme-

@@ -11,6 +11,14 @@ Feature: auto-complete flag values
       desc
       """
 
+  Scenario: compress strategy
+    When I run "git-town __complete compress --strategy ''"
+    Then Git Town prints:
+      """
+      fixup
+      squash
+      """
+
   Scenario: ship strategy
     When I run "git-town __complete ship --strategy ''"
     Then Git Town prints:

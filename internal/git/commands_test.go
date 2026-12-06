@@ -3,6 +3,7 @@ package git_test
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
@@ -1359,6 +1360,43 @@ func TestBackendCommands(t *testing.T) {
 			have := string(asserts.NoError1(os.ReadFile(squashMessageFile)))
 			must.EqOp(t, "# prefix\n# body\n# ", have)
 		})
+	})
+
+	t.Run("CommitSHAsInFeatureBranchWithoutMerges orders ancestor SHAs before descendant SHAs", func(t *testing.T) {
+		t.Parallel()
+		runtime := testruntime.Create(t)
+		branch := gitdomain.LocalBranchName("branch1")
+		side := gitdomain.LocalBranchName("side")
+		runtime.CreateBranch(branch, initial.BranchName())
+		runtime.CheckoutBranch(branch)
+		commitWithDate := func(fileName, message, date string) {
+			runtime.CreateFile(fileName, message)
+			runtime.MustRun("git", "add", fileName)
+			env := append(os.Environ(), "GIT_AUTHOR_DATE="+date, "GIT_COMMITTER_DATE="+date)
+			asserts.NoError(runtime.RunWithEnv(env, "git", "commit", "-m", message))
+		}
+		commitWithDate("ancestor_file", "ancestor", "2024-01-02 00:00:00 +0000")
+		runtime.CreateBranch(side, branch.BranchName())
+		commitWithDate("child_1_file", "child 1", "2024-01-03 00:00:00 +0000")
+		runtime.CheckoutBranch(side)
+		commitWithDate("child_2_file", "child 2", "2024-01-01 00:00:00 +0000")
+		runtime.CheckoutBranch(branch)
+		runtime.MustRun("git", "merge", "--no-edit", side.String())
+		commitSHAs := asserts.NoError1(runtime.Git.CommitSHAsInFeatureBranchWithoutMerges(runtime.TestRunner, branch, gitdomain.BranchNameOrPanic("initial")))
+		must.EqOp(t, 3, len(commitSHAs))
+		commitMessages := make(gitdomain.CommitMessages, len(commitSHAs))
+		for c, sha := range commitSHAs {
+			commitMessages[c] = asserts.NoError1(runtime.Git.CommitMessageVerbatim(runtime.TestRunner, sha))
+		}
+		joinedMessage := commitMessages.Join().String()
+		ancestorIndex := strings.Index(joinedMessage, "ancestor")
+		child1Index := strings.Index(joinedMessage, "child 1")
+		child2Index := strings.Index(joinedMessage, "child 2")
+		must.True(t, ancestorIndex >= 0)
+		must.True(t, child1Index >= 0)
+		must.True(t, child2Index >= 0)
+		must.True(t, ancestorIndex < child1Index)
+		must.True(t, ancestorIndex < child2Index)
 	})
 
 	t.Run("CommitsInBranch", func(t *testing.T) {

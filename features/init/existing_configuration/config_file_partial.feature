@@ -44,6 +44,7 @@ Feature: ask for information not provided by the config file
       | branch prefix                 | a c m e - enter       |
       | new branch type               | enter                 |
       | unknown branch type           | enter                 |
+      | compress strategy             | enter                 |
       | sync feature strategy         | enter                 |
       | sync perennial strategy       | enter                 |
       | sync prototype strategy       | enter                 |
@@ -63,6 +64,7 @@ Feature: ask for information not provided by the config file
       | git config git-town.perennial-branches branch-1        |
       | git config git-town.github-connector api               |
       | git config git-town.branch-prefix acme-                |
+      | git config git-town.compress-strategy fixup            |
       | git config git-town.contribution-regex cont            |
       | git config git-town.detached false                     |
       | git config git-town.feature-regex feat                 |

@@ -17,6 +17,9 @@ Feature: don't ask for information already provided by the config file
       unknown-type = "observed"
       order = "desc"
 
+      [compress]
+      strategy = "fixup"
+
       [create]
       branch-prefix = "acme-"
       new-branch-type = "feature"

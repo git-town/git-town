@@ -30,6 +30,7 @@ func Load() configdomain.PartialConfig {
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{},
 		BrowserEnabled:              browserEnabled,
 		BrowserExecutable:           None[browserdomain.BrowserExecutable](),
+		CompressStrategy:            None[configdomain.CompressStrategy](),
 		ContributionRegex:           None[configdomain.ContributionRegex](),
 		Detached:                    None[configdomain.Detached](),
 		DevRemote:                   None[gitdomain.Remote](),

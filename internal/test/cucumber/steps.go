@@ -1340,6 +1340,38 @@ echo "new line" >> file
 		return nil
 	})
 
+	sc.Step(`^the head commit on branch "([^"]+)" now has this verbatim commit message "([^"]*)"$`, func(ctx context.Context, branchText, expectedText string) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		devRepo := state.fixture.DevRepo.GetOrPanic()
+		branch := gitdomain.LocalBranchName(branchText)
+		sha := devRepo.SHAforBranch(branch)
+		have := asserts.NoError1(devRepo.Git.CommitMessageVerbatim(devRepo, sha)).String()
+		want := strings.ReplaceAll(expectedText, `\n`, "\n")
+		want = strings.ReplaceAll(want, `\t`, "\t")
+		if have != want {
+			return fmt.Errorf("\nwant:\n%q\n\nhave:\n%q", want, have)
+		}
+		return nil
+	})
+
+	sc.Step(`^the head commit on branch "([^"]+)" now puts message "([^"]+)" before messages "([^"]+)" and "([^"]+)"$`, func(ctx context.Context, branchText, ancestor, descendant1, descendant2 string) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		devRepo := state.fixture.DevRepo.GetOrPanic()
+		branch := gitdomain.LocalBranchName(branchText)
+		sha := devRepo.SHAforBranch(branch)
+		message := asserts.NoError1(devRepo.Git.CommitMessageVerbatim(devRepo, sha)).String()
+		ancestorIndex := strings.Index(message, ancestor)
+		descendant1Index := strings.Index(message, descendant1)
+		descendant2Index := strings.Index(message, descendant2)
+		if ancestorIndex < 0 || descendant1Index < 0 || descendant2Index < 0 {
+			return fmt.Errorf("missing message in %q", message)
+		}
+		if ancestorIndex >= descendant1Index || ancestorIndex >= descendant2Index {
+			return fmt.Errorf("message %q is not before %q and %q in %q", ancestor, descendant1, descendant2, message)
+		}
+		return nil
+	})
+
 	sc.Step(`^the home directory contains file "([^"]+)" with content$`, func(ctx context.Context, filename string, docString *godog.DocString) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		devRepo := state.fixture.DevRepo.GetOrPanic()

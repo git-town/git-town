@@ -4,6 +4,7 @@ Feature: reset invalid configuration
     Given a Git repo with origin
     And the main branch is "main"
     And local Git setting "git-town.auto-sync" is "zonk"
+    And local Git setting "git-town.compress-strategy" is "zonk"
     And local Git setting "git-town.contribution-regex" is "(cont"
     And local Git setting "git-town.detached" is "zonk"
     And local Git setting "git-town.feature-regex" is "(feat"
@@ -27,6 +28,7 @@ Feature: reset invalid configuration
     Then Git Town runs no commands
     And Git Town is no longer configured
     And local Git setting "git-town.auto-sync" now doesn't exist
+    And local Git setting "git-town.compress-strategy" now doesn't exist
     And local Git setting "git-town.contribution-regex" now doesn't exist
     And local Git setting "git-town.detached" now doesn't exist
     And local Git setting "git-town.feature-regex" now doesn't exist

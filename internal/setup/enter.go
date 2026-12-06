@@ -166,6 +166,7 @@ EnterForgeData:
 	// keep-sorted start
 	autoSync := None[configdomain.AutoSync]()
 	branchPrefix := None[configdomain.BranchPrefix]()
+	compressStrategy := None[configdomain.CompressStrategy]()
 	contributionRegex := None[configdomain.ContributionRegex]()
 	detached := None[configdomain.Detached]()
 	featureRegex := None[configdomain.FeatureRegex]()
@@ -216,6 +217,10 @@ EnterForgeData:
 			return emptyResult, exit, false, err
 		}
 		unknownBranchType, exit, err = enterUnknownBranchType(data)
+		if err != nil || exit {
+			return emptyResult, exit, false, err
+		}
+		compressStrategy, exit, err = enterCompressStrategy(data)
 		if err != nil || exit {
 			return emptyResult, exit, false, err
 		}
@@ -306,6 +311,7 @@ EnterForgeData:
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{}, // the setup assistant doesn't ask for this
 		BrowserEnabled:              None[browserdomain.BrowserEnabled](),
 		BrowserExecutable:           None[browserdomain.BrowserExecutable](),
+		CompressStrategy:            compressStrategy,
 		ForgejoToken:                forgejoToken,
 		ContributionRegex:           contributionRegex,
 		Detached:                    detached,
@@ -430,6 +436,18 @@ func enterBranchPrefix(data Data) (Option[configdomain.BranchPrefix], dialogdoma
 		Inputs:      data.Inputs,
 		Interactive: data.Config.NormalConfig.Interactive,
 		Local:       data.Config.GitLocal.BranchPrefix,
+	})
+}
+
+func enterCompressStrategy(data Data) (Option[configdomain.CompressStrategy], dialogdomain.Exit, error) {
+	if data.Config.File.CompressStrategy.IsSome() {
+		return None[configdomain.CompressStrategy](), false, nil
+	}
+	return dialog.CompressStrategy(dialog.Args[configdomain.CompressStrategy]{
+		Global:      data.Config.GitGlobal.CompressStrategy,
+		Inputs:      data.Inputs,
+		Interactive: data.Config.NormalConfig.Interactive,
+		Local:       data.Config.GitLocal.CompressStrategy,
 	})
 }
 
