@@ -55,7 +55,11 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 			return emptyOpenRepoResult(), errors.New(messages.RepoOutside)
 		}
 	}
-	globalSnapshot, err := gitconfig.LoadSnapshot(backendRunner, Some(configdomain.ConfigScopeGlobal), configdomain.UpdateOutdatedYes)
+	updateOutdated := configdomain.UpdateOutdatedYes
+	if args.NoConfigUpdates {
+		updateOutdated = configdomain.UpdateOutdatedNo
+	}
+	globalSnapshot, err := gitconfig.LoadSnapshot(backendRunner, Some(configdomain.ConfigScopeGlobal), updateOutdated)
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
@@ -63,7 +67,7 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
-	localSnapshot, err := gitconfig.LoadSnapshot(backendRunner, Some(configdomain.ConfigScopeLocal), configdomain.UpdateOutdatedYes)
+	localSnapshot, err := gitconfig.LoadSnapshot(backendRunner, Some(configdomain.ConfigScopeLocal), updateOutdated)
 	if err != nil {
 		return emptyOpenRepoResult(), err
 	}
@@ -175,6 +179,7 @@ func OpenRepo(args OpenRepoArgs) (OpenRepoResult, error) {
 type OpenRepoArgs struct {
 	CliConfig        configdomain.PartialConfig
 	IgnoreUnknown    bool // whether to ignore unknown configuration values
+	NoConfigUpdates  bool //exhaustruct:optional - read configuration without migrations or their output
 	PrintBranchNames bool // whether Git Town output should contain branch names
 	PrintCommands    bool // whether Git Town output should list Git commands that Git Town executes
 	ValidateGitRepo  bool // whether to ensure whether the current directory is a Git repository

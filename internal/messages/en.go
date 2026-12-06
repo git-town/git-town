@@ -354,6 +354,7 @@ and will be removed in future versions of Git Town.`
 	SquashMessageProblem                  = "cannot comment out the squash commit message: %w"
 	StashResult                           = "Stash: %s\n"
 	StatusFileNotFound                    = "No status file found for this repository."
+	StatusRunstateCommandMissing          = "persisted runstate in %s has no command"
 	SwapNeedsCompress                     = "cannot swap because branch %s contains merge commits - please compress and try again"
 	SwapNeedsSync                         = "please sync your branches before swapping"
 	SwapNoGrandParent                     = "cannot swap a branch without grand-parent"

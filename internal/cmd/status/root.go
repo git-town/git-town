@@ -24,6 +24,7 @@ import (
 const statusDesc = "Displays or resets the current suspended Git Town command"
 
 func RootCommand() *cobra.Command {
+	addJSONFlag, readJSONFlag := flags.JSON()
 	addPendingFlag, readPendingFlag := flags.Pending()
 	addVerboseFlag, readVerboseFlag := flags.Verbose()
 	cmd := cobra.Command{
@@ -31,10 +32,14 @@ func RootCommand() *cobra.Command {
 		GroupID: cmdhelpers.GroupIDErrors,
 		Long:    cmdhelpers.Long(statusDesc),
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			jsonOutput, errJSON := readJSONFlag(cmd)
 			pending, errPending := readPendingFlag(cmd)
 			verbose, errVerbose := readVerboseFlag(cmd)
-			if err := cmp.Or(errPending, errVerbose); err != nil {
+			if err := cmp.Or(errJSON, errPending, errVerbose); err != nil {
 				return err
+			}
+			if jsonOutput {
+				verbose = Some(configdomain.Verbose(false))
 			}
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       None[configdomain.AutoResolve](),
@@ -51,13 +56,16 @@ func RootCommand() *cobra.Command {
 				Stash:             None[configdomain.Stash](),
 				Verbose:           verbose,
 			})
-			return executeStatus(cliConfig, pending)
+			return executeStatus(cliConfig, pending, jsonOutput)
 		},
 		Short: statusDesc,
 		Use:   "status",
 	}
+	addJSONFlag(&cmd)
 	addPendingFlag(&cmd)
 	addVerboseFlag(&cmd)
+	cmd.MarkFlagsMutuallyExclusive("json", "pending")
+	cmd.MarkFlagsMutuallyExclusive("json", "verbose")
 	cmd.AddCommand(resetRunstateCommand())
 	cmd.AddCommand(showRunstateCommand())
 	return &cmd
@@ -113,12 +121,13 @@ func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pendi
 	}
 }
 
-func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pending) error {
+func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pending, jsonOutput configdomain.JSON) error {
 	repo, err := execute.OpenRepo(execute.OpenRepoArgs{
 		CliConfig:        cliConfig,
 		IgnoreUnknown:    true,
-		PrintBranchNames: true,
-		PrintCommands:    true,
+		NoConfigUpdates:  bool(jsonOutput),
+		PrintBranchNames: !bool(jsonOutput),
+		PrintCommands:    !bool(jsonOutput),
 		ValidateGitRepo:  true,
 		ValidateIsOnline: false,
 	})
@@ -131,6 +140,9 @@ func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pe
 	data, err := loadDisplayStatusData(repo.RootDir)
 	if err != nil {
 		return err
+	}
+	if jsonOutput {
+		return displayJSONStatus(data)
 	}
 	displayStatus(data, pending)
 	if !pending {
