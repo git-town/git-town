@@ -348,6 +348,35 @@ as many code smells as possible.
 If a linter creates false positive warnings, it is okay to
 [disable it for that line](https://golangci-lint.run/usage/false-positives).
 
+### Sum types
+
+Go has no sum types.
+Git Town models them as sealed interfaces.
+A sealed interface has an unexported method that only its variants implement.
+Mark such an interface with `//sumtype:decl`:
+
+```go
+// Result is the result of an API call that the APICache stores.
+//
+//sumtype:decl
+type Result interface {
+	isResult()
+}
+
+type lookupResult struct{}
+
+func (self lookupResult) isResult() {}
+```
+
+The gochecksumtype linter in `make lint` checks type switches over sum types.
+Each switch must list all variants explicitly.
+A `default` clause that doesn't panic turns off this check for its switch.
+To also check such switches, run:
+
+```sh
+go run github.com/alecthomas/go-check-sumtype/cmd/go-check-sumtype@v0.5.0 -default-signifies-exhaustive=false ./...
+```
+
 ## Debug the dialogs
 
 Run `git town debug` to see the commands to manually test Git Town's dialogs.

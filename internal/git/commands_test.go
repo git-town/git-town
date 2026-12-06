@@ -62,7 +62,7 @@ func TestBackendCommands(t *testing.T) {
 				Message:     "commit 1",
 			})
 			runtime.CheckoutBranch(branch2)
-			asserts.NoError(runtime.Git.MergeNoFastForward(runtime, configdomain.UseDefaultMessage(), branch1))
+			asserts.NoError(runtime.Git.MergeNoFastForward(runtime, configdomain.UseDefaultMessage{}, branch1))
 			have := asserts.NoError1(runtime.Git.BranchContainsMerges(runtime, branch2, branch1))
 			must.True(t, have)
 		})
@@ -2371,7 +2371,7 @@ func TestBackendCommands(t *testing.T) {
 			Message:     "first commit",
 		})
 		runtime.CheckoutBranch(initial) // CreateCommit checks out `branch`, go back to `initial`.
-		asserts.NoError(runtime.Git.MergeNoFastForward(runtime.TestRunner, configdomain.UseDefaultMessage(), branch))
+		asserts.NoError(runtime.Git.MergeNoFastForward(runtime.TestRunner, configdomain.UseDefaultMessage{}, branch))
 		commits := asserts.NoError1(runtime.Git.CommitsInPerennialBranch(runtime)) // Current branch.
 		haveMessages := commits.Messages()
 		wantMessages := gitdomain.NewCommitMessages("Merge branch 'branch' into initial", "initial commit", "first commit")
@@ -2391,7 +2391,7 @@ func TestBackendCommands(t *testing.T) {
 		})
 		mergeMessage := gitdomain.CommitMessage("merge message")
 		runtime.CheckoutBranch(initial) // CreateCommit checks out `branch`, go back to `initial`.
-		asserts.NoError(runtime.Git.MergeNoFastForward(runtime.TestRunner, configdomain.UseCustomMessage(mergeMessage), branch))
+		asserts.NoError(runtime.Git.MergeNoFastForward(runtime.TestRunner, configdomain.UseCustomMessage{Message: mergeMessage}, branch))
 		commits := asserts.NoError1(runtime.Git.CommitsInPerennialBranch(runtime)) // Current branch.
 		haveMessages := commits.Messages()
 		wantMessages := gitdomain.NewCommitMessages("merge message", "initial commit", "first commit")
