@@ -20,6 +20,23 @@ import (
 func TestConnectorCreateProposal(t *testing.T) {
 	t.Parallel()
 
+	t.Run("draft", func(t *testing.T) {
+		t.Parallel()
+		frontend := &recordingRunner{}
+		connector := newTestConnector(frontend)
+		args := createProposalArgs()
+		args.Draft = true
+		args.Interactive = clidomain.Interactive("disabled for testing")
+		args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
+		args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+		err := connector.CreateProposal(args)
+		must.NoError(t, err)
+		must.Eq(t, [][]string{
+			{"gh", "pr", "create", "--head=feature", "--base=main", "--draft", "--title=my title", "--body=my body"},
+			{"gh", "pr", "view"},
+		}, frontend.calls)
+	})
+
 	t.Run("missing body (interactive mode)", func(t *testing.T) {
 		t.Parallel()
 		frontend := &recordingRunner{}

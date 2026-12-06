@@ -56,6 +56,15 @@ func TestWebConnector(t *testing.T) {
 			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
 		})
 		must.EqOp(t, "https://codeberg.org/org/repo/compare/parent...feature", have)
+		draftHave := connector.NewProposalURL(forgedomain.CreateProposalArgs{
+			Branch:        "feature",
+			Draft:         true,
+			MainBranch:    "main",
+			ParentBranch:  "parent",
+			ProposalBody:  None[gitdomain.ProposalBody](),
+			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
+		})
+		must.EqOp(t, "https://codeberg.org/org/repo/compare/parent...feature", draftHave)
 	})
 
 	t.Run("RepositoryURL", func(t *testing.T) {

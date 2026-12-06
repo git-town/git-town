@@ -12,6 +12,7 @@ import (
 // ProposalCreate creates a new proposal for the current branch.
 type ProposalCreate struct {
 	Branch        gitdomain.LocalBranchName
+	Draft         gitdomain.ProposalDraft
 	Interactive   clidomain.Interactive
 	MainBranch    gitdomain.LocalBranchName
 	ProposalBody  Option[gitdomain.ProposalBody]
@@ -52,6 +53,7 @@ createProposal:
 	// TODO: create proposal with embedded lineage here. The lineage is loaded below.
 	err := connector.CreateProposal(forgedomain.CreateProposalArgs{
 		Branch:         self.Branch,
+		Draft:          self.Draft,
 		FrontendRunner: args.Frontend,
 		Interactive:    self.Interactive,
 		MainBranch:     self.MainBranch,

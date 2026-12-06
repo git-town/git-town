@@ -262,6 +262,7 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 	ProposalBreadcrumbDirection             = "Proposals breadcrumb direction: %s\n"
 	ProposalBreadcrumbDirectionInvalid      = "invalid value for proposal-breadcrumb-direction in %s: %q, expected \"down\" or \"up\""
 	ProposalBreadcrumbInvalid               = "invalid value for proposal breadcrumb in %s: %q. Valid values are: none, stacks, branches"
+	ProposalDraftUnsupported                = "Git Town cannot preselect draft status in this proposal form."
 	ProposalFindProblem                     = "cannot find proposal: %s"
 	ProposalLineageUnsupportedForBranchType = "Proposal stack lineage unsupported for branch type %s"
 	ProposalMultipleFromFound               = "found %d proposals for branch %s"

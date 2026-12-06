@@ -172,6 +172,7 @@ func determineProposeData(repo execute.OpenRepoResult, args proposeArgs) (propos
 		config:              validatedConfig,
 		connector:           connectorOpt,
 		detectedForgeType:   detectedForgeType,
+		draft:               args.draft,
 		hasOpenChanges:      repoStatus.OpenChanges,
 		initialBranch:       initialBranch,
 		inputs:              inputs,
@@ -189,6 +190,7 @@ type proposeArgs struct {
 	body      Option[gitdomain.ProposalBody]
 	bodyFile  Option[gitdomain.ProposalBodyFile]
 	cliConfig configdomain.PartialConfig
+	draft     gitdomain.ProposalDraft
 	stack     configdomain.FullStack
 	title     Option[gitdomain.ProposalTitle]
 }
@@ -263,6 +265,7 @@ type proposeData struct {
 	config              config.ValidatedConfig
 	connector           Option[forgedomain.Connector]
 	detectedForgeType   Option[forgedomain.DetectedForgeType]
+	draft               gitdomain.ProposalDraft
 	hasOpenChanges      bool
 	initialBranch       gitdomain.LocalBranchName
 	inputs              dialogcomponents.Inputs
@@ -286,6 +289,7 @@ func proposeCommand() *cobra.Command {
 	addBodyFlag, readBodyFlag := flags.ProposalBody("b")
 	addBodyFileFlag, readBodyFileFlag := flags.ProposalBodyFile()
 	addBrowserFlag, readBrowserFlag := flags.Browser()
+	addDraftFlag, readDraftFlag := flags.ProposalDraft()
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
 	addStackFlag, readStackFlag := flags.Stack("propose the entire stack")
@@ -300,12 +304,13 @@ func proposeCommand() *cobra.Command {
 			bodyFile, errBodyFile := readBodyFileFlag(cmd)
 			bodyText, errBodyText := readBodyFlag(cmd)
 			browserExecutable, browserEnabled, errBrowser := readBrowserFlag(cmd)
+			draft, errDraft := readDraftFlag(cmd)
 			dryRun, errDryRun := readDryRunFlag(cmd)
 			interactive, errInteractive := readInteractiveFlag(cmd)
 			stack, errStack := readStackFlag(cmd)
 			title, errTitle := readTitleFlag(cmd)
 			verbose, errVerbose := readVerboseFlag(cmd)
-			if err := cmp.Or(errAutoResolve, errBodyFile, errBodyText, errBrowser, errDryRun, errInteractive, errStack, errTitle, errVerbose); err != nil {
+			if err := cmp.Or(errAutoResolve, errBodyFile, errBodyText, errBrowser, errDraft, errDryRun, errInteractive, errStack, errTitle, errVerbose); err != nil {
 				return err
 			}
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
@@ -327,6 +332,7 @@ func proposeCommand() *cobra.Command {
 				body:      bodyText,
 				bodyFile:  bodyFile,
 				cliConfig: cliConfig,
+				draft:     draft,
 				stack:     stack,
 				title:     title,
 			})
@@ -337,6 +343,7 @@ func proposeCommand() *cobra.Command {
 	addBodyFlag(&cmd)
 	addBodyFileFlag(&cmd)
 	addBrowserFlag(&cmd)
+	addDraftFlag(&cmd)
 	addDryRunFlag(&cmd)
 	addAutoResolveFlag(&cmd)
 	addInteractiveFlag(&cmd)
@@ -400,6 +407,7 @@ func proposeProgram(repo execute.OpenRepoResult, data proposeData) program.Progr
 		}
 		prog.Value.Add(&opcodes.ProposalCreate{
 			Branch:        branchToPropose.name,
+			Draft:         data.draft,
 			Interactive:   data.config.NormalConfig.Interactive,
 			MainBranch:    data.config.ValidatedConfigData.MainBranch,
 			ProposalBody:  proposalBody,

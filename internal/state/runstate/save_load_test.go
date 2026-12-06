@@ -102,7 +102,7 @@ func TestLoadSave(t *testing.T) {
 				&opcodes.MergeSquashProgram{Authors: []gitdomain.Author{"author 1 <one@acme.com>", "author 2 <two@acme.com>"}, Branch: "branch", CommitMessage: Some(gitdomain.CommitMessage("commit message")), Parent: "parent"},
 				&opcodes.MessageQueue{Message: "message"},
 				&opcodes.ProgramEndOfBranch{},
-				&opcodes.ProposalCreate{Branch: "branch", Interactive: clidomain.Interactive("reason"), MainBranch: "main"},
+				&opcodes.ProposalCreate{Branch: "branch", Draft: true, Interactive: clidomain.Interactive("reason"), MainBranch: "main"},
 				&opcodes.ProposalUpdateTarget{NewBranch: "new-target", OldBranch: "old-target", Proposal: forgedomain.Proposal{Data: forgedomain.ProposalData{Active: true, Body: gitdomain.NewProposalBodyOpt("body"), MergeWithAPI: true, Number: 123, Source: "source", Target: "target", Title: "title", URL: "url"}, ForgeType: forgedomain.ForgeTypeGitlab}},
 				&opcodes.ProposalUpdateTargetToGrandParent{Branch: "branch", OldTarget: "old-target", Proposal: forgedomain.Proposal{Data: forgedomain.ProposalData{Active: true, Body: gitdomain.NewProposalBodyOpt("body"), MergeWithAPI: true, Number: 123, Source: "source", Target: "target", Title: "title", URL: "url"}, ForgeType: forgedomain.ForgeTypeGitea}},
 				&opcodes.ProposalUpdateSource{NewBranch: "new-target", OldBranch: "old-target", Proposal: forgedomain.Proposal{Data: forgedomain.ProposalData{Active: true, Body: None[gitdomain.ProposalBody](), MergeWithAPI: false, Number: 123, Source: "source", Target: "target", Title: "title", URL: "url"}, ForgeType: forgedomain.ForgeTypeForgejo}},
@@ -594,6 +594,7 @@ func TestLoadSave(t *testing.T) {
     {
       "data": {
         "Branch": "branch",
+        "Draft": true,
         "Interactive": "reason",
         "MainBranch": "main",
         "ProposalBody": null,

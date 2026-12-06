@@ -51,6 +51,24 @@ func TestGitea(t *testing.T) {
 			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
 		})
 		must.EqOp(t, "https://gitea.com/org/repo/compare/parent...feature", have)
+		draftHave := connector.NewProposalURL(forgedomain.CreateProposalArgs{
+			Branch:        "feature",
+			Draft:         true,
+			MainBranch:    "main",
+			ParentBranch:  "parent",
+			ProposalBody:  None[gitdomain.ProposalBody](),
+			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
+		})
+		must.EqOp(t, "https://gitea.com/org/repo/compare/parent...feature?title=WIP%3A+title", draftHave)
+		draftWithoutTitleHave := connector.NewProposalURL(forgedomain.CreateProposalArgs{
+			Branch:        "feature",
+			Draft:         true,
+			MainBranch:    "main",
+			ParentBranch:  "parent",
+			ProposalBody:  None[gitdomain.ProposalBody](),
+			ProposalTitle: None[gitdomain.ProposalTitle](),
+		})
+		must.EqOp(t, "https://gitea.com/org/repo/compare/parent...feature?title=WIP%3A+feature", draftWithoutTitleHave)
 	})
 
 	t.Run("RepositoryURL", func(t *testing.T) {

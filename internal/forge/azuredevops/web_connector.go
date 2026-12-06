@@ -7,6 +7,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/browser"
 	"github.com/git-town/git-town/v24/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
+	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 )
@@ -29,6 +30,9 @@ func (self WebConnector) BrowseRepository(runner subshelldomain.Runner) error {
 }
 
 func (self WebConnector) CreateProposal(data forgedomain.CreateProposalArgs) error {
+	if data.Draft.Enabled() {
+		fmt.Println(messages.ProposalDraftUnsupported)
+	}
 	browser.Open(self.NewProposalURL(data), data.FrontendRunner, self.BrowserExecutable, self.BrowserEnabled)
 	return nil
 }

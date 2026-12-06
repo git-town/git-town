@@ -41,7 +41,11 @@ func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs) str
 	query := url.Values{}
 	query.Add("merge_request[source_branch]", data.Branch.String())
 	query.Add("merge_request[target_branch]", data.ParentBranch.String())
-	if title, hasTitle := data.ProposalTitle.Get(); hasTitle {
+	proposalTitle := data.ProposalTitle
+	if data.Draft.Enabled() {
+		proposalTitle = Some(forgedomain.PrependProposalTitlePrefix(proposalTitle, "Draft:", data.Branch))
+	}
+	if title, hasTitle := proposalTitle.Get(); hasTitle {
 		query.Add("merge_request[title]", title.String())
 	}
 	if body, hasBody := data.ProposalBody.Get(); hasBody {
