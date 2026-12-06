@@ -97,11 +97,13 @@ function processChapter(chapter) {
  * @returns {string}
  */
 function processContent(content) {
-  return content.replaceAll(/```command-summary\n([\s\S]*?)\n```/g, (_, code) => {
-    return processCommandSummary(code)
-  }).replaceAll(/^( *)```wrap\n([\s\S]*?)\n\1```/gm, (_, indent, code) => {
-    return processCodeWrap(code, indent)
-  })
+  return content
+    .replaceAll(/```command-summary\n([\s\S]*?)\n```/g, (_, code) => {
+      return processCommandSummary(code)
+    })
+    .replaceAll(/^( *)```wrap\n([\s\S]*?)\n\1```/gm, (_, indent, code) => {
+      return processCodeWrap(code, indent)
+    })
 }
 
 /**
@@ -145,22 +147,21 @@ function processContent(content) {
  * @returns {string}
  */
 function processCommandSummary(code) {
-  return `<pre><code>${
-    code
-      .split("\n")
-      .map(line => {
-        const tokens = tokenize(line)
-        const { command, otherTokens } = extractCommand(tokens)
+  return `<pre><code>${code
+    .split("\n")
+    .map(line => {
+      const tokens = tokenize(line)
+      const { command, otherTokens } = extractCommand(tokens)
 
-        const indent = command.length + 1
-        return `<div class="gt-command-summary" style="padding-left: ${indent}ch; text-indent: -${indent}ch"><span class="gt-command">${command}</span> ${
-          otherTokens
-            .map(token => `<span>${token.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</span>`)
-            .join(" ")
-        }</div>`
-      })
-      .join("")
-  }</code></pre>`
+      const indent = command.length + 1
+      return `<div class="gt-command-summary" style="padding-left: ${indent}ch; text-indent: -${indent}ch"><span class="gt-command">${command}</span> ${otherTokens
+        .map(
+          token =>
+            `<span>${token.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</span>`
+        )
+        .join(" ")}</div>`
+    })
+    .join("")}</code></pre>`
 }
 
 /**
@@ -204,18 +205,17 @@ function processCommandSummary(code) {
  * @returns {string}
  */
 function processCodeWrap(code, indent) {
-  return `${indent}<pre><code>${
-    code
-      .split("\n")
-      .map(line => {
-        const tokens = tokenize(line.slice(indent.length))
+  return `${indent}<pre><code>${code
+    .split("\n")
+    .map(line => {
+      const tokens = tokenize(line.slice(indent.length))
 
-        return `<div class="gt-code-wrap">${
-          tokens
-            .map(token => `<span>${token.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</span>`)
-            .join(" ")
-        }</div>`
-      })
-      .join("")
-  }</code></pre>`
+      return `<div class="gt-code-wrap">${tokens
+        .map(
+          token =>
+            `<span>${token.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</span>`
+        )
+        .join(" ")}</div>`
+    })
+    .join("")}</code></pre>`
 }
