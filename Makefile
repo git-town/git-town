@@ -1,7 +1,7 @@
 include versions.mk
 
-RTA          = tools/rta@$(RTA_VERSION)
-TRIDENT      = tools/trident@$(TRIDENT_VERSION)
+RTA          = tools/rta@$(RTA_VERSION)$(EXE)
+TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
 CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
@@ -12,6 +12,9 @@ NPX          = $(RTA) npx
 NODE         = $(RTA) node
 SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
+
+ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
+	@$(TRIDENT) lint --scope=branch --show=verbose
 
 contest: ${RTA}  # run the Contest server
 	@$(CONTEST)
@@ -123,6 +126,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 	@$(CONC) --show=verbose \
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
+		"cd tools/biome_version && make ps" \
 		"cd tools/collector_addf && make ps" \
 		"cd tools/format_cmp_or && make ps" \
 		"cd tools/format_self && make ps" \
@@ -158,6 +162,9 @@ stats: ${RTA}  # shows code statistics
 stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
 
+sync-biome-version:  # updates the schema version in biome.json to the Biome version in run-that-app
+	@(cd tools/biome_version && go build) && ./tools/biome_version/biome_version
+
 sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
 	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
 	go mod tidy
@@ -171,6 +178,7 @@ todo:  # displays all TODO items
 UNIT_TEST_DIRS = \
 	./internal/... \
 	./pkg/... \
+	./tools/biome_version/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
 	./tools/generate_opcodes_all/... \
@@ -211,6 +219,7 @@ update: ${RTA}  # updates all dependencies
 deadcode: ${RTA}
 	@$(RTA) --install deadcode
 	@$(CONC) --error-on-output --show=failed \
+		"$(DEADCODE) github.com/git-town/git-town/tools/biome_version" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_self" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_unittests" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/stats_release" \
@@ -242,12 +251,12 @@ deadcode: ${RTA}
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
-	@ln -s rta@${RTA_VERSION} tools/rta
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
 
 ${TRIDENT}:
 	@rm -f tools/trident*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
-	@ln -s trident@${TRIDENT_VERSION} tools/trident
+	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
 
 node_modules: package-lock.json ${RTA}
 	@echo "Installing Node based tools"

@@ -6,6 +6,6 @@ import (
 	"os/exec"
 )
 
-func disableTTY(subProcess *exec.Cmd) {
+func disableTTY(_ *exec.Cmd) {
 	panic("disabling TTY on Windows not implemented yet")
 }
