@@ -2,11 +2,12 @@ include versions.mk
 
 RTA          = tools/rta@$(RTA_VERSION)$(EXE)
 TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
-CONC         = $(RTA) conc
+CONC         = $(RTA) --include=go conc
 CONTEST      = $(RTA) contest
-DEADCODE     = $(RTA) deadcode
+DEADCODE     = $(RTA) --include=go deadcode
 DEPTH        = $(RTA) depth
-GOVULNCHECK  = $(RTA) govulncheck
+GO           = $(RTA) go
+GOVULNCHECK  = $(RTA) --include=go govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
@@ -20,39 +21,43 @@ contest: ${RTA}  # run the Contest server
 	@$(CONTEST)
 
 cuke: install  # runs all end-to-end tests
-	@env $(GO_TEST_ARGS) go test -v
+	@env $(GO_TEST_ARGS) $(GO) test -v
+
+cuke-file: install  # runs the end-to-end tests in FILE
+	@env $(GO_TEST_ARGS) $(GO) test -- "$(FILE)"
 
 cuke-prof: install  # creates a flamegraph for the end-to-end tests
-	env $(GO_TEST_ARGS) go test . -v -cpuprofile=godog.out
+	env $(GO_TEST_ARGS) $(GO) test . -v -cpuprofile=godog.out
 	@rm git-town.test
 	@echo Please open https://www.speedscope.app and load the file godog.out
 
 cukesmoke: install  # run the smoke E2E tests
-	@env $(GO_TEST_ARGS) smoke=1 go test . -v -count=1
+	@env $(GO_TEST_ARGS) smoke=1 $(GO) test . -v -count=1
 
 cukesmokewin: install  # runs the smoke E2E tests on Windows
-	@env smoke=1 go test . -v -count=1
+	@env smoke=1 $(GO) test . -v -count=1
 
 cukethis: install  # runs the end-to-end tests that have a @this tag
-	@env $(GO_TEST_ARGS) cukethis=1 go test . -v -count=1
+	@env $(GO_TEST_ARGS) cukethis=1 $(GO) test . -v -count=1
 
-cukethiswin:  # runs the end-to-end tests that have a @this tag on Windows
-	go install -ldflags "-X github.com/git-town/git-town/v24/internal/cmd.version=-dev -X github.com/git-town/git-town/v24/internal/cmd.buildDate=1/2/3"
-	powershell -Command '$$env:cukethis=1 ; go test . -v -count=1'
+cukethiswin: export cukethis = 1
+cukethiswin: ${RTA}  # runs the end-to-end tests that have a @this tag on Windows
+	$(GO) install -ldflags "-X github.com/git-town/git-town/v24/internal/cmd.version=-dev -X github.com/git-town/git-town/v24/internal/cmd.buildDate=1/2/3"
+	powershell -Command "$(GO) test . -v -count=1"
 
 cuke-update: install  # updates the E2E tests based on the actual behavior of Git Town
-	@env $(GO_TEST_ARGS) cukeupdate=1 go test . -v -count=1
+	@env $(GO_TEST_ARGS) cukeupdate=1 $(GO) test . -v -count=1
 	make --no-print-directory fix
 
 cuke-update-this: install  # updates the E2E tests that have a @this tag
-	@env $(GO_TEST_ARGS) cukeupdate=1 cukethis=1 go test . -v -count=1
+	@env $(GO_TEST_ARGS) cukeupdate=1 cukethis=1 $(GO) test . -v -count=1
 	make --no-print-directory fix
 
 cukeverbose: install  # run all tests in "verbose.feature" files
-	@env $(GO_TEST_ARGS) verbose=1 go test . -v -count=1
+	@env $(GO_TEST_ARGS) verbose=1 $(GO) test . -v -count=1
 
 cukewin: install  # runs all end-to-end tests on Windows
-	go test . -v -count=1
+	$(GO) test . -v -count=1
 
 dependencies: ${RTA}  # prints the dependencies between the internal Go packages
 	@$(DEPTH) . | grep git-town
@@ -68,52 +73,52 @@ full: ${TRIDENT} ${RTA}  # runs all tests
 	@$(TRIDENT) full
 	@make --no-print-directory cuke
 
-fix-optioncompare-in-tests:
-	@(cd tools/optioncompare_in_tests && go build) && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
+fix-optioncompare-in-tests: ${RTA}
+	@$(GO) -C tools/optioncompare_in_tests build && ./tools/optioncompare_in_tests/optioncompare_in_tests github.com/git-town/git-town/v24/...
 
-generate-json-schema:  # exports the JSON-Schema for the configuration file
-	(cd tools/generate_json_schema && go build) && ./tools/generate_json_schema/generate_json_schema > docs/git-town.schema.json
+generate-json-schema: ${RTA}  # exports the JSON-Schema for the configuration file
+	$(GO) -C tools/generate_json_schema build && ./tools/generate_json_schema/generate_json_schema > docs/git-town.schema.json
 
 help:  # prints all available targets
 	@grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
-install:  # builds for the current platform
-	@go install -ldflags="-s -w"
+install: ${RTA}  # builds for the current platform
+	@$(GO) install -ldflags="-s -w"
 
 lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
 	$(TRIDENT) lint
 
-lint-cached-connectors:
-	@(cd tools/lint_cached_connectors && go build) && ./tools/lint_cached_connectors/lint_cached_connectors
+lint-cached-connectors: ${RTA}
+	@$(GO) -C tools/lint_cached_connectors build && ./tools/lint_cached_connectors/lint_cached_connectors
 
-lint-collector-addf:
-	@(cd tools/collector_addf && go build) && ./tools/collector_addf/collector_addf
+lint-collector-addf: ${RTA}
+	@$(GO) run ./tools/collector_addf
 
-lint-iterate-map:
-	@(cd tools/iterate_map && go build) && ./tools/iterate_map/iterate_map
+lint-iterate-map: ${RTA}
+	@$(GO) run ./tools/iterate_map
 
-lint-messages-sorted:
-	@(cd tools/messages_sorted && go build) && ./tools/messages_sorted/messages_sorted
+lint-messages-sorted: ${RTA}
+	@$(GO) -C tools/messages_sorted build && ./tools/messages_sorted/messages_sorted
 
-lint-optioncompare:
-	@(cd tools/optioncompare && go build) && ./tools/optioncompare/optioncompare github.com/git-town/git-town/v24/...
+lint-optioncompare: ${RTA}
+	@$(GO) run ./tools/optioncompare github.com/git-town/git-town/v24/...
 
-lint-print-config:
-	@(cd tools/print_config_exhaustive && go build) && ./tools/print_config_exhaustive/print_config_exhaustive
+lint-print-config: ${RTA}
+	@$(GO) -C tools/print_config_exhaustive build && ./tools/print_config_exhaustive/print_config_exhaustive
 
 lint-smoke: ${RTA}  # runs only the essential linters
 # TODO: re-enable exhaustruct when it supports Go 1.27
 # 	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
 # @$(RTA) ireturn --reject="github.com/git-town/git-town/v24/pkg/prelude.Option" github.com/git-town/git-town/...
 
-lint-steps:
-	@(cd tools/lint_steps && go build && ./lint_steps)
+lint-steps: ${RTA}
+	@$(GO) -C tools/lint_steps build && cd tools/lint_steps && ./lint_steps
 
-lint-tests-sorted:
-	@(cd tools/tests_sorted && go build) && ./tools/tests_sorted/tests_sorted
+lint-tests-sorted: ${RTA}
+	@$(GO) -C tools/tests_sorted build && ./tools/tests_sorted/tests_sorted
 
-lint-use-equal:
-	@(cd tools/use_equal && go build) && ./tools/use_equal/use_equal
+lint-use-equal: ${RTA}
+	@$(GO) -C tools/use_equal build && ./tools/use_equal/use_equal
 
 postedit: ${TRIDENT} ${RTA}  # used inside the agentic loop
 	@$(TRIDENT) postedit
@@ -159,8 +164,8 @@ stats: ${RTA}  # shows code statistics
 		| grep -v './website/book' \
 		| xargs $(SCC)
 
-stats-release:  # displays statistics about the changes since the last release
-	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
+stats-release: ${RTA}  # displays statistics about the changes since the last release
+	@$(GO) -C tools/stats_release build && (cd tools/stats_release && ./stats_release v${RELEASE_VERSION})
 
 sync-biome-version:  # updates the schema version in biome.json to the Biome version in run-that-app
 	@(cd tools/biome_version && go build) && ./tools/biome_version/biome_version
@@ -191,30 +196,47 @@ UNIT_TEST_DIRS = \
 	./tools/tests_sorted/...
 
 unit: install  # runs only the unit tests for changed code
-	@env GOGC=off go test -timeout=30s $(UNIT_TEST_DIRS)
+	@env GOGC=off $(GO) test -timeout=30s $(UNIT_TEST_DIRS)
+
+unit-file: ${RTA}  # runs unit tests in FILE's package or directory
+	@package="$(FILE)"; \
+	case "$$package" in *_test.go) package="$$(cd "$$(dirname "$$package")" && pwd)" ;; esac; \
+	case "$$package" in \
+		internal/test/commands|./internal/test/commands|*/internal/test/commands) make --no-print-directory install || exit 1 ;; \
+	esac; \
+	env GOGC=off $(GO) test $(ARGS) "$$package"
 
 unit-all: install  # runs all the unit tests
-	env GOGC=off go test -count=1 -shuffle=on -timeout=60s $(UNIT_TEST_DIRS)
+	env GOGC=off $(GO) test -count=1 -shuffle=on -timeout=60s $(UNIT_TEST_DIRS)
 	make --no-print-directory unit-text-runner
 
 unit-race: install  # runs all the unit tests with race detector
-	env GOGC=off go test -count=1 -timeout 60s -race $(UNIT_TEST_DIRS)
+	env GOGC=off $(GO) test -count=1 -timeout 60s -race $(UNIT_TEST_DIRS)
 	cd website && make --no-print-directory unit
 
 unit-text-runner: ${RTA} node_modules
 	@$(NODE) --test text-runner/**/*.test.ts
 
+unit-text-runner-file: ${RTA} node_modules
+	@$(NODE) --test "$(FILE)"
+
+unit-text-runner-only: ${RTA} node_modules
+	@$(NODE) --test-only "$(FILE)"
+
 update: ${RTA}  # updates all dependencies
-	go get -u ./...
-	(cd tools/optioncompare && go get -u ./...)
-	go mod tidy
-	go work vendor
+	$(GO) get -u ./...
+	$(GO) -C tools/optioncompare get -u ./...
+	$(GO) mod tidy
+	$(GO) work vendor
 	rm -rf node_modules package-lock.json
 	$(NPX) -y npm-check-updates -u
 	$(NPM) install
 	$(RTA) --update
 
 # --- HELPER TARGETS --------------------------------------------------------------------------------------------------------------------------------
+
+.PHONY: bootstrap-rta
+bootstrap-rta: ${RTA}
 
 deadcode: ${RTA}
 	@$(RTA) --install deadcode
@@ -248,15 +270,20 @@ deadcode: ${RTA}
 			| grep -v UseDefaultMessage \
 			|| true"
 
+ifeq ($(OS),Windows_NT)
+${RTA}:
+	@powershell -NoProfile -ExecutionPolicy Bypass -File tools/download_rta.ps1 -Version ${RTA_VERSION} -Destination $(RTA)
+else
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
-	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
+	@ln -s $(notdir ${RTA}) tools/rta${EXE}
+endif
 
 ${TRIDENT}:
 	@rm -f tools/trident*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
-	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
+	@ln -s $(notdir ${TRIDENT}) tools/trident${EXE}
 
 node_modules: package-lock.json ${RTA}
 	@echo "Installing Node based tools"

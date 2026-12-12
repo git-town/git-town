@@ -15,15 +15,15 @@
           },
           {
             "name": "format cmp_or",
-            "command": "go run tools/format_cmp_or/format_cmp_or.go"
+            "command": "tools/rta go run tools/format_cmp_or/format_cmp_or.go"
           },
           {
             "name": "format unittests",
-            "command": "go run tools/format_unittests/format_unittests.go"
+            "command": "tools/rta go run tools/format_unittests/format_unittests.go"
           },
           {
             "name": "format self",
-            "command": "go run tools/format_self/format_self.go"
+            "command": "tools/rta go run tools/format_self/format_self.go"
           },
           {
             "name": "generate JSON schema",
@@ -54,8 +54,12 @@
             "command": "make --no-print-directory deadcode"
           },
           {
+            "name": "golangci-lint",
+            "command": "tools/rta --include=go golangci-lint run --allow-parallel-runners"
+          },
+          {
             "name": "staticcheck",
-            "command": "tools/rta --from-source staticcheck ./..."
+            "command": "tools/rta --include=go --from-source staticcheck ./..."
           },
           {
             "name": "cached connectors",
@@ -118,6 +122,9 @@
     }
   },
   "applications": {
+    "golangci-lint": {
+      "enabled": false
+    },
     "keep-sorted": {
       "enabled": true,
       "ignore-files": ["Makefile"]

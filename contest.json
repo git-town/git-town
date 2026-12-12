@@ -9,7 +9,7 @@
     {
       "type": "test-file",
       "files": "**/*.feature",
-      "run": "bash -c 'make install && go test -- {{file}}'"
+      "run": "make cuke-file FILE=\"{{file}}\""
     },
 
     {
@@ -21,7 +21,7 @@
     {
       "type": "test-file",
       "files": "**/*_test.go",
-      "run": "go test {{file}}"
+      "run": "make unit-file FILE=\"{{file}}\""
     },
 
     {
@@ -33,13 +33,13 @@
     {
       "type": "test-file",
       "files": "**/*.test.ts",
-      "run": "tools/rta node --test {{file}}"
+      "run": "make unit-text-runner-file FILE=\"{{file}}\""
     },
 
     {
       "type": "test-file-line",
       "files": "**/*.test.ts",
-      "run": "tools/rta node --test-only {{file}}"
+      "run": "make unit-text-runner-only FILE=\"{{file}}\""
     },
 
     {
