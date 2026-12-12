@@ -9,7 +9,7 @@ import (
 	"github.com/shoenig/test/must"
 )
 
-func TestShouldSkipPath(t *testing.T) {
+func TestIsIgnoredPath(t *testing.T) {
 	t.Parallel()
 	tests := map[string]bool{
 		".":                          false,
@@ -35,7 +35,7 @@ func TestShouldSkipPath(t *testing.T) {
 	for give, want := range tests {
 		t.Run(give, func(t *testing.T) {
 			t.Parallel()
-			have := shouldSkipPath(filepath.FromSlash(give))
+			have := isIgnoredPath(filepath.FromSlash(give))
 			must.EqOp(t, want, have)
 		})
 	}

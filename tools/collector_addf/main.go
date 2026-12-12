@@ -24,7 +24,7 @@ func main() {
 		for i, file := range pkg.Syntax {
 			// pkg.GoFiles contains absolute paths
 			relPath := asserts.NoError1(filepath.Rel(workDir, pkg.GoFiles[i]))
-			if ShouldIgnorePath(relPath) {
+			if IsIgnoredPath(relPath) {
 				continue
 			}
 			visitor := &addfVisitor{
@@ -147,9 +147,9 @@ func isFmtSprintf(expr ast.Expr) bool {
 	return pkgIdent.Name == "fmt"
 }
 
-// ShouldIgnorePath indicates whether the file with the given path, relative to the current working directory, should be ignored (not checked).
+// IsIgnoredPath indicates whether the file with the given path, relative to the current working directory, should be ignored (not checked).
 // The path can use the native path separator of the current OS.
-func ShouldIgnorePath(relPath string) bool {
+func IsIgnoredPath(relPath string) bool {
 	relPath = filepath.ToSlash(relPath)
 	return strings.HasPrefix(relPath, "vendor/") ||
 		strings.HasPrefix(relPath, ".git/") ||

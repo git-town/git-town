@@ -8,7 +8,7 @@ import (
 	"github.com/shoenig/test/must"
 )
 
-func TestShouldIgnorePath(t *testing.T) {
+func TestIsIgnoredPath(t *testing.T) {
 	t.Parallel()
 	tests := map[string]bool{
 		filepath.Join(".git", "hooks", "foo.go"):               true,
@@ -19,7 +19,7 @@ func TestShouldIgnorePath(t *testing.T) {
 		"vendor/github.com/foo/a.go": true,
 	}
 	for give, want := range tests {
-		have := iterateMap.ShouldIgnorePath(give)
+		have := iterateMap.IsIgnoredPath(give)
 		must.EqOp(t, want, have)
 	}
 }
