@@ -39,8 +39,9 @@ const (
 var (
 	// matches the Go version in the setup instructions of the development documentation, for example "install [Go](https://golang.org) version 1.27"
 	developmentDocGoRE = regexp.MustCompile(`(install \[Go\]\([^)]*\) version )(\d+(?:\.\d+)*)`)
-	// matches the "go" directive in go.mod and go.work files
-	goDirectiveRE = regexp.MustCompile(`(?m)^go[ \t]+(\S+)[ \t]*$`)
+	// matches the "go" directive in go.mod and go.work files.
+	// Captures an optional trailing carriage return so that files with CRLF line endings (Windows) match and keep their line endings.
+	goDirectiveRE = regexp.MustCompile(`(?m)^go[ \t]+(\S+)[ \t]*(\r?)$`)
 	// matches the Go version in the base image of a Dockerfile, for example "FROM mcr.microsoft.com/devcontainers/go:1.27"
 	dockerfileGoImageRE = regexp.MustCompile(`(?m)^(FROM[ \t]+\S*/go:)(\d+(?:\.\d+)*)`)
 	// matches the Go tool entry in mise.toml
@@ -136,7 +137,7 @@ func UpdateGoDirective(content string, goVersion GoVersion) (string, error) {
 	if !goDirectiveRE.MatchString(content) {
 		return content, errors.New("no go directive found")
 	}
-	return goDirectiveRE.ReplaceAllString(content, "go "+goVersion.String()), nil
+	return goDirectiveRE.ReplaceAllString(content, "go "+goVersion.String()+"${2}"), nil
 }
 
 // UpdateMiseToml updates the Go version in the given mise.toml content to the given Go version.
