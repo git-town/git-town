@@ -4,7 +4,7 @@ import "github.com/spf13/cobra"
 
 const allLong = "all"
 
-// All provides type-safe access to the --all CLI argument.
+// All provides type-safe access to the "--all" CLI argument.
 func All[T ~bool](desc string) (AddFunc, ReadAllFlagFunc[T]) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().BoolP(allLong, "a", false, desc)
