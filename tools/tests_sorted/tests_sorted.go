@@ -15,7 +15,7 @@ var ignorePaths = []string{
 	"vendor/",
 }
 
-// IsIgnoredPath indicates whether the file with the given path, relative to the repository root, should be ignored (not linted).
+// IsIgnoredPath indicates whether the file with the given path, relative to the current working directory, should be ignored (not linted).
 // The path can use the native path separator of the current OS.
 func IsIgnoredPath(path string) bool {
 	path = filepath.ToSlash(path)
