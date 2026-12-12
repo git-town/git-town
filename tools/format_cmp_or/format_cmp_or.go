@@ -52,9 +52,9 @@ func FormatFileContent(path string, src []byte) []byte {
 	return result
 }
 
-// ShouldIgnorePath indicates whether the file with the given path should be ignored (not formatted).
+// IsIgnoredPath indicates whether the file with the given path should be ignored (not formatted).
 // The given path can use the path separator of the current platform.
-func ShouldIgnorePath(path string) bool {
+func IsIgnoredPath(path string) bool {
 	path = filepath.ToSlash(path)
 	return strings.HasPrefix(path, "vendor/") ||
 		strings.HasPrefix(path, ".git/")
@@ -155,7 +155,7 @@ func isGoFile(path string) bool {
 
 func main() {
 	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
-		if err != nil || dirEntry.IsDir() || !isGoFile(path) || ShouldIgnorePath(path) {
+		if err != nil || dirEntry.IsDir() || !isGoFile(path) || IsIgnoredPath(path) {
 			return err
 		}
 		changed, err := formatFile(path, dirEntry.Type().Perm())
