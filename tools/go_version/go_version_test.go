@@ -61,6 +61,13 @@ func TestSyncGoVersion(t *testing.T) {
 			must.NoError(t, err)
 			must.EqOp(t, "1.27", have)
 		})
+		t.Run("go.mod with CRLF line endings", func(t *testing.T) {
+			t.Parallel()
+			give := "module example.com/foo\r\n\r\ngo 1.27.5\r\n\r\ntoolchain go1.27.5\r\n"
+			have, err := syncGoVersion.ParseGoVersion(give)
+			must.NoError(t, err)
+			must.EqOp(t, "1.27.5", have)
+		})
 		t.Run("no go directive", func(t *testing.T) {
 			t.Parallel()
 			_, err := syncGoVersion.ParseGoVersion("module example.com/foo\n")
@@ -151,6 +158,14 @@ func TestSyncGoVersion(t *testing.T) {
 			have, err := syncGoVersion.UpdateGoDirective(give, "1.27.5")
 			must.NoError(t, err)
 			want := "go 1.27.5\n\nuse (\n\t.\n\t./tools/format_self\n)\n"
+			must.EqOp(t, want, have)
+		})
+		t.Run("go.mod with CRLF line endings", func(t *testing.T) {
+			t.Parallel()
+			give := "module example.com/foo\r\n\r\ngo 1.27\r\n\r\nrequire golang.org/x/tools v0.30.0\r\n"
+			have, err := syncGoVersion.UpdateGoDirective(give, "1.27.5")
+			must.NoError(t, err)
+			want := "module example.com/foo\r\n\r\ngo 1.27.5\r\n\r\nrequire golang.org/x/tools v0.30.0\r\n"
 			must.EqOp(t, want, have)
 		})
 		t.Run("leaves the toolchain directive alone", func(t *testing.T) {
