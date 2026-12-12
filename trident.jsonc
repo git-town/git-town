@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json",
-  "ignore-files": ["dist/", "node_modules/", "vendor/", ".rumdl_cache/"],
+  "ignore-files": ["dist", "node_modules", "vendor", ".rumdl_cache"],
   "stacks": {
     "go": {
       "fix": {
