@@ -15,6 +15,18 @@ var ignorePaths = []string{
 	"vendor/",
 }
 
+// IsIgnoredPath indicates whether the file with the given path, relative to the repository root, should be ignored (not linted).
+// The path can use the native path separator of the current OS.
+func IsIgnoredPath(path string) bool {
+	path = filepath.ToSlash(path)
+	for _, ignore := range ignorePaths {
+		if strings.HasPrefix(path, ignore) {
+			return true
+		}
+	}
+	return false
+}
+
 // LintFile lints file specified by a path.
 // If contents is not nil the path is only used for positional information.
 // If contents is nil the file is loaded from path.
@@ -46,19 +58,10 @@ func LintFile(path string, contents any) (Issues, error) {
 	return result, err
 }
 
-func isIgnoredPath(path string) bool {
-	for _, ignore := range ignorePaths {
-		if strings.HasPrefix(path, ignore) {
-			return true
-		}
-	}
-	return false
-}
-
 func main() {
 	issues := Issues{}
 	err := filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(info.Name(), ".go") || isIgnoredPath(path) {
+		if err != nil || info.IsDir() || !strings.HasSuffix(info.Name(), ".go") || IsIgnoredPath(path) {
 			return err
 		}
 		fileIssues, err := LintFile(path, nil)
