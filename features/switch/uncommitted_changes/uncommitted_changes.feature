@@ -1,4 +1,3 @@
-@messyoutput
 Feature: switch to another branch with uncommitted changes
 
   Background:

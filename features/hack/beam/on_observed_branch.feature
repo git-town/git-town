@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam from an observed branch
 
   Background:

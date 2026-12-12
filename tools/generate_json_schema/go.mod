@@ -1,6 +1,6 @@
 module github.com/git-town/git-town/v24/tools/generate_json_schema
 
-go 1.27
+go 1.27.5
 
 require (
 	github.com/git-town/git-town/v24 v24.2.0

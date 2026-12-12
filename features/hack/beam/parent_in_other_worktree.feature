@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam commits from a branch whose new parent is active in another worktree
 
   Background:

@@ -41,7 +41,6 @@ Feature: handle conflicts between the current feature branch and the main branch
       | feature | local         | conflicting feature commit | conflicting_file | feature content |
       |         | origin        | feature commit             | feature_file     | feature content |
 
-  @messyoutput
   Scenario: undo through another sync invocation
     When I run "git-town sync" and enter into the dialog:
       | DIALOG              | KEYS    |
@@ -95,7 +94,6 @@ Feature: handle conflicts between the current feature branch and the main branch
       | feature | git merge --no-edit --ff origin/feature |
       |         | git push                                |
 
-  @messyoutput
   Scenario: resolve and continue+run another program
     Given I resolve the conflict in "conflicting_file" with "feature content"
     When I run "git-town compress" and enter into the dialog:

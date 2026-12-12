@@ -1,4 +1,3 @@
-@messyoutput
 Feature: commit from a branch with unknown parent
 
   Background:

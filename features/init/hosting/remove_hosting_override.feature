@@ -1,4 +1,3 @@
-@messyoutput
 Feature: remove an existing forge type override
 
   Background:

@@ -1,6 +1,4 @@
-RTA_VERSION = 0.43.3
-
-.DEFAULT_GOAL := help
+include ../versions.mk
 
 RTA     = ../tools/rta@$(RTA_VERSION)
 MDBOOK  = $(RTA) mdbook
@@ -30,3 +28,5 @@ ${RTA}:
 	@rm -f ../tools/rta*
 	@(cd ../tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
 	@(cd ../tools && ln -s rta@${RTA_VERSION} rta)
+
+.DEFAULT_GOAL := help

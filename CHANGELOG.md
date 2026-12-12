@@ -874,7 +874,7 @@ Big thanks to @kevgo, @ruudk, @stephenwade, @zodman for coming up with the ideas
 
 - The new [git town branch](https://www.git-town.com/commands/branch) command displays the local branch hierarchy, and the types of all branches except for main and feature branches ([#3807](https://github.com/git-town/git-town/issues/3807)).
 - `git town switch` can now displays the types of branches (except for the main and feature branches) when called with the [--display-types](https://www.git-town.com/commands/switch#--display-types---d) flag ([#3937](https://github.com/git-town/git-town/issues/3937)).
-- `git town switch` can now filter the branches to switch to via [regular expressions](https://www.git-town.com/commands/switch#positional-arguments) ((#3980)[https://github.com/git-town/git-town/pull/3980/files])
+- `git town switch` can now filter the branches to switch to via [regular expressions](https://www.git-town.com/commands/switch#positional-arguments) ([#3980](https://github.com/git-town/git-town/pull/3980/files))
 - You can now use `git town switch` to check out a remote branch using the [--all](https://www.git-town.com/commands/switch#--all---a) flag ([#3941](https://github.com/git-town/git-town/issues/3941))
 
 #### Bug Fixes
@@ -1178,7 +1178,7 @@ Git Town 12.1 implements some of the most requested features by the Git Town com
 
 #### New Features
 
-- New options to fine-tune how Git Town syncs branches: `git contribute`, `git observe`, and `git park`. More info at https://www.git-town.com/advanced-syncing and [#3095](https://github.com/git-town/git-town/issues/3095).
+- New options to fine-tune how Git Town syncs branches: `git contribute`, `git observe`, and `git park`. More info at <https://www.git-town.com/advanced-syncing> and [#3095](https://github.com/git-town/git-town/issues/3095).
 - All branches matching the regular expression in the new configuration setting [branches.perennial-regex](https://www.git-town.com/preferences/perennial-regex) are now also considered perennial, in addition to the ones already listed in `branches.perennials`. This makes it easier to deal with situations where you have many perennial branches with similar sounding names like `release-1`, `release-2`, etc ([#2659](https://github.com/git-town/git-town/issues/2659)).
 
 #### Bug Fixes
@@ -1547,7 +1547,7 @@ Version 7.4.0 sports a vastly overhauled internal architecture that provides mor
 
 #### New Features
 
-- Nicer prompts from https://github.com/AlecAivazis/survey
+- Nicer prompts from <https://github.com/AlecAivazis/survey>
 - Parent branch prompt: add option to make the branch a perennial branch
 
 #### Bug Fixes
