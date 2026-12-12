@@ -123,6 +123,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 	@$(CONC) --show=verbose \
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
+		"cd tools/biome_version && make ps" \
 		"cd tools/collector_addf && make ps" \
 		"cd tools/format_cmp_or && make ps" \
 		"cd tools/format_self && make ps" \
@@ -158,6 +159,9 @@ stats: ${RTA}  # shows code statistics
 stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
 
+sync-biome-version:  # updates the schema version in biome.json to the Biome version in run-that-app
+	@(cd tools/biome_version && go build) && ./tools/biome_version/biome_version
+
 sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
 	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
 	go mod tidy
@@ -171,6 +175,7 @@ todo:  # displays all TODO items
 UNIT_TEST_DIRS = \
 	./internal/... \
 	./pkg/... \
+	./tools/biome_version/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
 	./tools/generate_opcodes_all/... \
@@ -211,6 +216,7 @@ update: ${RTA}  # updates all dependencies
 deadcode: ${RTA}
 	@$(RTA) --install deadcode
 	@$(CONC) --error-on-output --show=failed \
+		"$(DEADCODE) github.com/git-town/git-town/tools/biome_version" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_self" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_unittests" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/stats_release" \
