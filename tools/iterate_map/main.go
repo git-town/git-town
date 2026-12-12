@@ -26,17 +26,28 @@ func main() {
 		fmt.Printf("ERROR loading packages: %s\n", err)
 		os.Exit(1)
 	}
+	workDir, err := os.Getwd()
+	if err != nil {
+		fmt.Printf("ERROR determining the current directory: %s\n", err)
+		os.Exit(1)
+	}
 	errors := 0
 	for _, pkg := range pkgs {
 		for i, file := range pkg.Syntax {
-			if shouldIgnorePath(pkg.GoFiles[i]) {
+			// pkg.GoFiles contains absolute paths
+			relPath, err := filepath.Rel(workDir, pkg.GoFiles[i])
+			if err != nil {
+				fmt.Printf("ERROR determining the relative path of %s: %s\n", pkg.GoFiles[i], err)
+				os.Exit(1)
+			}
+			if ShouldIgnorePath(relPath) {
 				continue
 			}
 			visitor := &mapIterationVisitor{
 				errors:   &errors,
 				file:     file,
 				fset:     pkg.Fset,
-				path:     pkg.GoFiles[i],
+				path:     relPath,
 				typeInfo: pkg.TypesInfo,
 			}
 			ast.Walk(visitor, file)
@@ -51,7 +62,7 @@ type mapIterationVisitor struct {
 	errors   *int
 	file     *ast.File
 	fset     *token.FileSet
-	path     string
+	path     string // path of the file relative to the current directory
 	typeInfo *types.Info
 }
 
@@ -67,18 +78,8 @@ func (self *mapIterationVisitor) Visit(node ast.Node) ast.Visitor {
 		return self
 	}
 	*self.errors++
-	workDir, err := os.Getwd()
-	if err != nil {
-		fmt.Println(err.Error())
-		return self
-	}
-	relPath, err := filepath.Rel(workDir, self.path)
-	if err != nil {
-		fmt.Println(err.Error())
-		return self
-	}
 	position := self.fset.Position(rangeStmt.Pos())
-	fmt.Printf("%s:%d\n", relPath, position.Line)
+	fmt.Printf("%s:%d\n", self.path, position.Line)
 	return self
 }
 
@@ -121,7 +122,9 @@ func (self *mapIterationVisitor) isMapType(typ types.Type) bool {
 	return false
 }
 
-func shouldIgnorePath(path string) bool {
+// ShouldIgnorePath indicates whether the file with the given path should be ignored (not checked).
+func ShouldIgnorePath(path string) bool {
+	path = filepath.ToSlash(path)
 	return strings.HasPrefix(path, "vendor/") ||
 		strings.HasPrefix(path, ".git/")
 }

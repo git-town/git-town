@@ -52,6 +52,14 @@ func FormatFileContent(path string, src []byte) []byte {
 	return result
 }
 
+// ShouldIgnorePath indicates whether the file with the given path should be ignored (not formatted).
+// The given path can use the path separator of the current platform.
+func ShouldIgnorePath(path string) bool {
+	path = filepath.ToSlash(path)
+	return strings.HasPrefix(path, "vendor/") ||
+		strings.HasPrefix(path, ".git/")
+}
+
 func computeReplacements(fset *token.FileSet, file *ast.File, callExpr *ast.CallExpr) []replacement {
 	if len(callExpr.Args) < 2 {
 		return nil
@@ -93,6 +101,12 @@ func computeReplacements(fset *token.FileSet, file *ast.File, callExpr *ast.Call
 	return reps
 }
 
+type replacement struct {
+	end     int
+	newText string
+	start   int
+}
+
 func formatFile(path string, perm fs.FileMode) (bool, error) {
 	content, err := os.ReadFile(path)
 	if err != nil {
@@ -103,12 +117,6 @@ func formatFile(path string, perm fs.FileMode) (bool, error) {
 		return false, nil
 	}
 	return true, os.WriteFile(path, newContent, perm)
-}
-
-type replacement struct {
-	end     int
-	newText string
-	start   int
 }
 
 // hasKeepSortedComment reports whether the call expression contains a keep-sorted comment.
@@ -147,7 +155,7 @@ func isGoFile(path string) bool {
 
 func main() {
 	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
-		if err != nil || dirEntry.IsDir() || !isGoFile(path) || shouldIgnorePath(path) {
+		if err != nil || dirEntry.IsDir() || !isGoFile(path) || ShouldIgnorePath(path) {
 			return err
 		}
 		changed, err := formatFile(path, dirEntry.Type().Perm())
@@ -163,9 +171,4 @@ func main() {
 		fmt.Printf("ERROR: %s\n", err)
 		os.Exit(1)
 	}
-}
-
-func shouldIgnorePath(path string) bool {
-	return strings.HasPrefix(path, "vendor/") ||
-		strings.HasPrefix(path, ".git/")
 }
