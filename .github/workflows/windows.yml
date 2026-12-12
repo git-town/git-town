@@ -15,3 +15,14 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make cukesmokewin
+
+  toolcheck:
+    name: tool check Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: choco install unzip -y
+      - run: make ci-win

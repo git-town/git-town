@@ -2,6 +2,7 @@ go 1.27.5
 
 use (
 	.
+	./tools/biome_version
 	./tools/collector_addf
 	./tools/format_cmp_or
 	./tools/format_self
