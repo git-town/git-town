@@ -105,7 +105,7 @@ func (self *WithPrevious[T]) Initialized() bool {
 		}
 	})
 
-	t.Run("ShouldIgnorePath", func(t *testing.T) {
+	t.Run("IsIgnoredPath", func(t *testing.T) {
 		t.Parallel()
 		tests := map[string]bool{
 			filepath.Join("internal", "cli", "dialog", "switch_branch.go"):       true,
@@ -120,7 +120,7 @@ func (self *WithPrevious[T]) Initialized() bool {
 			"main.go":                                                            false,
 		}
 		for give, want := range tests {
-			have := formatSelf.ShouldIgnorePath(give)
+			have := formatSelf.IsIgnoredPath(give)
 			must.EqOp(t, want, have)
 		}
 	})

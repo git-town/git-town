@@ -40,7 +40,7 @@ func main() {
 				fmt.Printf("ERROR determining the relative path of %s: %s\n", pkg.GoFiles[i], err)
 				os.Exit(1)
 			}
-			if ShouldIgnorePath(relPath) {
+			if IsIgnoredPath(relPath) {
 				continue
 			}
 			visitor := &mapIterationVisitor{
@@ -122,8 +122,8 @@ func (self *mapIterationVisitor) isMapType(typ types.Type) bool {
 	return false
 }
 
-// ShouldIgnorePath indicates whether the file with the given path should be ignored (not checked).
-func ShouldIgnorePath(path string) bool {
+// IsIgnoredPath indicates whether the file with the given path should be ignored (not checked).
+func IsIgnoredPath(path string) bool {
 	path = filepath.ToSlash(path)
 	return strings.HasPrefix(path, "vendor/") ||
 		strings.HasPrefix(path, ".git/")
