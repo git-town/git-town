@@ -25,4 +25,4 @@ jobs:
         with:
           go-version-file: go.mod
       - run: choco install unzip -y
-      - run: make fix
+      - run: make lint
