@@ -19,9 +19,9 @@ func TestShouldSkipPath(t *testing.T) {
 	for give, want := range tests {
 		t.Run(give, func(t *testing.T) {
 			t.Parallel()
-			have := shouldSkipPath(give)
+			have := isIgnoredPath(give)
 			if have != want {
-				t.Errorf("shouldSkipPath(%q): want %t, have %t", give, want, have)
+				t.Errorf("isIgnoredPath(%q): want %t, have %t", give, want, have)
 			}
 		})
 	}
