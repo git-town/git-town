@@ -34,6 +34,11 @@ func isEmptyLine(line string) bool {
 	return line == ""
 }
 
+// isIgnoredPath indicates whether the file with the given path should be ignored (not formatted).
+func isIgnoredPath(path string) bool {
+	return path == "main_test.go"
+}
+
 func main() {
 	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
 		if err != nil || dirEntry.IsDir() || !IsGoTestFile(path) || isIgnoredPath(path) {
@@ -52,9 +57,4 @@ func main() {
 		fmt.Printf("ERROR: %s\n", err)
 		os.Exit(1)
 	}
-}
-
-// isIgnoredPath indicates whether the file with the given path should be ignored (not formatted).
-func isIgnoredPath(path string) bool {
-	return path == "main_test.go"
 }
