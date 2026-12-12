@@ -2,7 +2,7 @@ package main
 
 import "testing"
 
-func TestShouldSkipPath(t *testing.T) {
+func TestIsIgnoredPath(t *testing.T) {
 	t.Parallel()
 	tests := map[string]bool{
 		".":                             false,
