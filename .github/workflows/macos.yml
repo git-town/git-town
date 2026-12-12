@@ -7,7 +7,7 @@ on:
 
 jobs:
   lint:
-    name: tool check
+    name: tool check macOS
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
