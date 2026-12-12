@@ -13,6 +13,9 @@ NODE         = $(RTA) node
 SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
+ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
+	@$(TRIDENT) pitstop --scope=branch --show=verbose
+
 contest: ${RTA}  # run the Contest server
 	@$(CONTEST)
 
