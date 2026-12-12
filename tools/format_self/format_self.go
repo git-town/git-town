@@ -40,9 +40,9 @@ func IsGoFile(path string) bool {
 
 var instanceRE = regexp.MustCompile(`func \((\w+) (\*?[\w\[\]]+\).*)$`)
 
-// ShouldIgnorePath indicates whether the file with the given path should be ignored (not formatted).
+// IsIgnoredPath indicates whether the file with the given path should be ignored (not formatted).
 // The given path can use the path separator of the current platform.
-func ShouldIgnorePath(path string) bool {
+func IsIgnoredPath(path string) bool {
 	path = filepath.ToSlash(path)
 	return strings.HasPrefix(path, "vendor/") ||
 		// keep-sorted start
@@ -56,7 +56,7 @@ func ShouldIgnorePath(path string) bool {
 
 func main() {
 	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
-		if err != nil || dirEntry.IsDir() || !IsGoFile(path) || ShouldIgnorePath(path) {
+		if err != nil || dirEntry.IsDir() || !IsGoFile(path) || IsIgnoredPath(path) {
 			return err
 		}
 		fmt.Print(".")
