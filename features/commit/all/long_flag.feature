@@ -13,9 +13,9 @@ Feature: stage all open changes through the long flag
   Scenario: result
     Then Git Town runs the commands
       | BRANCH   | COMMAND                           |
-      | branch-2 | git add -A                        |
-      |          | git checkout branch-1             |
-      | branch-1 | git commit -m up-commit           |
+      | branch-2 | git checkout branch-1             |
+      | branch-1 | git add -A                        |
+      |          | git commit -m up-commit           |
       |          | git checkout branch-2             |
       | branch-2 | git merge --no-edit --ff branch-1 |
     And these commits exist now

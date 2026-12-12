@@ -38,7 +38,7 @@ into another branch without needing to change branches.`
 )
 
 func commitCmd() *cobra.Command {
-	addStageAllFlag, readStageAllFlag := flags.StageAll()
+	addStageAllFlag, readStageAllFlag := flags.All[configdomain.StageAll]("stage all open changes before committing")
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
 	addMessageFlag, readMessageFlag := flags.CommitMessage("specify the commit message")
@@ -89,11 +89,11 @@ func commitCmd() *cobra.Command {
 
 func commitProgram(data commitData) program.Program {
 	prog := NewMutable(&program.Program{})
+	prog.Value.Add(&opcodes.Checkout{Branch: data.branchToCommitInto})
 	if data.stageAll.Enabled() {
 		prog.Value.Add(&opcodes.ChangesStage{})
 	}
 	prog.Value.Add(
-		&opcodes.Checkout{Branch: data.branchToCommitInto},
 		&opcodes.Commit{
 			AuthorOverride:                 None[gitdomain.Author](),
 			FallbackToDefaultCommitMessage: false,
