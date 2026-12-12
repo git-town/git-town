@@ -46,6 +46,20 @@ func (self *cmpEqualFinder) Visit(node ast.Node) ast.Visitor {
 	return self
 }
 
+// indicates whether a given path should be skipped
+func isIgnoredPath(path string) bool {
+	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
+	segments := strings.Split(cleanedPath, string(filepath.Separator))
+	switch segments[0] {
+	case ".rumdl_cache", "vendor":
+		return true
+	case "pkg":
+		return len(segments) > 1 && segments[1] == "equal"
+	default:
+		return false
+	}
+}
+
 // parses the given Go file and walks its AST nodes to find cmp.Equal calls
 func lintFile(filePath string) error {
 	fileSet := token.NewFileSet() // holds position information
@@ -68,27 +82,13 @@ func main() {
 	}
 }
 
-// indicates whether a given path should be skipped
-func shouldSkipPath(path string) bool {
-	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
-	segments := strings.Split(cleanedPath, string(filepath.Separator))
-	switch segments[0] {
-	case ".rumdl_cache", "vendor":
-		return true
-	case "pkg":
-		return len(segments) > 1 && segments[1] == "equal"
-	default:
-		return false
-	}
-}
-
 // calls the given function for each Go file in the current directory and its subdirectories that should be linted
 func walkGoFiles(handleFile func(path string) error) error {
 	return filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if shouldSkipPath(path) {
+		if isIgnoredPath(path) {
 			return filepath.SkipDir
 		}
 		if !strings.HasSuffix(path, ".go") || dirEntry.IsDir() {

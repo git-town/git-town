@@ -35,7 +35,7 @@ func TestShouldSkipPath(t *testing.T) {
 	for give, want := range tests {
 		t.Run(give, func(t *testing.T) {
 			t.Parallel()
-			have := shouldSkipPath(filepath.FromSlash(give))
+			have := isIgnoredPath(filepath.FromSlash(give))
 			must.EqOp(t, want, have)
 		})
 	}
