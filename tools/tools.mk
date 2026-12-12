@@ -1,12 +1,7 @@
 include ../../versions.mk
 
-ifeq ($(OS),Windows_NT)
-RTA          = ../rta@$(RTA_VERSION).exe
-TRIDENT      = ../trident@$(TRIDENT_VERSION).exe
-else
-RTA          = ../rta@$(RTA_VERSION)
-TRIDENT      = ../trident@$(TRIDENT_VERSION)
-endif
+RTA          = ../rta@$(RTA_VERSION)$(EXE)
+TRIDENT      = ../trident@$(TRIDENT_VERSION)$(EXE)
 ALPHASORT    = $(RTA) alphasort
 DEADCODE     = $(RTA) --include=go deadcode
 GO           = $(RTA) go

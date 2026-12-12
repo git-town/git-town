@@ -36,6 +36,10 @@
           {
             "name": "sync Go version",
             "command": "make sync-go-version"
+          },
+          {
+            "name": "sync biome version",
+            "command": "make --no-print-directory sync-biome-version"
           }
         ]
       },
