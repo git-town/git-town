@@ -114,6 +114,9 @@
     }
   },
   "applications": {
+    "gofumpt": {
+      "ignore-files": ["vendor"]
+    },
     "keep-sorted": {
       "enabled": true,
       "ignore-files": ["Makefile"]
