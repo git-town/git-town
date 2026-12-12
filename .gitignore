@@ -6,6 +6,8 @@ git-town_*
 go.work.sum
 node_modules/
 rta.exe
+tools/biome_version/biome_version
+tools/biome_version/biome_version.exe
 tools/collector_addf/collector_addf
 tools/collector_addf/collector_addf.exe
 tools/generate_json_schema/generate_json_schema
