@@ -18,16 +18,19 @@ func main() {
 		Mode: packages.NeedFiles | packages.NeedSyntax | packages.NeedTypes | packages.NeedTypesInfo,
 	}
 	pkgs := asserts.NoError1(packages.Load(cfg, "./..."))
+	workDir := asserts.NoError1(os.Getwd())
 	foundError := false
 	for _, pkg := range pkgs {
 		for i, file := range pkg.Syntax {
-			if shouldIgnorePath(pkg.GoFiles[i]) {
+			// pkg.GoFiles contains absolute paths
+			relPath := asserts.NoError1(filepath.Rel(workDir, pkg.GoFiles[i]))
+			if ShouldIgnorePath(relPath) {
 				continue
 			}
 			visitor := &addfVisitor{
 				fileSet:    pkg.Fset,
 				foundError: &foundError,
-				path:       pkg.GoFiles[i],
+				relPath:    relPath,
 				typeInfo:   pkg.TypesInfo,
 			}
 			ast.Walk(visitor, file)
@@ -41,7 +44,7 @@ func main() {
 type addfVisitor struct {
 	fileSet    *token.FileSet
 	foundError *bool
-	path       string
+	relPath    string // path of the visited file, relative to the current working directory
 	typeInfo   *types.Info
 }
 
@@ -102,10 +105,8 @@ func (self *addfVisitor) verifyAddCall(callExpr *ast.CallExpr) {
 
 	// Found a match - report the error
 	*self.foundError = true
-	workDir := asserts.NoError1(os.Getwd())
-	relPath := asserts.NoError1(filepath.Rel(workDir, self.path))
 	position := self.fileSet.Position(callExpr.Pos())
-	fmt.Printf("%s:%d  Please use the .Addf method to add formatted strings.\n", relPath, position.Line)
+	fmt.Printf("%s:%d  Please use the .Addf method to add formatted strings.\n", self.relPath, position.Line)
 }
 
 func (self *addfVisitor) verifyAddfCall(callExpr *ast.CallExpr) {
@@ -116,10 +117,8 @@ func (self *addfVisitor) verifyAddfCall(callExpr *ast.CallExpr) {
 
 	// Found a match - report the error
 	*self.foundError = true
-	workDir := asserts.NoError1(os.Getwd())
-	relPath := asserts.NoError1(filepath.Rel(workDir, self.path))
 	position := self.fileSet.Position(callExpr.Pos())
-	fmt.Printf("%s:%d: Please use the .Add method since no formatting is happening.\n", relPath, position.Line)
+	fmt.Printf("%s:%d: Please use the .Add method since no formatting is happening.\n", self.relPath, position.Line)
 }
 
 func isFmtSprintf(expr ast.Expr) bool {
@@ -148,8 +147,11 @@ func isFmtSprintf(expr ast.Expr) bool {
 	return pkgIdent.Name == "fmt"
 }
 
-func shouldIgnorePath(path string) bool {
-	return strings.Contains(path, "vendor/") ||
-		strings.Contains(path, ".git/") ||
-		strings.HasSuffix(path, "internal/gohacks/stringslice/collector.go")
+// ShouldIgnorePath indicates whether the file with the given path, relative to the current working directory, should be ignored (not checked).
+// The path can use the native path separator of the current OS.
+func ShouldIgnorePath(relPath string) bool {
+	relPath = filepath.ToSlash(relPath)
+	return strings.HasPrefix(relPath, "vendor/") ||
+		strings.HasPrefix(relPath, ".git/") ||
+		relPath == "internal/gohacks/stringslice/collector.go"
 }
