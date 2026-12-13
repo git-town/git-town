@@ -23,7 +23,7 @@ Shoutout to @EdRW, @IGassmann, @LouisDeconinck, @aaronyeung, @draarivpatel-ui, @
 
 ## 24.2.0 (2026-11-17)
 
-## New Features
+#### New Features
 
 - `git town sync` now detects shipped changes more intelligently. When a branch got shipped at the remote, and all its changes are in the parent, it deletes it without syncing first ([#6309](https://github.com/git-town/git-town/pull/6309)).
 
