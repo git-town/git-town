@@ -1,5 +1,22 @@
 # Git Town Changelog
 
+## 24.3.0 (2026-12-13)
+
+#### New Features
+
+- Auto-complete for Nushell ([#6293](https://github.com/git-town/git-town/issues/6293)).
+- More comprehensive auto-completion ([#6356](https://github.com/git-town/git-town/pull/6356/changes)).
+- `git town commit` now supports an `--all` flag that automatically commits all open changes to the given branch. This saves you from needing to stage them first ([#6177](https://github.com/git-town/git-town/issues/6177)).
+- Support for the new `ssh.bitbucket.org` host ([#6320](https://github.com/git-town/git-town/issues/6320)).
+
+#### Bug Fixes
+
+- `git town undo` no longer removes branches created by Git Town if they have received commits ([#6332](https://github.com/git-town/git-town/issues/6332)).
+- `git town propose` with the [gh connector](https://www.git-town.com/preferences/github-connector.html) now always allows you to edit the PR body ([#6067](https://github.com/git-town/git-town/issues/6067)).
+- More precise detection of phantom conflicts ([#6296](https://github.com/git-town/git-town/issues/6296)).
+- Opening the browser for repos on Azure DevOps with HTTPS remote no longer contain the duplicated _git/_git/ in the URL ([#6247](https://github.com/git-town/git-town/issues/6247)).
+- `git town sync --all --no-push` no longer pushes Git tags ([#6333](https://github.com/git-town/git-town/issues/6333)).
+
 ## 24.2.0 (2026-11-17)
 
 ## New Features
