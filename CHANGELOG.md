@@ -19,7 +19,7 @@
 
 #### Contributors
 
-Shoutout to @EdRW, @IGassmann, @LouisDeconinck, @aaronyeung, @cursor[bot], @draarivpatel-ui, @jayhemnani9910, @kevgo, @maqwek, @misbhas778-glitch, @ruudk, @stefanfrede, @zodman for contributing code, feedback, and ideas to 54 shipped pull requests and 9 resolved issues!
+Shoutout to @EdRW, @IGassmann, @LouisDeconinck, @aaronyeung, @draarivpatel-ui, @jayhemnani9910, @kevgo, @maqwek, @misbhas778-glitch, @ruudk, @stefanfrede, @zodman for contributing code, feedback, and ideas to 54 shipped pull requests and 9 resolved issues!
 
 ## 24.2.0 (2026-11-17)
 
