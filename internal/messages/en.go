@@ -101,7 +101,7 @@ const (
 	ConfigSyncStrategyUnknown          = "unknown sync strategy: %q"
 	ConflictDetectionProblem           = "cannot determine conflicts: %w"
 	ConflictMerge                      = "git merge conflict"
-	ConflictPhantomResolved            = "auto-resolved phantom merge conflict in %q (type: %s): kept the version on branch %q because branches %q and %q have the same version of this file and %q already contained it"
+	ConflictPhantomResolved            = "Auto-resolved phantom merge conflict in %q.\n  conflict type: %s\n  resolution: kept the version on %q\n  reason: %q and %q have the same version of this file,\n          %q has that version in its reflog"
 	ConflictRebase                     = "git rebase conflict"
 	ConnectorCannotSearchProposals     = "connector cannot search proposals"
 	ConnectorCannotUpdateProposalBody  = "connector cannot update proposal body"

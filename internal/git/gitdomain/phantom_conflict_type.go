@@ -9,6 +9,6 @@ func (self PhantomConflictType) String() string {
 
 const (
 	// PhantomConflictTypeParentMatchesRoot means the parent and root branch have the same version of the file,
-	// and the current branch already contained this version.
+	// and the current branch has this version in its reflog.
 	PhantomConflictTypeParentMatchesRoot PhantomConflictType = "parent-matches-root"
 )

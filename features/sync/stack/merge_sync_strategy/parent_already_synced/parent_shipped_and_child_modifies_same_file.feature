@@ -41,7 +41,11 @@ Feature: auto-resolve a phantom conflict when parent and child already contain a
       |          | git push                                          |
     And Git Town prints:
       """
-      auto-resolved phantom merge conflict in "file" (type: parent-matches-root): kept the version on branch "branch-2" because branches "branch-1" and "main" have the same version of this file and "branch-2" already contained it
+      Auto-resolved phantom merge conflict in "file".
+        conflict type: parent-matches-root
+        resolution: kept the version on "branch-2"
+        reason: "branch-1" and "main" have the same version of this file,
+                "branch-2" has that version in its reflog
       """
     And no merge is now in progress
     And file "file" now has content:

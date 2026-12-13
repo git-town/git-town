@@ -40,7 +40,11 @@ Feature: report auto-resolved phantom merge conflicts when another file has a re
       |          | git add file                                      |
     And Git Town prints the error:
       """
-      auto-resolved phantom merge conflict in "file" (type: parent-matches-root): kept the version on branch "branch-2" because branches "branch-1" and "main" have the same version of this file and "branch-2" already contained it
+      Auto-resolved phantom merge conflict in "file".
+        conflict type: parent-matches-root
+        resolution: kept the version on "branch-2"
+        reason: "branch-1" and "main" have the same version of this file,
+                "branch-2" has that version in its reflog
       """
     And Git Town prints the error:
       """
