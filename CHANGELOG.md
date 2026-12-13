@@ -4,18 +4,18 @@
 
 #### New Features
 
-- Auto-complete for Nushell ([#6293](https://github.com/git-town/git-town/issues/6293)).
-- More comprehensive auto-completion ([#6356](https://github.com/git-town/git-town/pull/6356/changes)).
-- `git town commit` now supports an `--all` flag that automatically commits all open changes to the given branch. This saves you from needing to stage them first ([#6177](https://github.com/git-town/git-town/issues/6177)).
-- Support for the new `ssh.bitbucket.org` host ([#6320](https://github.com/git-town/git-town/issues/6320)).
+- Add shell completion for Nushell ([#6293](https://github.com/git-town/git-town/issues/6293)).
+- Expand shell completion coverage ([#6356](https://github.com/git-town/git-town/pull/6356/changes)).
+- `git town commit --all` commits all pending changes to the specified branch without requiring you to stage them first ([#6177](https://github.com/git-town/git-town/issues/6177)).
+- Add support for Bitbucket's new SSH host, `ssh.bitbucket.org` ([#6320](https://github.com/git-town/git-town/issues/6320)).
 
 #### Bug Fixes
 
-- `git town undo` no longer removes branches created by Git Town if they have received commits ([#6332](https://github.com/git-town/git-town/issues/6332)).
-- `git town propose` with the [gh connector](https://www.git-town.com/preferences/github-connector.html) now always allows you to edit the PR body ([#6067](https://github.com/git-town/git-town/issues/6067)).
-- More precise detection of phantom conflicts ([#6296](https://github.com/git-town/git-town/issues/6296)).
-- Opening the browser for repos on Azure DevOps with HTTPS remote no longer contain the duplicated _git/_git/ in the URL ([#6247](https://github.com/git-town/git-town/issues/6247)).
-- `git town sync --all --no-push` no longer pushes Git tags ([#6333](https://github.com/git-town/git-town/issues/6333)).
+- `git town undo` no longer deletes branches created by Git Town if commits have been added to them ([#6332](https://github.com/git-town/git-town/issues/6332)).
+- `git town propose` now always lets you edit the PR body when using the [gh connector](https://www.git-town.com/preferences/github-connector.html) ([#6067](https://github.com/git-town/git-town/issues/6067)).
+- Improve detection of phantom conflicts ([#6296](https://github.com/git-town/git-town/issues/6296)).
+- Fix duplicate `_git/` segments in browser URLs for Azure DevOps repos with HTTPS remotes ([#6247](https://github.com/git-town/git-town/issues/6247)).
+- `git town sync --all --no-push` no longer pushes tags ([#6333](https://github.com/git-town/git-town/issues/6333)).
 
 ## 24.2.0 (2026-11-17)
 
