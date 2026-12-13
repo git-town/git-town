@@ -5,7 +5,7 @@
 #### New Features
 
 - Add shell completion for Nushell ([#6293](https://github.com/git-town/git-town/issues/6293)).
-- Expand shell completion coverage ([#6356](https://github.com/git-town/git-town/pull/6356/changes)).
+- Expand shell completion coverage ([#6356](https://github.com/git-town/git-town/pull/6356)).
 - `git town commit --all` commits all pending changes to the specified branch without requiring you to stage them first ([#6177](https://github.com/git-town/git-town/issues/6177)).
 - Add support for Bitbucket's new SSH host, `ssh.bitbucket.org` ([#6320](https://github.com/git-town/git-town/issues/6320)).
 
