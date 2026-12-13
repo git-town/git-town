@@ -17,6 +17,10 @@
 - Fix duplicate `_git/` segments in browser URLs for Azure DevOps repos with HTTPS remotes ([#6247](https://github.com/git-town/git-town/issues/6247)).
 - `git town sync --all --no-push` no longer pushes tags ([#6333](https://github.com/git-town/git-town/issues/6333)).
 
+#### Contributors
+
+Shoutout to @EdRW, @IGassmann, @LouisDeconinck, @aaronyeung, @cursor[bot], @draarivpatel-ui, @jayhemnani9910, @kevgo, @maqwek, @misbhas778-glitch, @ruudk, @stefanfrede, @zodman for contributing code, feedback, and ideas to 54 shipped pull requests and 9 resolved issues!
+
 ## 24.2.0 (2026-11-17)
 
 ## New Features
