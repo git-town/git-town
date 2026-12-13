@@ -12,7 +12,7 @@
 #### Bug Fixes
 
 - `git town undo` no longer deletes branches created by Git Town if commits have been added to them ([#6332](https://github.com/git-town/git-town/issues/6332)).
-- `git town propose` now always lets you edit the PR body when using the [gh connector](https://www.git-town.com/preferences/github-connector.html) ([#6067](https://github.com/git-town/git-town/issues/6067)).
+- `git town propose` now lets you edit the PR body when using the [gh connector](https://www.git-town.com/preferences/github-connector.html) and breadcrumbs ([#6067](https://github.com/git-town/git-town/issues/6067)).
 - Improve detection of phantom conflicts ([#6296](https://github.com/git-town/git-town/issues/6296)).
 - Fix duplicate `_git/` segments in browser URLs for Azure DevOps repos with HTTPS remotes ([#6247](https://github.com/git-town/git-town/issues/6247)).
 - `git town sync --all --no-push` no longer pushes tags ([#6333](https://github.com/git-town/git-town/issues/6333)).
