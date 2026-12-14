@@ -149,6 +149,7 @@ ignore-words = [
   "options",
   "order",
   "origin-hostname",
+  "parent-matches-root",
   "perennial-branches",
   "perennial-regex",
   "proposal-breadcrumb",

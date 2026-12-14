@@ -21,9 +21,9 @@ How it happens:
 - The amended commit conflicts with the parent branch again.
 
 Git Town uses your branch's [reflog](https://git-scm.com/docs/git-reflog) to
-recognize the earlier resolution. If the parent and the root branch of the stack
-have the same version of the file, it is safe to keep the version on your
-branch.
+recognize the earlier resolution.
+If the parent and the root branch of the stack have the same version of the
+file, it is safe to keep the version on your branch.
 
 ## CLI flags
 
