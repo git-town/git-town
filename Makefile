@@ -167,8 +167,8 @@ stats: ${RTA}  # shows code statistics
 stats-release: ${RTA}  # displays statistics about the changes since the last release
 	@$(GO) -C tools/stats_release build && (cd tools/stats_release && ./stats_release v${RELEASE_VERSION})
 
-sync-biome-version:  # updates the schema version in biome.json to the Biome version in run-that-app
-	@(cd tools/biome_version && go build) && ./tools/biome_version/biome_version
+sync-biome-version: ${RTA}  # updates the schema version in biome.json to the Biome version in run-that-app
+	@$(GO) -C tools/biome_version build && ./tools/biome_version/biome_version
 
 sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
 	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
