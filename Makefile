@@ -293,4 +293,4 @@ node_modules: package-lock.json ${RTA}
 
 .DEFAULT_GOAL := help
 GO_TEST_ARGS = LANG=C GOGC=off
-RELEASE_VERSION := "24.2.0"
+RELEASE_VERSION := "24.3.0"

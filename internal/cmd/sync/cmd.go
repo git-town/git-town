@@ -95,7 +95,7 @@ type executeSyncArgs struct {
 }
 
 func Cmd() *cobra.Command {
-	addAllFlag, readAllFlag := flags.All("sync all local branches")
+	addAllFlag, readAllFlag := flags.All[configdomain.AllBranches]("sync all local branches")
 	addAutoResolveFlag, readAutoResolveFlag := flags.AutoResolve()
 	addDetachedFlag, readDetachedFlag := flags.Detached()
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
