@@ -163,10 +163,11 @@ func TestRunState(t *testing.T) {
 func TestPendingWalkAmendment(t *testing.T) {
 	t.Parallel()
 	for _, testCase := range []struct {
-		name           string
-		program        program.Program
-		expectedBranch Option[gitdomain.LocalBranchName]
-		commandStarted bool
+		name                string
+		program             program.Program
+		expectedBranch      Option[gitdomain.LocalBranchName]
+		commandStarted      bool
+		beforeFirstCheckout bool
 	}{
 		{
 			name: "failed command before amendment",
@@ -176,8 +177,9 @@ func TestPendingWalkAmendment(t *testing.T) {
 				&opcodes.ProgramEndOfBranch{},
 				&opcodes.CommitAmendIfNeeded{Branch: "next"},
 			},
-			expectedBranch: Some(gitdomain.LocalBranchName("current")),
-			commandStarted: true,
+			expectedBranch:      Some(gitdomain.LocalBranchName("current")),
+			commandStarted:      true,
+			beforeFirstCheckout: false,
 		},
 		{
 			name: "failed worktree validation before command",
@@ -186,8 +188,9 @@ func TestPendingWalkAmendment(t *testing.T) {
 				&opcodes.ExecuteShellCommand{Executable: "format", Args: []string{}},
 				&opcodes.CommitAmendIfNeeded{Branch: "current"},
 			},
-			expectedBranch: Some(gitdomain.LocalBranchName("current")),
-			commandStarted: false,
+			expectedBranch:      Some(gitdomain.LocalBranchName("current")),
+			commandStarted:      false,
+			beforeFirstCheckout: false,
 		},
 		{
 			name: "failed validation before first checkout",
@@ -196,8 +199,9 @@ func TestPendingWalkAmendment(t *testing.T) {
 				&opcodes.CheckoutIfNeeded{Branch: "next"},
 				&opcodes.CommitAmendIfNeeded{Branch: "next"},
 			},
-			expectedBranch: None[gitdomain.LocalBranchName](),
-			commandStarted: false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			commandStarted:      false,
+			beforeFirstCheckout: true,
 		},
 		{
 			name: "ordinary walk",
@@ -205,8 +209,9 @@ func TestPendingWalkAmendment(t *testing.T) {
 				&opcodes.ExecuteShellCommand{Executable: "check", Args: []string{}},
 				&opcodes.ProgramEndOfBranch{},
 			},
-			expectedBranch: None[gitdomain.LocalBranchName](),
-			commandStarted: false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			commandStarted:      false,
+			beforeFirstCheckout: false,
 		},
 		{
 			name: "amendment exists only in the next branch segment",
@@ -214,8 +219,16 @@ func TestPendingWalkAmendment(t *testing.T) {
 				&opcodes.ProgramEndOfBranch{},
 				&opcodes.CommitAmendIfNeeded{Branch: "next"},
 			},
-			expectedBranch: None[gitdomain.LocalBranchName](),
-			commandStarted: false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			commandStarted:      false,
+			beforeFirstCheckout: false,
+		},
+		{
+			name:                "no remaining program",
+			program:             program.Program{},
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			commandStarted:      false,
+			beforeFirstCheckout: false,
 		},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -230,6 +243,7 @@ func TestPendingWalkAmendment(t *testing.T) {
 			branch, commandStarted := state.PendingWalkAmendment()
 			must.Eq(t, testCase.expectedBranch, branch)
 			must.Eq(t, testCase.commandStarted, commandStarted)
+			must.Eq(t, testCase.beforeFirstCheckout, state.IsBeforeFirstWalkAmendmentCheckout())
 			must.Eq(t, testCase.program, state.RunProgram)
 		})
 	}

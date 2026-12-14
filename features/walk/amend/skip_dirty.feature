@@ -20,6 +20,11 @@ Feature: require a clean worktree before skipping an interrupted amendment walk
       """
       Error: exit status 1
       """
+    When I run "git-town status"
+    Then Git Town prints:
+      """
+      You can run "git town skip"
+      """
     When I run "git-town skip --park"
     Then Git Town prints the error:
       """
@@ -93,4 +98,70 @@ Feature: require a clean worktree before skipping an interrupted amendment walk
       | BRANCH   | LOCATION | MESSAGE  | FILE NAME | FILE CONTENT         |
       | branch-1 | local    | commit 1 | file      | original 1           |
       | branch-2 | local    | commit 2 | file      | original 2\nnew line |
+    And no uncommitted files exist now
+
+  Scenario: a failed checkout points to continue and undo
+    Given I ran "git checkout branch-2"
+    And I ran "sh -c 'printf branch-2 > collision'"
+    And I ran "git add collision"
+    And I ran "git commit -m collision"
+    And I ran "git checkout branch-1"
+    And I ran "mkdir -p .git/hooks"
+    And local Git setting "core.hooksPath" is ".git/hooks"
+    And an uncommitted file ".git/hooks/post-commit" with content:
+      """
+      #!/bin/sh
+      printf untracked > collision
+      """
+    When I run "git-town walk --all --amend -- sh -c 'printf updated >> file'"
+    Then Git Town prints the error:
+      """
+      cannot check out branch branch-2
+      """
+    And Git Town prints something like:
+      """
+      git town continue
+      """
+    And Git Town prints something like:
+      """
+      git town undo
+      """
+    And Git Town does not print "git town skip"
+    And the current branch is still "branch-1"
+    And file "collision" still has content "untracked"
+    When I run "git-town status"
+    Then Git Town prints:
+      """
+      git town continue
+      """
+    And Git Town does not print "git town skip"
+    # Without skip the last choice is 4, so 5 leaves the default quit selected.
+    When I run "git-town sync" and enter into the dialog:
+      | DIALOG              | KEYS    |
+      | unfinished runstate | 5 enter |
+    Then Git Town prints:
+      """
+      Handle unfinished command: quit
+      """
+    Given I ran "rm collision"
+    And local Git setting "core.hooksPath" is ".git/nonexistent-hooks"
+    When I run "git-town skip"
+    Then Git Town prints the error:
+      """
+      cannot skip branch "branch-2" because it is not checked out
+      """
+    And the current branch is still "branch-1"
+    Given I ran "git checkout branch-2"
+    When I run "git-town status"
+    Then Git Town prints:
+      """
+      You can run "git town skip"
+      """
+    Given I ran "git checkout branch-1"
+    When I run "git-town continue"
+    Then Git Town prints:
+      """
+      Branch walk done.
+      """
+    And the current branch is still "branch-1"
     And no uncommitted files exist now

@@ -122,6 +122,56 @@ Feature: amend changes safely in a repository with a submodule
       """
     And the current branch is now "main"
 
+  Scenario: undo refuses to commit edits after the initial clean check fails
+    Given I ran "git -C submodule tag child-original"
+    And I ran "git -C submodule commit --allow-empty -m changed"
+    And I ran "git add submodule"
+    And I ran "git commit -m bump-submodule"
+    And I ran "git checkout main"
+    And I ran "sh -c 'printf original > tracked'"
+    And I ran "git add tracked"
+    And I ran "git commit -m tracked"
+    And I ran "git tag original-main"
+    And I ran "git add submodule"
+    And local Git setting "submodule.submodule.ignore" is "all"
+    When I run "git-town walk --all --amend echo hello"
+    Then Git Town prints the error:
+      """
+      uncommitted changes exist before running the walk command
+      """
+    Given I ran "sh -c 'printf user-edit > tracked'"
+    When I run "git-town undo"
+    Then Git Town prints the error:
+      """
+      cannot undo the amendment walk with uncommitted changes before the branch command has started
+      """
+    And Git Town runs no commands
+    And the current branch is still "main"
+    And file "tracked" still has content "user-edit"
+    When I run "git branch --format='%(refname:short)' --list main --points-at original-main"
+    Then Git Town prints:
+      """
+      main
+      """
+    When I run "git diff --cached --ignore-submodules=dirty --name-only"
+    Then Git Town prints:
+      """
+      submodule
+      """
+    When I run "git diff --cached --ignore-submodules=dirty feature -- submodule"
+    Then Git Town prints no output
+    Given I ran "git -C submodule checkout child-original"
+    And I ran "git add submodule"
+    And I ran "git restore tracked"
+    When I ran "git-town undo"
+    Then the current branch is still "main"
+    And no uncommitted files exist now
+    When I run "git branch --format='%(refname:short)' --list main --points-at original-main"
+    Then Git Town prints:
+      """
+      main
+      """
+
   Scenario: undo preserves tracked edits inside the submodule
     Given I ran "sh -c 'printf original > submodule/tracked'"
     And I ran "git -C submodule add tracked"

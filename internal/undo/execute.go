@@ -41,7 +41,7 @@ func Execute(args ExecuteArgs) error {
 		return nil
 	}
 	expectedBranch, commandStarted := args.RunState.PendingWalkAmendment()
-	if branch, hasBranch := expectedBranch.Get(); hasBranch {
+	if branch, hasBranch := expectedBranch.Get(); hasBranch || args.RunState.IsBeforeFirstWalkAmendmentCheckout() {
 		if args.Git.HasMergeInProgress(args.Backend) {
 			return errors.New(messages.WalkAmendMergeInProgress)
 		}

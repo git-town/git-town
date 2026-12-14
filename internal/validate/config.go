@@ -72,7 +72,8 @@ func Config(args ConfigArgs) (config.ValidatedConfig, dialogdomain.Exit, error) 
 		}
 	}
 	if len(lineageResult.AdditionalPerennials) > 0 {
-		// Explicit overrides take precedence over the perennial list.
+		// Explicit overrides take precedence over the perennial list, so update any
+		// conflicting override to honor the user's perennial choice.
 		for _, branch := range lineageResult.AdditionalPerennials {
 			overrides := args.Unvalidated.Value.NormalConfig.BranchTypeOverrides
 			if branchType, hasOverride := overrides[branch]; hasOverride && branchType != configdomain.BranchTypePerennialBranch {

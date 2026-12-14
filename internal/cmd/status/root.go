@@ -14,9 +14,11 @@ import (
 	"github.com/git-town/git-town/v24/internal/config/cliconfig"
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
 	"github.com/git-town/git-town/v24/internal/execute"
+	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/git-town/git-town/v24/internal/state/runstate"
+	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/spf13/cobra"
 )
@@ -75,7 +77,7 @@ type displayStatusData struct {
 	state    Option[runstate.RunState] // content of the runstate file
 }
 
-func displayStatus(data displayStatusData, pending configdomain.Pending) {
+func displayStatus(data displayStatusData, pending configdomain.Pending, gitCommands git.Commands, backend subshelldomain.Querier) {
 	state, hasState := data.state.Get()
 	if !hasState {
 		if !pending {
@@ -86,11 +88,11 @@ func displayStatus(data displayStatusData, pending configdomain.Pending) {
 	if state.IsFinished() {
 		displayFinishedStatus(state, pending)
 	} else {
-		displayUnfinishedStatus(state, pending)
+		displayUnfinishedStatus(state, pending, gitCommands, backend)
 	}
 }
 
-func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pending) {
+func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pending, gitCommands git.Commands, backend subshelldomain.Querier) {
 	unfinishedDetails, hasUnfinishedDetails := state.UnfinishedDetails.Get()
 	if pending {
 		if hasUnfinishedDetails {
@@ -108,7 +110,7 @@ func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pendi
 	if state.HasRunProgram() {
 		fmt.Println(messages.ContinueMessage)
 	}
-	if hasUnfinishedDetails && unfinishedDetails.CanSkip {
+	if state.CanRecommendSkip(gitCommands, backend) {
 		fmt.Println(messages.SkipMessage)
 	}
 }
@@ -132,7 +134,7 @@ func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pe
 	if err != nil {
 		return err
 	}
-	displayStatus(data, pending)
+	displayStatus(data, pending, repo.Git, repo.Backend)
 	if !pending {
 		print.Footer(repo.UnvalidatedConfig.NormalConfig.Verbose, repo.CommandsCounter.Immutable(), []string{})
 	}

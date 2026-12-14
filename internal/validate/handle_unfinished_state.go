@@ -39,7 +39,7 @@ func HandleUnfinishedState(args UnfinishedStateArgs) (configdomain.ProgramFlow, 
 		runState.Command,
 		unfinishedDetails.EndBranch,
 		unfinishedDetails.EndTime,
-		unfinishedDetails.CanSkip,
+		runState.CanRecommendSkip(args.Git, args.Backend),
 		args.Inputs,
 		args.UnvalidatedConfig.NormalConfig.Interactive,
 	)

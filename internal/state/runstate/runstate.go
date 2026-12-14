@@ -36,12 +36,45 @@ type RunState struct {
 	UnfinishedDetails        OptionalMutable[UnfinishedRunStateDetails] //exhaustruct:optional
 }
 
+// CanRecommendSkip checks whether presenting skip as a recovery option makes
+// sense on the current checkout.
+func (self *RunState) CanRecommendSkip(gitCommands git.Commands, backend subshelldomain.Querier) bool {
+	details, hasDetails := self.UnfinishedDetails.Get()
+	if !hasDetails || !details.CanSkip {
+		return false
+	}
+	if self.Command != "walk" || self.RunProgram.IsEmpty() {
+		return true
+	}
+	checkout, isCheckout := self.RunProgram[0].(*opcodes.Checkout)
+	if !isCheckout {
+		return true
+	}
+	amendmentBranch, _ := self.PendingWalkAmendment()
+	if !amendmentBranch.EqualSome(checkout.Branch) {
+		return true
+	}
+	// A checkout can fail after moving HEAD, for example in a post-checkout hook.
+	currentBranch, err := gitCommands.CurrentBranchFromHEAD(backend)
+	return err == nil && currentBranch.EqualSome(checkout.Branch)
+}
+
 func (self *RunState) HasAbortProgram() bool {
 	return !self.AbortProgram.IsEmpty()
 }
 
 func (self *RunState) HasRunProgram() bool {
 	return !self.RunProgram.IsEmpty()
+}
+
+// IsBeforeFirstWalkAmendmentCheckout reports whether the initial amendment
+// worktree check still needs to run.
+func (self *RunState) IsBeforeFirstWalkAmendmentCheckout() bool {
+	if self.RunProgram.IsEmpty() {
+		return false
+	}
+	validation, isValidation := self.RunProgram[0].(*opcodes.ValidateCleanWorktreeForAmend)
+	return isValidation && validation.BeforeFirstCheckout
 }
 
 // IsFinished returns whether or not the run state is unfinished.
