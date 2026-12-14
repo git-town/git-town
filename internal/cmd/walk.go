@@ -265,7 +265,7 @@ func validateArgs(all configdomain.AllBranches, stack configdomain.FullStack) er
 }
 
 func walkCommand() *cobra.Command {
-	addAllFlag, readAllFlag := flags.All("iterate all local branches")
+	addAllFlag, readAllFlag := flags.All[configdomain.AllBranches]("iterate all local branches")
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
 	addStackFlag, readStackFlag := flags.Stack("iterate all branches in the current stack")
