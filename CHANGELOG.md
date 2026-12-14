@@ -1,8 +1,29 @@
 # Git Town Changelog
 
+## 24.3.0 (2026-12-13)
+
+#### New Features
+
+- Add shell completion for Nushell ([#6293](https://github.com/git-town/git-town/issues/6293)).
+- Expand shell completion coverage ([#6356](https://github.com/git-town/git-town/pull/6356)).
+- `git town commit --all` commits all pending changes to the specified branch without requiring you to stage them first ([#6177](https://github.com/git-town/git-town/issues/6177)).
+- Add support for Bitbucket's new SSH host, `ssh.bitbucket.org` ([#6320](https://github.com/git-town/git-town/issues/6320)).
+
+#### Bug Fixes
+
+- `git town undo` no longer deletes branches created by Git Town if commits have been added to them ([#6332](https://github.com/git-town/git-town/issues/6332)).
+- `git town propose` now lets you edit the PR body when using the [gh connector](https://www.git-town.com/preferences/github-connector.html) and breadcrumbs ([#6067](https://github.com/git-town/git-town/issues/6067)).
+- Improve detection of phantom conflicts ([#6296](https://github.com/git-town/git-town/issues/6296)).
+- Fix duplicate `_git/` segments in browser URLs for Azure DevOps repos with HTTPS remotes ([#6247](https://github.com/git-town/git-town/issues/6247)).
+- `git town sync --all --no-push` no longer pushes tags ([#6333](https://github.com/git-town/git-town/issues/6333)).
+
+#### Contributors
+
+Shoutout to @EdRW, @IGassmann, @LouisDeconinck, @aaronyeung, @draarivpatel-ui, @jayhemnani9910, @kevgo, @maqwek, @misbhas778-glitch, @ruudk, @stefanfrede, @zodman for contributing code, feedback, and ideas to 54 shipped pull requests and 9 resolved issues!
+
 ## 24.2.0 (2026-11-17)
 
-## New Features
+#### New Features
 
 - `git town sync` now detects shipped changes more intelligently. When a branch got shipped at the remote, and all its changes are in the parent, it deletes it without syncing first ([#6309](https://github.com/git-town/git-town/pull/6309)).
 
