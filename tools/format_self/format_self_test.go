@@ -1,6 +1,7 @@
 package main_test
 
 import (
+	"path/filepath"
 	"testing"
 
 	formatSelf "github.com/git-town/git-town/tools/format_self"
@@ -100,6 +101,26 @@ func (self *WithPrevious[T]) Initialized() bool {
 		}
 		for give, want := range tests {
 			have := formatSelf.IsGoFile(give)
+			must.EqOp(t, want, have)
+		}
+	})
+
+	t.Run("IsIgnoredPath", func(t *testing.T) {
+		t.Parallel()
+		tests := map[string]bool{
+			filepath.Join("internal", "cli", "dialog", "switch_branch.go"):       true,
+			filepath.Join("internal", "cli", "dialog", "switch_branch_other.go"): false,
+			filepath.Join("internal", "config", "configdomain", "offline.go"):    true,
+			filepath.Join("internal", "gohacks", "slice", "natural_sort.go"):     true,
+			filepath.Join("internal", "vendor", "foo.go"):                        false,
+			filepath.Join("tools", "stats_release", "main.go"):                   true,
+			filepath.Join("tools", "tests_sorted", "matcher", "matcher.go"):      true,
+			filepath.Join("vendor", "github.com", "foo", "bar.go"):               true,
+			"internal/cli/dialog/switch_branch.go":                               true,
+			"main.go":                                                            false,
+		}
+		for give, want := range tests {
+			have := formatSelf.IsIgnoredPath(give)
 			must.EqOp(t, want, have)
 		}
 	})

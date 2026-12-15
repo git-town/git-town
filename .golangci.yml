@@ -1,4 +1,5 @@
 version: "2"
+
 linters:
   default: all
   disable:
@@ -34,6 +35,7 @@ linters:
     - staticcheck # we run this separately
     - usetesting # false positives
     - varnamelen # not really useful
+    - whitespace # we guarantee correct formatting using Trident
     - wrapcheck # too many false positives for return values defined in internal packages
     - wsl # this linter creates too many false positives, our policy is to not have any empty lines in code blocks
     - wsl_v5 # this linter creates too many false positives, our policy is to not have any empty lines in code blocks
@@ -85,7 +87,7 @@ linters:
         path: _test\.go$
       - linters:
           - gocritic
-        text: 'appendAssign: append result not assigned to the same slice'
+        text: "appendAssign: append result not assigned to the same slice"
       - linters:
           - gosec
         text: Potential hardcoded credentials
@@ -118,26 +120,15 @@ linters:
         text: increment-decrement
       - linters:
           - revive
-        text: 'dot-imports: should not use dot imports'
+        text: "dot-imports: should not use dot imports"
       - linters:
           - staticcheck
-        text: 'ST1001: should not use dot imports'
+        text: "ST1001: should not use dot imports"
       - linters:
           - staticcheck
         text: receiver name should be a reflection of its identity
       - path: (.+)\.go$
         text: Using the variable on range scope `(input|expected)` in function literal
-    paths:
-      - third_party$
-      - builtin$
-      - examples$
-formatters:
-  enable:
-    - gofmt
-    - gofumpt
-    - goimports
-  exclusions:
-    generated: lax
     paths:
       - third_party$
       - builtin$

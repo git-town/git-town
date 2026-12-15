@@ -125,7 +125,7 @@ func (self Connector) SquashMergeProposal(number forgedomain.ProposalNumber, mes
 	return self.Frontend.Run("glab", args...)
 }
 
-func (self Connector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedDescription gitdomain.ProposalBody) error {
+func (self Connector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedDescription forgedomain.ProposalBody) error {
 	return self.Frontend.Run("glab", "mr", "update", proposalData.Data().Number.String(), "--description="+updatedDescription.String())
 }
 

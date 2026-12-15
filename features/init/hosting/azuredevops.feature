@@ -1,4 +1,3 @@
-@messyoutput
 Feature: enter Azure DevOps
 
   Background:

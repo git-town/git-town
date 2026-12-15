@@ -3,6 +3,7 @@ package config
 import (
 	"cmp"
 	"fmt"
+	"os"
 
 	"github.com/git-town/git-town/v24/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v24/internal/cli/clidomain"
@@ -29,21 +30,21 @@ func NewBranchTypeOverridesInSnapshot(snapshot configdomain.SingleSnapshot, igno
 		branch := key.Branch()
 		if branch == "" {
 			// empty branch name --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		trimmedValue := stringss.Trim(value)
 		if trimmedValue.String() == "" {
 			// empty branch type values are invalid --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		branchTypeOpt, err := configdomain.ParseBranchType(trimmedValue, key.String())
 		if err != nil {
 			if ignoreUnknown {
-				fmt.Printf("Ignoring unknown branch type override for %q: %s\n", branch, value)
+				fmt.Fprintf(os.Stderr, "Ignoring unknown branch type override for %q: %s\n", branch, value)
 			} else {
 				return result, err
 			}
@@ -61,19 +62,19 @@ func NewLineageFromSnapshot(snapshot configdomain.SingleSnapshot, updateOutdated
 		child := key.ChildBranch()
 		if child == "" {
 			// empty lineage entries are invalid --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		valueTrimmed := stringss.Trim(value)
 		if valueTrimmed == "" {
 			// empty lineage entries are invalid --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		if updateOutdated && child.String() == valueTrimmed.String() {
-			fmt.Println(colors.Cyan().Styled(fmt.Sprintf(messages.ConfigLineageParentIsChild, child)))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(fmt.Sprintf(messages.ConfigLineageParentIsChild, child)))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 		}
 		parent := gitdomain.LocalBranchNameOrPanic(valueTrimmed)
@@ -236,7 +237,7 @@ func loadErr[T any](snapshot configdomain.SingleSnapshot, key configdomain.Key, 
 	if err != nil {
 		var zero T
 		if ignoreUnknown {
-			fmt.Printf("Ignoring invalid value for %q: %q\n", key, valueStr)
+			fmt.Fprintf(os.Stderr, "Ignoring invalid value for %q: %q\n", key, valueStr)
 			return zero, nil
 		}
 		return zero, err

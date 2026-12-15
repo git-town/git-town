@@ -203,9 +203,9 @@ func appendProgram(frontend subshelldomain.Runner, data appendFeatureData, final
 	}
 	moveCommitsToAppendedBranch(prog, data, beamCherryPick)
 	if data.propose {
-		title := None[gitdomain.ProposalTitle]()
+		title := None[forgedomain.ProposalTitle]()
 		if commitMessage, has := data.commitMessage.Get(); has {
-			title = Some(gitdomain.ProposalTitle(string(commitMessage)))
+			title = Some(forgedomain.ProposalTitle(string(commitMessage)))
 		}
 		prog.Value.Add(
 			&opcodes.BranchTrackingCreate{
@@ -216,7 +216,7 @@ func appendProgram(frontend subshelldomain.Runner, data appendFeatureData, final
 				Draft:         false,
 				Interactive:   data.config.NormalConfig.Interactive,
 				MainBranch:    data.config.ValidatedConfigData.MainBranch,
-				ProposalBody:  None[gitdomain.ProposalBody](),
+				ProposalBody:  None[forgedomain.ProposalBody](),
 				ProposalTitle: title,
 			},
 		)

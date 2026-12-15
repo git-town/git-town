@@ -5,7 +5,6 @@ import (
 
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/forge/gitea"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/shoenig/test/must"
 )
@@ -15,7 +14,7 @@ func TestGitea(t *testing.T) {
 	t.Run("DefaultProposalMessage", func(t *testing.T) {
 		t.Run("without body", func(t *testing.T) {
 			give := forgedomain.ProposalData{
-				Body:   None[gitdomain.ProposalBody](),
+				Body:   None[forgedomain.ProposalBody](),
 				Number: 123,
 				Title:  "my title",
 			}
@@ -26,7 +25,7 @@ func TestGitea(t *testing.T) {
 		})
 		t.Run("with body", func(t *testing.T) {
 			give := forgedomain.ProposalData{
-				Body:   gitdomain.NewProposalBodyOpt("body"),
+				Body:   forgedomain.NewProposalBodyOpt("body"),
 				Number: 123,
 				Title:  "my title",
 			}
@@ -47,8 +46,8 @@ func TestGitea(t *testing.T) {
 			Branch:        "feature",
 			MainBranch:    "main",
 			ParentBranch:  "parent",
-			ProposalBody:  gitdomain.NewProposalBodyOpt("body"),
-			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
+			ProposalBody:  forgedomain.NewProposalBodyOpt("body"),
+			ProposalTitle: Some(forgedomain.ProposalTitle("title")),
 		})
 		must.EqOp(t, "https://gitea.com/org/repo/compare/parent...feature", have)
 		draftHave := connector.NewProposalURL(forgedomain.CreateProposalArgs{

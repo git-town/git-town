@@ -187,12 +187,12 @@ func determineProposeData(repo execute.OpenRepoResult, args proposeArgs) (propos
 }
 
 type proposeArgs struct {
-	body      Option[gitdomain.ProposalBody]
-	bodyFile  Option[gitdomain.ProposalBodyFile]
+	body      Option[forgedomain.ProposalBody]
+	bodyFile  Option[forgedomain.ProposalBodyFile]
 	cliConfig configdomain.PartialConfig
 	draft     gitdomain.ProposalDraft
 	stack     configdomain.FullStack
-	title     Option[gitdomain.ProposalTitle]
+	title     Option[forgedomain.ProposalTitle]
 }
 
 func executePropose(args proposeArgs) error {
@@ -272,8 +272,8 @@ type proposeData struct {
 	nonExistingBranches gitdomain.LocalBranchNames // branches that are listed in the lineage information, but don't exist in the repo, neither locally nor remotely
 	preFetchBranchInfos gitdomain.BranchInfos
 	previousBranch      Option[gitdomain.LocalBranchName]
-	proposalBody        Option[gitdomain.ProposalBody]
-	proposalTitle       Option[gitdomain.ProposalTitle]
+	proposalBody        Option[forgedomain.ProposalBody]
+	proposalTitle       Option[forgedomain.ProposalTitle]
 	remotes             gitdomain.Remotes
 	stashSize           gitdomain.StashSize
 }

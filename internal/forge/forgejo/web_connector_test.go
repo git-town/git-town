@@ -5,7 +5,6 @@ import (
 
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/forge/forgejo"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/shoenig/test/must"
 )
@@ -18,7 +17,7 @@ func TestWebConnector(t *testing.T) {
 		t.Run("with body", func(t *testing.T) {
 			t.Parallel()
 			give := forgedomain.ProposalData{
-				Body:   gitdomain.NewProposalBodyOpt("body"),
+				Body:   forgedomain.NewProposalBodyOpt("body"),
 				Number: 123,
 				Title:  "my title",
 			}
@@ -30,7 +29,7 @@ func TestWebConnector(t *testing.T) {
 		t.Run("without body", func(t *testing.T) {
 			t.Parallel()
 			give := forgedomain.ProposalData{
-				Body:   None[gitdomain.ProposalBody](),
+				Body:   None[forgedomain.ProposalBody](),
 				Number: 123,
 				Title:  "my title",
 			}
@@ -52,8 +51,8 @@ func TestWebConnector(t *testing.T) {
 			Branch:        "feature",
 			MainBranch:    "main",
 			ParentBranch:  "parent",
-			ProposalBody:  gitdomain.NewProposalBodyOpt("body"),
-			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
+			ProposalBody:  forgedomain.NewProposalBodyOpt("body"),
+			ProposalTitle: Some(forgedomain.ProposalTitle("title")),
 		})
 		must.EqOp(t, "https://codeberg.org/org/repo/compare/parent...feature", have)
 		draftHave := connector.NewProposalURL(forgedomain.CreateProposalArgs{

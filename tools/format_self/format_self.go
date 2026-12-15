@@ -40,9 +40,23 @@ func IsGoFile(path string) bool {
 
 var instanceRE = regexp.MustCompile(`func \((\w+) (\*?[\w\[\]]+\).*)$`)
 
+// IsIgnoredPath indicates whether the file with the given path should be ignored (not formatted).
+// The given path can use the path separator of the current platform.
+func IsIgnoredPath(path string) bool {
+	path = filepath.ToSlash(path)
+	return strings.HasPrefix(path, "vendor/") ||
+		// keep-sorted start
+		path == "internal/cli/dialog/switch_branch.go" ||
+		path == "internal/config/configdomain/offline.go" ||
+		path == "internal/gohacks/slice/natural_sort.go" ||
+		path == "tools/tests_sorted/matcher/matcher.go" ||
+		// keep-sorted end
+		strings.HasPrefix(path, "tools/stats_release")
+}
+
 func main() {
 	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
-		if err != nil || dirEntry.IsDir() || !IsGoFile(path) || shouldIgnorePath(path) {
+		if err != nil || dirEntry.IsDir() || !IsGoFile(path) || IsIgnoredPath(path) {
 			return err
 		}
 		fmt.Print(".")
@@ -62,16 +76,4 @@ func main() {
 		fmt.Printf("ERROR: %s\n", err)
 		os.Exit(1)
 	}
-}
-
-// shouldIgnorePath indicates whether the file with the given path should be ignored (not formatted).
-func shouldIgnorePath(path string) bool {
-	return strings.HasPrefix(path, "vendor/") ||
-		// keep-sorted start
-		path == "internal/cli/dialog/switch_branch.go" ||
-		path == "internal/config/configdomain/offline.go" ||
-		path == "internal/gohacks/slice/natural_sort.go" ||
-		path == "tools/tests_sorted/matcher/matcher.go" ||
-		// keep-sorted end
-		strings.HasPrefix(path, "tools/stats_release")
 }

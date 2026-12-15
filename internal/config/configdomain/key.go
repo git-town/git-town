@@ -226,10 +226,10 @@ func ParseKey(name string) Option[Key] {
 var DeprecatedKeys = map[Key]Key{
 	// keep-sorted start
 	KeyDeprecatedBitbucketAppPassword:      KeyBitbucketAPIToken,
-	KeyDeprecatedCodebergToken:             KeyForgejoToken,
 	KeyDeprecatedCodeHostingDriver:         KeyForgeType,
 	KeyDeprecatedCodeHostingOriginHostname: KeyHostingOriginHostname,
 	KeyDeprecatedCodeHostingPlatform:       KeyForgeType,
+	KeyDeprecatedCodebergToken:             KeyForgejoToken,
 	KeyDeprecatedDefaultBranchType:         KeyUnknownBranchType,
 	KeyDeprecatedHostingPlatform:           KeyForgeType,
 	KeyDeprecatedMainBranchName:            KeyMainBranch,

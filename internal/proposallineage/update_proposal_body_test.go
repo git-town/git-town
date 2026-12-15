@@ -3,7 +3,7 @@ package proposallineage_test
 import (
 	"testing"
 
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/proposallineage"
 	"github.com/shoenig/test/must"
 )
@@ -14,7 +14,7 @@ func TestUpdateProposalBody(t *testing.T) {
 
 	t.Run("body with existing lineage", func(t *testing.T) {
 		t.Parallel()
-		body := gitdomain.ProposalBody(`
+		body := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack-start -->
@@ -24,7 +24,7 @@ main
 <!-- branch-stack-end -->
 `[1:])
 		have := proposallineage.UpdateProposalBody(body, lineageSection)
-		want := gitdomain.ProposalBody(`
+		want := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack-start -->
@@ -38,7 +38,7 @@ main
 
 	t.Run("body with marker", func(t *testing.T) {
 		t.Parallel()
-		body := gitdomain.ProposalBody(`
+		body := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack -->
@@ -48,7 +48,7 @@ Proposal body text
 text
 `[1:])
 		have := proposallineage.UpdateProposalBody(body, lineageSection)
-		want := gitdomain.ProposalBody(`
+		want := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack -->
@@ -67,7 +67,7 @@ text
 
 	t.Run("body with marker and existing lineage", func(t *testing.T) {
 		t.Parallel()
-		body := gitdomain.ProposalBody(`
+		body := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack -->
@@ -78,7 +78,7 @@ main
 <!-- branch-stack-end -->
 `[1:])
 		have := proposallineage.UpdateProposalBody(body, lineageSection)
-		want := gitdomain.ProposalBody(`
+		want := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack -->
@@ -93,9 +93,9 @@ main
 
 	t.Run("body without marker", func(t *testing.T) {
 		t.Parallel()
-		body := gitdomain.ProposalBody("Proposal body text")
+		body := forgedomain.ProposalBody("Proposal body text")
 		have := proposallineage.UpdateProposalBody(body, lineageSection)
-		want := gitdomain.ProposalBody(`
+		want := forgedomain.ProposalBody(`
 Proposal body text
 
 <!-- branch-stack-start -->
@@ -109,9 +109,9 @@ main
 
 	t.Run("empty body", func(t *testing.T) {
 		t.Parallel()
-		body := gitdomain.ProposalBody("")
+		body := forgedomain.ProposalBody("")
 		have := proposallineage.UpdateProposalBody(body, lineageSection)
-		want := gitdomain.ProposalBody(`
+		want := forgedomain.ProposalBody(`
 <!-- branch-stack-start -->
 main
   - feat-a

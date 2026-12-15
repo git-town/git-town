@@ -1,25 +1,11 @@
-RTA_VERSION = 0.43.3
+include ../tools.mk
 
-RTA          = ../rta@$(RTA_VERSION)
-DEADCODE     = $(RTA) deadcode
-GOFUMPT      = $(RTA) gofumpt
-GOLANGCILINT = $(RTA) golangci-lint
-
-fix:  # runs all linters and auto-fixes
-	$(GOFUMPT) -l -w .
+ps: unit ${RTA} ${TRIDENT}
+	$(ALPHASORT) fix
 	go run ../format_self/format_self.go
-
-help:  # prints all available targets
-	@grep -h -E '^[a-zA-Z_-]+:.*?# .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?# "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
-
-lint:  # runs all linters
+	$(TRIDENT) pitstop --scope=all
 	$(DEADCODE) github.com/git-town/git-town/tools/lint_cached_connectors
-	$(GOLANGCILINT) cache clean
-	$(GOLANGCILINT) run
-
-test: lint unit fix  # runs all tests
+	../ensure_no_files_with_dashes.sh
 
 unit:  # runs the unit tests
 	@env GOGC=off go test ./...
-
-.DEFAULT_GOAL := help
