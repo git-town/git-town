@@ -115,7 +115,7 @@ func (self *APIConnector) SquashMergeProposal(number forgedomain.ProposalNumber,
 	return nil
 }
 
-func (self *APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody gitdomain.ProposalBody) error {
+func (self *APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody forgedomain.ProposalBody) error {
 	data := proposalData.Data()
 	client, err := self.getClient()
 	if err != nil {
@@ -246,8 +246,8 @@ func parsePullRequest(pullRequest *forgejo.PullRequest) forgedomain.ProposalData
 		Number:       forgedomain.ProposalNumber(pullRequest.Index),
 		Source:       gitdomain.LocalBranchNameOrPanic(stringss.Trimmed(pullRequest.Head.Ref)), // we can assume the ForgeJo API provides correct strings
 		Target:       gitdomain.LocalBranchNameOrPanic(stringss.Trimmed(pullRequest.Base.Ref)), // we can assume the ForgeJo API provides correct strings
-		Title:        gitdomain.ProposalTitle(pullRequest.Title),
-		Body:         gitdomain.NewProposalBodyOpt(pullRequest.Body),
+		Title:        forgedomain.ProposalTitle(pullRequest.Title),
+		Body:         forgedomain.NewProposalBodyOpt(pullRequest.Body),
 		URL:          pullRequest.HTMLURL,
 	}
 }

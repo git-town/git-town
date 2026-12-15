@@ -14,8 +14,8 @@ type ProposalCreate struct {
 	Branch        gitdomain.LocalBranchName
 	Interactive   clidomain.Interactive
 	MainBranch    gitdomain.LocalBranchName
-	ProposalBody  Option[gitdomain.ProposalBody]
-	ProposalTitle Option[gitdomain.ProposalTitle]
+	ProposalBody  Option[forgedomain.ProposalBody]
+	ProposalTitle Option[forgedomain.ProposalTitle]
 }
 
 func (self *ProposalCreate) Run(args shared.RunArgs) error {
