@@ -15,8 +15,8 @@ func parsePullRequest(pullRequest PullRequest, repoURL string) forgedomain.Propo
 		Number:       forgedomain.ProposalNumber(pullRequest.ID),
 		Source:       gitdomain.LocalBranchNameOrPanic(stringss.Trim(pullRequest.FromRef.DisplayID)),
 		Target:       gitdomain.LocalBranchNameOrPanic(stringss.Trim(pullRequest.ToRef.DisplayID)),
-		Title:        gitdomain.ProposalTitle(pullRequest.Title),
-		Body:         gitdomain.NewProposalBodyOpt(pullRequest.Description),
+		Title:        forgedomain.ProposalTitle(pullRequest.Title),
+		Body:         forgedomain.NewProposalBodyOpt(pullRequest.Description),
 		URL:          fmt.Sprintf("%s/pull-requests/%v/overview", repoURL, pullRequest.ID),
 	}
 }

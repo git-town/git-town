@@ -1,7 +1,7 @@
 package flags
 
 import (
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/spf13/cobra"
 )
@@ -15,18 +15,18 @@ func ProposalBody(short string) (AddFunc, ReadProposalBodyFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(bodyLong, short, "", "provide a body for the proposal")
 	}
-	readFlag := func(cmd *cobra.Command) (Option[gitdomain.ProposalBody], error) {
+	readFlag := func(cmd *cobra.Command) (Option[forgedomain.ProposalBody], error) {
 		if !cmd.Flags().Changed(bodyLong) {
-			return None[gitdomain.ProposalBody](), nil
+			return None[forgedomain.ProposalBody](), nil
 		}
 		value, err := cmd.Flags().GetString(bodyLong)
 		if err != nil {
-			return None[gitdomain.ProposalBody](), err
+			return None[forgedomain.ProposalBody](), err
 		}
-		return gitdomain.NewProposalBodyOpt(value), nil
+		return forgedomain.NewProposalBodyOpt(value), nil
 	}
 	return addFlag, readFlag
 }
 
 // ReadCommitMessageFlagFunc defines the type signature for helper functions that provide the value a string CLI flag associated with a Cobra command.
-type ReadProposalBodyFlagFunc func(*cobra.Command) (Option[gitdomain.ProposalBody], error)
+type ReadProposalBodyFlagFunc func(*cobra.Command) (Option[forgedomain.ProposalBody], error)
