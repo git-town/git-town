@@ -10,7 +10,7 @@ const (
 	bodyLong = "body" // long form of the "body" CLI flag
 )
 
-// type-safe access to the CLI arguments of type gitdomain.ProposalBody
+// type-safe access to the CLI arguments of type forgedomain.ProposalBody
 func ProposalBody(short string) (AddFunc, ReadProposalBodyFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(bodyLong, short, "", "provide a body for the proposal")

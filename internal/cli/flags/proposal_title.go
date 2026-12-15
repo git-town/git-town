@@ -11,7 +11,7 @@ const (
 	titleShort = "t"     // short form of the "title" CLI flag
 )
 
-// type-safe access to the CLI arguments of type gitdomain.ProposalTitle
+// type-safe access to the CLI arguments of type forgedomain.ProposalTitle
 func ProposalTitle() (AddFunc, ReadProposalTitleFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(titleLong, titleShort, "", "provide a title for the proposal")

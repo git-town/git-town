@@ -11,7 +11,7 @@ const (
 	bodyFileShort = "f"         // short form of the "body-file" CLI flag
 )
 
-// provides type-safe access to the CLI arguments of type gitdomain.ProposalBodyFile
+// provides type-safe access to the CLI arguments of type forgedomain.ProposalBodyFile
 func ProposalBodyFile() (AddFunc, ReadProposalBodyFileFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(bodyFileLong, bodyFileShort, "", "Read the proposal body from the given file (use \"-\" to read from STDIN)")
@@ -23,5 +23,5 @@ func ProposalBodyFile() (AddFunc, ReadProposalBodyFileFlagFunc) {
 	return addFlag, readFlag
 }
 
-// ReadProposalBodyFileFlagFunc reads gitdomain.ProposalBodyFile from the CLI args.
+// ReadProposalBodyFileFlagFunc reads forgedomain.ProposalBodyFile from the CLI args.
 type ReadProposalBodyFileFlagFunc func(*cobra.Command) (Option[forgedomain.ProposalBodyFile], error)
