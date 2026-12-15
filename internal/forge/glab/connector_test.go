@@ -8,7 +8,6 @@ import (
 	"github.com/git-town/git-town/v24/internal/cli/clidomain"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/forge/glab"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/shoenig/test/must"
 )
@@ -16,14 +15,14 @@ import (
 func TestConnectorCreateProposal(t *testing.T) {
 	t.Parallel()
 	tests := map[string]struct {
-		body           Option[gitdomain.ProposalBody]
+		body           Option[forgedomain.ProposalBody]
 		browserEnabled browserdomain.BrowserEnabled
-		title          Option[gitdomain.ProposalTitle]
+		title          Option[forgedomain.ProposalTitle]
 		want           []string
 	}{
 		"draft": {
-			title: Some(gitdomain.ProposalTitle("my title")),
-			body:  Some(gitdomain.ProposalBody("my body")),
+			title: Some(forgedomain.ProposalTitle("my title")),
+			body:  Some(forgedomain.ProposalBody("my body")),
 			want:  []string{"glab", "mr", "create", "--source-branch=feature", "--target-branch=main", "--draft", "--title=my title", "--description=my body", "--yes"},
 		},
 		"draft without title and body in the browser": {

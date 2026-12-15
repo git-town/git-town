@@ -28,8 +28,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		args := createProposalArgs()
 		args.Draft = true
 		args.Interactive = clidomain.Interactive("disabled for testing")
-		args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
-		args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+		args.ProposalTitle = Some(forgedomain.ProposalTitle("my title"))
+		args.ProposalBody = Some(forgedomain.ProposalBody("my body"))
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{

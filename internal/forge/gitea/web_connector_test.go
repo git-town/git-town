@@ -55,8 +55,8 @@ func TestGitea(t *testing.T) {
 			Draft:         true,
 			MainBranch:    "main",
 			ParentBranch:  "parent",
-			ProposalBody:  None[gitdomain.ProposalBody](),
-			ProposalTitle: Some(gitdomain.ProposalTitle("title")),
+			ProposalBody:  None[forgedomain.ProposalBody](),
+			ProposalTitle: Some(forgedomain.ProposalTitle("title")),
 		})
 		must.EqOp(t, "https://gitea.com/org/repo/compare/parent...feature?title=WIP%3A+title", draftHave)
 		draftWithoutTitleHave := connector.NewProposalURL(forgedomain.CreateProposalArgs{
@@ -64,8 +64,8 @@ func TestGitea(t *testing.T) {
 			Draft:         true,
 			MainBranch:    "main",
 			ParentBranch:  "parent",
-			ProposalBody:  None[gitdomain.ProposalBody](),
-			ProposalTitle: None[gitdomain.ProposalTitle](),
+			ProposalBody:  None[forgedomain.ProposalBody](),
+			ProposalTitle: None[forgedomain.ProposalTitle](),
 		})
 		must.EqOp(t, "https://gitea.com/org/repo/compare/parent...feature?title=WIP%3A+feature", draftWithoutTitleHave)
 	})
