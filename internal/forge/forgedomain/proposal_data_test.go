@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/shoenig/test/must"
 )
 
@@ -16,7 +15,7 @@ func TestBitbucketCloudProposalData(t *testing.T) {
 		t.Parallel()
 		data := forgedomain.BitbucketCloudProposalData{
 			Active:            true,
-			Body:              gitdomain.NewProposalBodyOpt("body"),
+			Body:              forgedomain.NewProposalBodyOpt("body"),
 			CloseSourceBranch: true,
 			Draft:             true,
 			MergeWithAPI:      true,
