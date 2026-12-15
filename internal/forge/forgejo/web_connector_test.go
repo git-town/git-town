@@ -49,6 +49,7 @@ func TestWebConnector(t *testing.T) {
 		}
 		have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
 			Branch:        "feature",
+			Draft:         false,
 			MainBranch:    "main",
 			ParentBranch:  "parent",
 			ProposalBody:  forgedomain.NewProposalBodyOpt("body"),

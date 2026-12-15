@@ -56,15 +56,6 @@ Set to `(none)` or an empty string to disable the browser.
 
 Create the proposal as a draft where the configured forge connector supports it.
 
-- The `gh` and `glab` connectors pass `--draft` to those tools.
-- GitLab prefixes the proposal title with `Draft:`.
-- Gitea 1.24 and newer prefill the proposal title with `WIP:`.
-  Older Gitea versions ignore it.
-- GitHub (API and web), Forgejo, Bitbucket Cloud, Bitbucket Data Center,
-  and Azure DevOps cannot preselect draft status.
-  Git Town prints a warning and opens the normal proposal form,
-  or prints its URL with `--no-browser`.
-
 #### `--dry-run`
 
 Use the `--dry-run` flag to test-drive this command.

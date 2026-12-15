@@ -1,4 +1,4 @@
-package gitdomain
+package forgedomain
 
 // ProposalDraft indicates whether to create a proposal as a draft.
 type ProposalDraft bool

@@ -42,7 +42,7 @@ func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs) str
 	result := fmt.Sprintf("%s/compare/%s", self.RepositoryURL(), url.PathEscape(toCompare))
 	if data.Draft.Enabled() {
 		query := url.Values{}
-		proposalTitle := forgedomain.PrependProposalTitlePrefix(data.ProposalTitle, "WIP:", data.Branch)
+		proposalTitle := data.ProposalTitle.GetOr(forgedomain.ProposalTitle(data.Branch.String())).AddPrefix("WIP:")
 		query.Add("title", proposalTitle.String())
 		result += "?" + query.Encode()
 	}

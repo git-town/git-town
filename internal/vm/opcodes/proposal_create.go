@@ -12,7 +12,7 @@ import (
 // ProposalCreate creates a new proposal for the current branch.
 type ProposalCreate struct {
 	Branch        gitdomain.LocalBranchName
-	Draft         gitdomain.ProposalDraft
+	Draft         forgedomain.ProposalDraft
 	Interactive   clidomain.Interactive
 	MainBranch    gitdomain.LocalBranchName
 	ProposalBody  Option[forgedomain.ProposalBody]

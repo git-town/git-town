@@ -28,7 +28,7 @@ type Connector interface {
 
 type CreateProposalArgs struct {
 	Branch         gitdomain.LocalBranchName
-	Draft          gitdomain.ProposalDraft
+	Draft          ProposalDraft
 	FrontendRunner subshelldomain.Runner
 	Interactive    clidomain.Interactive
 	MainBranch     gitdomain.LocalBranchName

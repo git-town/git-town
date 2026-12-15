@@ -45,7 +45,7 @@ func TestGitlabWebConnector(t *testing.T) {
 		tests := map[string]struct {
 			body   Option[forgedomain.ProposalBody]
 			branch gitdomain.LocalBranchName
-			draft  gitdomain.ProposalDraft
+			draft  forgedomain.ProposalDraft
 			parent gitdomain.LocalBranchName
 			title  Option[forgedomain.ProposalTitle]
 			want   string

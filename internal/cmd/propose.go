@@ -190,7 +190,7 @@ type proposeArgs struct {
 	body      Option[forgedomain.ProposalBody]
 	bodyFile  Option[forgedomain.ProposalBodyFile]
 	cliConfig configdomain.PartialConfig
-	draft     gitdomain.ProposalDraft
+	draft     forgedomain.ProposalDraft
 	stack     configdomain.FullStack
 	title     Option[forgedomain.ProposalTitle]
 }
@@ -265,7 +265,7 @@ type proposeData struct {
 	config              config.ValidatedConfig
 	connector           Option[forgedomain.Connector]
 	detectedForgeType   Option[forgedomain.DetectedForgeType]
-	draft               gitdomain.ProposalDraft
+	draft               forgedomain.ProposalDraft
 	hasOpenChanges      bool
 	initialBranch       gitdomain.LocalBranchName
 	inputs              dialogcomponents.Inputs
