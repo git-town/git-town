@@ -240,6 +240,7 @@ Please upgrade to the new format: create.new-branch-type = "prototype"`
 	OrderInvalid                = "invalid order defined in %s: %q"
 	OriginHostnamePrompt        = "Origin hostname override: "
 	OriginHostnameResult        = "Origin hostname: %s\n"
+	OutputFormatUnsupported     = "unsupported output format %q in %s, supported formats: %v"
 
 	ParentBranchTitle                       = `Parent branch for %s`
 	ParkDetachedHead                        = "please check out the branch to park"
@@ -355,6 +356,8 @@ and will be removed in future versions of Git Town.`
 	SquashMessageProblem                  = "cannot comment out the squash commit message: %w"
 	StashResult                           = "Stash: %s\n"
 	StatusFileNotFound                    = "No status file found for this repository."
+	StatusFormatConflict                  = "the --format flag cannot be combined with --%s"
+	StatusRunstateCommandMissing          = "persisted runstate in %s has no command"
 	SwapNeedsCompress                     = "cannot swap because branch %s contains merge commits - please compress and try again"
 	SwapNeedsSync                         = "please sync your branches before swapping"
 	SwapNoGrandParent                     = "cannot swap a branch without grand-parent"

@@ -141,6 +141,7 @@ ignore-words = [
   "gitlab-token",
   "ignore-uncommitted",
   "interactive",
+  "json-v1",
   "main-branch",
   "merge",
   "new-branch-type",
