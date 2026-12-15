@@ -27,8 +27,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("")
-		args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
-		args.ProposalBody = None[gitdomain.ProposalBody]()
+		args.ProposalTitle = Some(forgedomain.ProposalTitle("my title"))
+		args.ProposalBody = None[forgedomain.ProposalBody]()
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -43,8 +43,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("disabled for testing")
-		args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
-		args.ProposalBody = None[gitdomain.ProposalBody]()
+		args.ProposalTitle = Some(forgedomain.ProposalTitle("my title"))
+		args.ProposalBody = None[forgedomain.ProposalBody]()
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -59,8 +59,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("")
-		args.ProposalTitle = None[gitdomain.ProposalTitle]()
-		args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+		args.ProposalTitle = None[forgedomain.ProposalTitle]()
+		args.ProposalBody = Some(forgedomain.ProposalBody("my body"))
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -79,8 +79,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("disabled for testing")
-		args.ProposalTitle = None[gitdomain.ProposalTitle]()
-		args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+		args.ProposalTitle = None[forgedomain.ProposalTitle]()
+		args.ProposalBody = Some(forgedomain.ProposalBody("my body"))
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -95,8 +95,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("")
-		args.ProposalTitle = None[gitdomain.ProposalTitle]()
-		args.ProposalBody = None[gitdomain.ProposalBody]()
+		args.ProposalTitle = None[forgedomain.ProposalTitle]()
+		args.ProposalBody = None[forgedomain.ProposalBody]()
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -111,8 +111,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("disabled for testing")
-		args.ProposalTitle = None[gitdomain.ProposalTitle]()
-		args.ProposalBody = None[gitdomain.ProposalBody]()
+		args.ProposalTitle = None[forgedomain.ProposalTitle]()
+		args.ProposalBody = None[forgedomain.ProposalBody]()
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -127,8 +127,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("")
-		args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
-		args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+		args.ProposalTitle = Some(forgedomain.ProposalTitle("my title"))
+		args.ProposalBody = Some(forgedomain.ProposalBody("my body"))
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -147,8 +147,8 @@ func TestConnectorCreateProposal(t *testing.T) {
 		connector := newTestConnector(frontend)
 		args := createProposalArgs()
 		args.Interactive = clidomain.Interactive("disabled for testing")
-		args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
-		args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+		args.ProposalTitle = Some(forgedomain.ProposalTitle("my title"))
+		args.ProposalBody = Some(forgedomain.ProposalBody("my body"))
 		err := connector.CreateProposal(args)
 		must.NoError(t, err)
 		must.Eq(t, [][]string{
@@ -165,8 +165,8 @@ func TestConnectorCreateProposalCleansUpBodyFileWhenGhFails(t *testing.T) {
 	connector := newTestConnector(frontend)
 	args := createProposalArgs()
 	args.Interactive = clidomain.InteractiveEnabled
-	args.ProposalTitle = Some(gitdomain.ProposalTitle("my title"))
-	args.ProposalBody = Some(gitdomain.ProposalBody("my body"))
+	args.ProposalTitle = Some(forgedomain.ProposalTitle("my title"))
+	args.ProposalBody = Some(forgedomain.ProposalBody("my body"))
 	err := connector.CreateProposal(args)
 	must.Error(t, err)
 	must.Eq(t, [][]string{
@@ -267,8 +267,8 @@ func createProposalArgs() forgedomain.CreateProposalArgs {
 		FrontendRunner: nil,
 		MainBranch:     "main",
 		ParentBranch:   "main",
-		ProposalBody:   None[gitdomain.ProposalBody](),
-		ProposalTitle:  None[gitdomain.ProposalTitle](),
+		ProposalBody:   None[forgedomain.ProposalBody](),
+		ProposalTitle:  None[forgedomain.ProposalTitle](),
 	}
 }
 

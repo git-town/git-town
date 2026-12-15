@@ -36,6 +36,14 @@ Feature: shipped the head branch of a synced stack with dependent changes while 
       |        | git reset --soft main --                          |
       |        | git commit -m "beta commit"                       |
       |        | git push --force-with-lease                       |
+    And Git Town prints:
+      """
+      Auto-resolved phantom merge conflict in "file".
+        conflict type: parent-matches-root
+        resolution: kept the version on "beta"
+        reason: "alpha" and "main" have the same version of this file,
+                "beta" has that version in its reflog
+      """
     And all branches are now synchronized
     And these commits exist now
       | BRANCH | LOCATION      | MESSAGE           | FILE NAME | FILE CONTENT  |
