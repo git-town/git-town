@@ -19,16 +19,6 @@ type JSONData struct {
 	State            string                            `json:"state"`
 }
 
-func displayJSONStatus(data displayStatusData) error {
-	jsonData, err := NewJSONData(data.state, data.filepath)
-	if err != nil {
-		return err
-	}
-	encoder := json.NewEncoder(os.Stdout)
-	encoder.SetIndent("", "  ")
-	return encoder.Encode(jsonData)
-}
-
 func NewJSONData(savedState Option[runstate.RunState], filepath runstate.FilePath) (JSONData, error) {
 	result := JSONData{
 		State:            "none",
@@ -67,4 +57,14 @@ func NewJSONData(savedState Option[runstate.RunState], filepath runstate.FilePat
 		result.RecoveryCommands = append(result.RecoveryCommands, "skip")
 	}
 	return result, nil
+}
+
+func displayJSONStatus(data displayStatusData) error {
+	jsonData, err := NewJSONData(data.state, data.filepath)
+	if err != nil {
+		return err
+	}
+	encoder := json.NewEncoder(os.Stdout)
+	encoder.SetIndent("", "  ")
+	return encoder.Encode(jsonData)
 }
