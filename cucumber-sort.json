@@ -127,6 +127,7 @@
     "^a folder .*$",
     "^wait 1 second to ensure new Git timestamps$",
     "^I ran .*$",
+    "^the saved Git Town state is:$",
     [
       "^I resolve the conflict in",
       "^I run \".*\"",

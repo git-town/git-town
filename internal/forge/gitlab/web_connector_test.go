@@ -30,7 +30,7 @@ func TestGitlabWebConnector(t *testing.T) {
 			t.Parallel()
 			connector := gitlab.WebConnector{}
 			give := forgedomain.ProposalData{
-				Body:   gitdomain.NewProposalBodyOpt("body"),
+				Body:   forgedomain.NewProposalBodyOpt("body"),
 				Number: 123,
 				Title:  "my title",
 			}
@@ -43,10 +43,10 @@ func TestGitlabWebConnector(t *testing.T) {
 	t.Run("NewProposalURL", func(t *testing.T) {
 		t.Parallel()
 		tests := map[string]struct {
-			body   Option[gitdomain.ProposalBody]
+			body   Option[forgedomain.ProposalBody]
 			branch gitdomain.LocalBranchName
 			parent gitdomain.LocalBranchName
-			title  Option[gitdomain.ProposalTitle]
+			title  Option[forgedomain.ProposalTitle]
 			want   string
 		}{
 			"top-level branch": {
@@ -67,22 +67,22 @@ func TestGitlabWebConnector(t *testing.T) {
 			"proposal with title": {
 				branch: "feature",
 				parent: "main",
-				title:  Some(gitdomain.ProposalTitle("my title")),
-				body:   None[gitdomain.ProposalBody](),
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   None[forgedomain.ProposalBody](),
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=my+title",
 			},
 			"proposal with body": {
 				branch: "feature",
 				parent: "main",
-				title:  None[gitdomain.ProposalTitle](),
-				body:   gitdomain.NewProposalBodyOpt("my body"),
+				title:  None[forgedomain.ProposalTitle](),
+				body:   forgedomain.NewProposalBodyOpt("my body"),
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bdescription%5D=my+body&merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main",
 			},
 			"proposal with title and body": {
 				branch: "feature",
 				parent: "main",
-				title:  Some(gitdomain.ProposalTitle("my title")),
-				body:   gitdomain.NewProposalBodyOpt("my body"),
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   forgedomain.NewProposalBodyOpt("my body"),
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bdescription%5D=my+body&merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=my+title",
 			},
 		}
