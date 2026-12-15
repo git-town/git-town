@@ -157,7 +157,7 @@ func (self Connector) SquashMergeProposal(number forgedomain.ProposalNumber, mes
 	return self.Frontend.Run("gh", args...)
 }
 
-func (self Connector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedBody gitdomain.ProposalBody) error {
+func (self Connector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedBody forgedomain.ProposalBody) error {
 	return self.Frontend.Run("gh", "pr", "edit", proposalData.Data().Number.String(), "--body="+updatedBody.String())
 }
 
@@ -256,7 +256,7 @@ func ParsePermissionsOutput(output string) forgedomain.VerifyCredentialsResult {
 }
 
 // createProposalFile creates the temporary file needed for creating a proposal interactively
-func createProposalFile(body gitdomain.ProposalBody) (filename string, err error) { //nolint:nonamedreturns
+func createProposalFile(body forgedomain.ProposalBody) (filename string, err error) { //nolint:nonamedreturns
 	bodyFile, err := os.CreateTemp("", "git-town-proposal-body-*")
 	if err != nil {
 		return "", err
