@@ -61,7 +61,7 @@ func (self *MockConnector) SearchProposals(source gitdomain.LocalBranchName) ([]
 	return result, nil
 }
 
-func (self *MockConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody gitdomain.ProposalBody) error {
+func (self *MockConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody forgedomain.ProposalBody) error {
 	self.cache.Clear(proposalData.Data().Number)
 	self.log.Start(messages.APIProposalUpdateBody, colors.BoldGreen().Styled("#"+proposalData.Data().Number.String()))
 	proposal, hasProposal := self.Proposals.FindByID(proposalData.Data().Number).Get()

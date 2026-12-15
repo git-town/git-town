@@ -1,4 +1,4 @@
-package gitdomain
+package forgedomain
 
 import (
 	"github.com/git-town/git-town/v24/internal/gohacks/stringss"

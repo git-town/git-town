@@ -143,8 +143,8 @@ func parsePullRequest(pullRequest map[string]any) (forgedomain.BitbucketCloudPro
 		Number:            number,
 		Source:            gitdomain.LocalBranchNameOrPanic(stringss.Trim(source6)),
 		Target:            gitdomain.LocalBranchNameOrPanic(stringss.Trim(destination6)),
-		Title:             gitdomain.ProposalTitle(title2),
-		Body:              gitdomain.NewProposalBodyOpt(body2),
+		Title:             forgedomain.ProposalTitle(title2),
+		Body:              forgedomain.NewProposalBodyOpt(body2),
 		URL:               url6,
 	}, nil
 }
