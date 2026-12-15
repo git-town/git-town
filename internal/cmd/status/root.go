@@ -26,6 +26,7 @@ import (
 const statusDesc = "Displays or resets the current suspended Git Town command"
 
 func RootCommand() *cobra.Command {
+	addFormatFlag, readFormatFlag := flags.Format()
 	addPendingFlag, readPendingFlag := flags.Pending()
 	addVerboseFlag, readVerboseFlag := flags.Verbose()
 	cmd := cobra.Command{
@@ -33,10 +34,21 @@ func RootCommand() *cobra.Command {
 		GroupID: cmdhelpers.GroupIDErrors,
 		Long:    cmdhelpers.Long(statusDesc),
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			format, errFormat := readFormatFlag(cmd)
 			pending, errPending := readPendingFlag(cmd)
 			verbose, errVerbose := readVerboseFlag(cmd)
-			if err := cmp.Or(errPending, errVerbose); err != nil {
+			if err := cmp.Or(errFormat, errPending, errVerbose); err != nil {
 				return err
+			}
+			if cmd.Flags().Changed(flags.FormatLong) {
+				for _, conflicting := range []string{"pending", "verbose"} {
+					if cmd.Flags().Changed(conflicting) {
+						return fmt.Errorf(messages.StatusFormatConflict, conflicting)
+					}
+				}
+			}
+			if format.IsSome() {
+				verbose = Some(configdomain.Verbose(false))
 			}
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
 				AutoResolve:       None[configdomain.AutoResolve](),
@@ -53,11 +65,12 @@ func RootCommand() *cobra.Command {
 				Stash:             None[configdomain.Stash](),
 				Verbose:           verbose,
 			})
-			return executeStatus(cliConfig, pending)
+			return executeStatus(cliConfig, pending, format)
 		},
 		Short: statusDesc,
 		Use:   "status",
 	}
+	addFormatFlag(&cmd)
 	addPendingFlag(&cmd)
 	addVerboseFlag(&cmd)
 	cmd.AddCommand(resetRunstateCommand())
@@ -115,12 +128,13 @@ func displayUnfinishedStatus(state runstate.RunState, pending configdomain.Pendi
 	}
 }
 
-func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pending) error {
+func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pending, format Option[configdomain.OutputFormat]) error {
+	machineReadable := format.IsSome()
 	repo, err := execute.OpenRepo(execute.OpenRepoArgs{
 		CliConfig:        cliConfig,
 		IgnoreUnknown:    true,
-		PrintBranchNames: true,
-		PrintCommands:    true,
+		PrintBranchNames: !machineReadable,
+		PrintCommands:    !machineReadable,
 		ValidateGitRepo:  true,
 		ValidateIsOnline: false,
 	})
@@ -133,6 +147,9 @@ func executeStatus(cliConfig configdomain.PartialConfig, pending configdomain.Pe
 	data, err := loadDisplayStatusData(repo.RootDir)
 	if err != nil {
 		return err
+	}
+	if machineReadable {
+		return displayJSONStatus(data, repo.Git, repo.Backend)
 	}
 	displayStatus(data, pending, repo.Git, repo.Backend)
 	if !pending {

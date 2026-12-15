@@ -135,6 +135,16 @@ Feature: require a clean worktree before skipping an interrupted amendment walk
       git town continue
       """
     And Git Town does not print "git town skip"
+    When I run "git-town status --format=json"
+    Then Git Town prints JSON:
+      """
+      {
+        "state": "unfinished",
+        "command": "walk",
+        "end_branch": "branch-1",
+        "recovery_commands": ["continue"]
+      }
+      """
     # Without skip the last choice is 4, so 5 leaves the default quit selected.
     When I run "git-town sync" and enter into the dialog:
       | DIALOG              | KEYS    |
@@ -156,6 +166,16 @@ Feature: require a clean worktree before skipping an interrupted amendment walk
     Then Git Town prints:
       """
       You can run "git town skip"
+      """
+    When I run "git-town status --format=json"
+    Then Git Town prints JSON:
+      """
+      {
+        "state": "unfinished",
+        "command": "walk",
+        "end_branch": "branch-1",
+        "recovery_commands": ["continue", "skip"]
+      }
       """
     Given I ran "git checkout branch-1"
     When I run "git-town continue"
