@@ -389,6 +389,7 @@ and will be removed in future versions of Git Town.`
 	UndoMessage                             = `You can run "git town undo" to go back to where you started.`
 	UndoNothingToDo                         = "nothing to undo"
 	UndoWalkAmendBranchNotCheckedOut        = "cannot undo the amendment on branch %q because it is not checked out"
+	UndoWalkAmendDirty                      = "cannot undo the amendment walk with uncommitted changes. Save your changes first or run git town undo --force to discard all changes, including untracked files"
 	UndoWalkAmendRequiresCleanWorktree      = "cannot undo the amendment walk with uncommitted changes before the branch command has started. Save your changes and leave the worktree clean before retrying"
 	UnfinishedCommandHandle                 = "Handle unfinished command: %s\n"
 	UnfinishedRunStateBoth                  = `Continue the old %s command and then run the current command`

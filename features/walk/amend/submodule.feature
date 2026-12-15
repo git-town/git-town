@@ -188,7 +188,7 @@ Feature: amend changes safely in a repository with a submodule
       Error: exit status 1
       """
     Given I ran "git config core.hooksPath .git/nonexistent-hooks"
-    When I run "git-town undo"
+    When I run "git-town undo --force"
     Then the current branch is still "feature"
     And file "submodule/tracked" still has content "nested-edit"
     When I run "git status --porcelain --ignore-submodules=dirty"

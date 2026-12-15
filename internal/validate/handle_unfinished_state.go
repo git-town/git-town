@@ -222,6 +222,7 @@ func undoRunState(args UnfinishedStateArgs, runState runstate.RunState) (configd
 		Connector:         args.Connector,
 		DetectedForgeType: args.DetectedForgeType,
 		FinalMessages:     args.FinalMessages,
+		Force:             false,
 		Frontend:          args.Frontend,
 		Git:               args.Git,
 		HasOpenChanges:    args.HasOpenChanges,

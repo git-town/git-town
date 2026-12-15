@@ -28,6 +28,7 @@ type ExecuteArgs struct {
 	Connector         Option[forgedomain.Connector]
 	DetectedForgeType Option[forgedomain.DetectedForgeType]
 	FinalMessages     stringslice.Collector
+	Force             configdomain.Force
 	Frontend          subshelldomain.Runner
 	Git               git.Commands
 	HasOpenChanges    bool
@@ -103,6 +104,9 @@ func discardWalkAmendmentChanges(args ExecuteArgs, branch gitdomain.LocalBranchN
 	hasChanges, err := args.Git.HasUncommittedChangesIgnoringSubmoduleWorktrees(args.Backend)
 	if err != nil || !hasChanges {
 		return err
+	}
+	if !args.Force {
+		return errors.New(messages.UndoWalkAmendDirty)
 	}
 	// Include untracked files left by a command that failed before staging.
 	if err := args.Git.StageFiles(args.Frontend, "-A"); err != nil {

@@ -52,3 +52,18 @@ func (self preAmendmentBackend) QueryZ(_ string, _ ...string) (stringss.ZeroDeli
 func (self preAmendmentBackend) Run(_ string, _ ...string) error {
 	return errors.New("no merge in progress")
 }
+
+func (self preAmendmentBackend) QueryTrim(_ string, _ ...string) (stringss.Trimmed, error) {
+	return "next", nil
+}
+
+func TestUndoPreservesChangesAfterCommandFailure(t *testing.T) {
+	t.Parallel()
+	err := undo.Execute(undo.ExecuteArgs{
+		Backend: preAmendmentBackend{status: "?? notes\x00"},
+		RunState: runstate.RunState{RunProgram: program.Program{
+			&opcodes.CommitAmendIfNeeded{Branch: "next"},
+		}},
+	})
+	must.EqError(t, err, messages.UndoWalkAmendDirty)
+}
