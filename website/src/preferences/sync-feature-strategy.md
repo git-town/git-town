@@ -12,7 +12,26 @@ When using the "merge" feature sync strategy
 [git town sync](../commands/sync.md) merges the parent
 and tracking branches into local feature branches.
 
-`merge` is the default value because it is the safest and easiest option.
+`merge` is the default value because it best supports frequent syncing
+and rapid code changes in a team setting.
+
+- Merging appends commits instead of rewriting them.
+  This keeps branch history stable across computers and team members
+  and avoids force-pushes.
+- Each merge combines one branch's changes in one operation,
+  so you resolve the conflicts for that merge together.
+  Rebasing replays your commits one at a time,
+  which can require resolving related conflicts once per commit.
+- If sync was the last Git Town command you ran,
+  [git town undo](../commands/undo.md) can restore the feature branch to its
+  previous tip, even if the merge was a fast-forward.
+  If the sync advanced an existing tracking branch,
+  undo may use a safe force-push to restore its previous tip.
+
+Git Town recommends small, focused feature branches.
+If you squash them when shipping,
+their individual commits don't end up in the history of the target branch,
+so curating them is usually not worth the extra effort.
 
 ### rebase
 
