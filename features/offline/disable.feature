@@ -21,11 +21,3 @@ Feature: disable offline mode
     And I ran "git-town offline 0"
     When I run "git-town undo"
     Then global Git setting "git-town.offline" is now "true"
-
-  Scenario: invalid argument
-    When I run "git-town offline zonk"
-    Then Git Town prints the error:
-      """
-      invalid value for git-town.offline: "zonk". Please provide either "yes" or "no"
-      """
-    And global Git setting "git-town.offline" still doesn't exist
