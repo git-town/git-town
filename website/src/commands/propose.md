@@ -54,7 +54,7 @@ Set to `(none)` or an empty string to disable the browser.
 
 #### `--draft`
 
-Create the proposal as a draft where the configured forge connector supports it.
+Create the proposal as a draft. Not all forge connectors support this.
 
 #### `--dry-run`
 
