@@ -152,6 +152,7 @@ Start:
 		Connector:         data.connector,
 		DetectedForgeType: data.detectedForgeType,
 		FinalMessages:     repo.FinalMessages,
+		Force:             force,
 		Frontend:          repo.Frontend,
 		Git:               repo.Git,
 		HasOpenChanges:    data.hasOpenChanges,

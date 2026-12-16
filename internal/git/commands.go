@@ -40,6 +40,10 @@ func (self *Commands) AbortRebase(runner subshelldomain.Runner) error {
 	return runner.Run("git", "rebase", "--abort")
 }
 
+func (self *Commands) AmendCommit(runner subshelldomain.Runner) error {
+	return runner.Run("git", "commit", "--amend", "--no-edit")
+}
+
 // BranchAuthors provides the user accounts that contributed to the given branch.
 func (self *Commands) BranchAuthors(querier subshelldomain.Querier, branch, parent gitdomain.LocalBranchName) ([]gitdomain.Author, error) {
 	output, err := querier.QueryTrim("git", "shortlog", "-s", "-n", "-e", parent.String()+".."+branch.String())
@@ -491,21 +495,25 @@ func (self *Commands) CurrentBranchDuringRebase(querier subshelldomain.Querier) 
 	return None[gitdomain.LocalBranchName](), nil
 }
 
+// CurrentBranchFromHEAD reads the branch directly from HEAD, which may be detached during a rebase.
+func (self *Commands) CurrentBranchFromHEAD(querier subshelldomain.Querier) (Option[gitdomain.LocalBranchName], error) {
+	output, err := querier.QueryTrim("git", "branch", "--show-current")
+	if err != nil {
+		return None[gitdomain.LocalBranchName](), fmt.Errorf(messages.BranchCurrentProblem, err)
+	}
+	return gitdomain.LocalBranchNameOpt(output), nil
+}
+
 func (self *Commands) CurrentBranchHasTrackingBranch(runner subshelldomain.Runner) bool {
 	err := runner.Run("git", "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}")
 	return err == nil
 }
 
 func (self *Commands) CurrentBranchUncached(querier subshelldomain.Querier) (Option[gitdomain.LocalBranchName], error) {
-	// first try to detect the current branch the normal way
-	output, err := querier.QueryTrim("git", "branch", "--show-current")
-	if err != nil {
-		return None[gitdomain.LocalBranchName](), fmt.Errorf(messages.BranchCurrentProblem, err)
+	currentBranch, err := self.CurrentBranchFromHEAD(querier)
+	if err != nil || currentBranch.IsSome() {
+		return currentBranch, err
 	}
-	if output != "" {
-		return Some(gitdomain.LocalBranchNameOrPanic(output)), nil
-	}
-	// here we couldn't detect the current branch the normal way --> assume we are in a rebase and try the rebase way
 	return self.CurrentBranchDuringRebase(querier)
 }
 
@@ -543,6 +551,11 @@ func (self *Commands) DiffParent(runner subshelldomain.Runner, branch, parentBra
 
 func (self *Commands) DiscardOpenChanges(runner subshelldomain.Runner) error {
 	return runner.Run("git", "reset", "--hard")
+}
+
+// DiscardOpenChangesIgnoringSubmoduleWorktrees resets the current repository without resetting its submodules.
+func (self *Commands) DiscardOpenChangesIgnoringSubmoduleWorktrees(runner subshelldomain.Runner) error {
+	return runner.Run("git", "reset", "--hard", "--no-recurse-submodules")
 }
 
 func (self *Commands) DropMostRecentStash(runner subshelldomain.Runner) error {
@@ -646,6 +659,12 @@ func (self *Commands) HasRebaseInProgress(querier subshelldomain.Querier) (bool,
 		}
 	}
 	return false, nil
+}
+
+// HasUncommittedChangesIgnoringSubmoduleWorktrees detects changes in this repo, including changed submodule commits.
+func (self *Commands) HasUncommittedChangesIgnoringSubmoduleWorktrees(querier subshelldomain.Querier) (bool, error) {
+	output, err := querier.QueryZ("git", "status", "-z", "--untracked-files=all", "--ignore-submodules=dirty")
+	return output != "", err
 }
 
 // IsAncestor indicates whether the given ancestor commit is reachable from the given descendant.
@@ -859,28 +878,12 @@ func (self *Commands) RenameBranch(runner subshelldomain.Runner, oldName, newNam
 }
 
 func (self *Commands) RepoStatus(backend subshelldomain.RunnerQuerier) (gitdomain.RepoStatus, error) {
-	output, err := backend.QueryZ("git", "status", "-z", "--ignore-submodules")
-	if err != nil {
-		return gitdomain.RepoStatus{}, fmt.Errorf(messages.ConflictDetectionProblem, err)
-	}
-	statuses, err := ParseGitStatusZ(output)
-	if err != nil {
-		return gitdomain.RepoStatus{}, fmt.Errorf(messages.ConflictDetectionProblem, err)
-	}
-	hasConflicts := slices.ContainsFunc(statuses, FileStatusIsUnmerged)
-	hasOpenChanges := len(statuses) > 0
-	hasUntrackedChanges := slices.ContainsFunc(statuses, FileStatusIsUntracked)
-	mergeInProgress := self.HasMergeInProgress(backend)
-	rebaseInProgress, err := self.HasRebaseInProgress(backend)
-	if err != nil {
-		return gitdomain.RepoStatus{}, err
-	}
-	return gitdomain.RepoStatus{
-		Conflicts:        hasConflicts,
-		OpenChanges:      hasOpenChanges && !mergeInProgress && !rebaseInProgress,
-		RebaseInProgress: rebaseInProgress,
-		UntrackedChanges: hasUntrackedChanges,
-	}, nil
+	return self.repoStatus(backend)
+}
+
+// RepoStatusWithAllUntrackedFiles includes untracked files regardless of Git configuration.
+func (self *Commands) RepoStatusWithAllUntrackedFiles(backend subshelldomain.RunnerQuerier) (gitdomain.RepoStatus, error) {
+	return self.repoStatus(backend, "--untracked-files=all")
 }
 
 func (self *Commands) ResetBranch(runner subshelldomain.Runner, target gitdomain.BranchName) error {
@@ -981,6 +984,32 @@ func (self *Commands) UnstageAll(runner subshelldomain.Runner) error {
 func (self *Commands) gitDirectory(querier subshelldomain.Querier) (stringss.Trimmed, error) {
 	output, err := querier.QueryTrim("git", "rev-parse", "--absolute-git-dir")
 	return output, gohacks.WrapIfError(err, messages.GitDirMissing)
+}
+
+func (self *Commands) repoStatus(backend subshelldomain.RunnerQuerier, statusFlags ...string) (gitdomain.RepoStatus, error) {
+	args := append([]string{"status", "-z", "--ignore-submodules"}, statusFlags...)
+	output, err := backend.QueryZ("git", args...)
+	if err != nil {
+		return gitdomain.RepoStatus{}, fmt.Errorf(messages.ConflictDetectionProblem, err)
+	}
+	statuses, err := ParseGitStatusZ(output)
+	if err != nil {
+		return gitdomain.RepoStatus{}, fmt.Errorf(messages.ConflictDetectionProblem, err)
+	}
+	hasConflicts := slices.ContainsFunc(statuses, FileStatusIsUnmerged)
+	hasOpenChanges := len(statuses) > 0
+	hasUntrackedChanges := slices.ContainsFunc(statuses, FileStatusIsUntracked)
+	mergeInProgress := self.HasMergeInProgress(backend)
+	rebaseInProgress, err := self.HasRebaseInProgress(backend)
+	if err != nil {
+		return gitdomain.RepoStatus{}, err
+	}
+	return gitdomain.RepoStatus{
+		Conflicts:        hasConflicts,
+		OpenChanges:      hasOpenChanges && !mergeInProgress && !rebaseInProgress,
+		RebaseInProgress: rebaseInProgress,
+		UntrackedChanges: hasUntrackedChanges,
+	}, nil
 }
 
 var (
