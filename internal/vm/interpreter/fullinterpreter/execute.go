@@ -2,10 +2,14 @@ package fullinterpreter
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/git-town/git-town/v24/internal/cli/dialog/dialogcomponents"
+	"github.com/git-town/git-town/v24/internal/cli/print"
 	"github.com/git-town/git-town/v24/internal/config"
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
+	"github.com/git-town/git-town/v24/internal/config/envconfig"
+	"github.com/git-town/git-town/v24/internal/config/systemconfig"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
@@ -47,6 +51,10 @@ func Execute(args ExecuteArgs) error {
 	if err := runlog.Write(runlog.EventStart, args.InitialBranchesSnapshot.Branches, args.PendingCommand, runlogPath); err != nil {
 		return err
 	}
+	enabled := config.DetermineTerminalProgress(envconfig.NewEnvVars(os.Environ()), args.Config.NormalConfig.Interactive, systemconfig.DetermineStdoutTTY())
+	progress := print.NewProgress(os.Stdout, enabled)
+	progress.Start()
+	defer progress.Clear()
 	for {
 		nextStep, hasNextStep := args.RunState.RunProgram.Pop().Get()
 		if !hasNextStep {
@@ -63,12 +71,14 @@ func Execute(args ExecuteArgs) error {
 			})
 		}
 		if _, ok := nextStep.(*opcodes.ExitToShell); ok {
+			progress.StepFinished(len(args.RunState.RunProgram))
 			return exitToShell(args)
 		}
 		runnable, isRunnable := nextStep.(shared.Runnable)
 		if !isRunnable {
 			name := gohacks.TypeName(nextStep)
 			if name == "ProgramEndOfBranch" {
+				progress.StepFinished(len(args.RunState.RunProgram))
 				continue
 			}
 			panic(fmt.Errorf(messages.OpcodeNotRunnable, gohacks.TypeName(nextStep)))
@@ -90,6 +100,7 @@ func Execute(args ExecuteArgs) error {
 		if err != nil {
 			return errored(nextStep, err, args)
 		}
+		progress.StepFinished(len(args.RunState.RunProgram))
 		if undoExternal, canUndoExternal := nextStep.(shared.ExternalEffects); canUndoExternal {
 			args.RunState.UndoAPIProgram = append(args.RunState.UndoAPIProgram, undoExternal.UndoExternalChanges()...)
 		}
