@@ -7,7 +7,7 @@ import (
 
 const draftLong = "draft"
 
-// Draft provides type-safe access to the CLI arguments of type forgedomain.Draft.
+// Draft provides type-safe access to the CLI arguments of type forgedomain.ProposalDraft.
 func Draft() (AddFunc, ReadProposalDraftFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().Bool(draftLong, false, "create a draft proposal")

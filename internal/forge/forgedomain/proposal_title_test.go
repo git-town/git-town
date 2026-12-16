@@ -14,8 +14,8 @@ func TestProposalTitle(t *testing.T) {
 		t.Parallel()
 		tests := []testCase{
 			{old: "my title", prefix: "Draft:", want: "Draft: my title"},
-			{old: "Draft: my title", prefix: "Draft", want: "Draft: my title"},
-			{old: "draft: my title", prefix: "Draft", want: "draft: my title"},
+			{old: "Draft: my title", prefix: "Draft:", want: "Draft: my title"},
+			{old: "draft: my title", prefix: "Draft:", want: "draft: my title"},
 		}
 		for _, test := range tests {
 			have := test.old.AddPrefix(test.prefix)
