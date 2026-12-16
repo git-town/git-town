@@ -158,7 +158,7 @@ func determineProposeData(repo execute.OpenRepoResult, args proposeArgs) (propos
 		})
 	}
 	branchInfosToSync, nonExistingBranches := branchesSnapshot.Branches.Select(branchNamesToSync...)
-	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig.ValidatedConfigData.MainBranch)
+	branchesToSync, err := sync.BranchesToSync(branchInfosToSync, branchesSnapshot.Branches, repo, validatedConfig)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
