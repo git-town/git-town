@@ -12,26 +12,20 @@ func TestProposalTitle(t *testing.T) {
 
 	t.Run("AddPrefix", func(t *testing.T) {
 		t.Parallel()
-		t.Run("does not have the prefix", func(t *testing.T) {
-			t.Parallel()
-			give := forgedomain.ProposalTitle("my title")
-			have := give.AddPrefix("Draft:")
-			want := forgedomain.ProposalTitle("Draft: my title")
-			must.EqOp(t, want, have)
-		})
-		t.Run("has the prefix already", func(t *testing.T) {
-			t.Parallel()
-			give := forgedomain.ProposalTitle("Draft: my title")
-			have := give.AddPrefix("Draft:")
-			want := forgedomain.ProposalTitle("Draft: my title")
-			must.EqOp(t, want, have)
-		})
-		t.Run("has the prefix with different case", func(t *testing.T) {
-			t.Parallel()
-			give := forgedomain.ProposalTitle("draft: my title")
-			have := give.AddPrefix("Draft:")
-			want := forgedomain.ProposalTitle("draft: my title")
-			must.EqOp(t, want, have)
-		})
+		tests := []testCase{
+			{old: "my title", prefix: "Draft:", want: "Draft: my title"},
+			{old: "Draft: my title", prefix: "Draft", want: "Draft: my title"},
+			{old: "draft: my title", prefix: "Draft", want: "draft: my title"},
+		}
+		for _, test := range tests {
+			have := test.old.AddPrefix(test.prefix)
+			must.EqOp(t, test.want, have)
+		}
 	})
+}
+
+type testCase struct {
+	old    forgedomain.ProposalTitle
+	prefix string
+	want   forgedomain.ProposalTitle
 }
