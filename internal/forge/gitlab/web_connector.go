@@ -42,7 +42,7 @@ func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs) str
 	query.Add("merge_request[source_branch]", data.Branch.String())
 	query.Add("merge_request[target_branch]", data.ParentBranch.String())
 	proposalTitle := data.ProposalTitle
-	if data.Draft.Enabled() {
+	if data.Draft.ShouldCreateDraftProposals() {
 		title := proposalTitle.GetOr(forgedomain.ProposalTitle(data.Branch.String()))
 		proposalTitle = Some(title.AddPrefix("Draft:"))
 	}

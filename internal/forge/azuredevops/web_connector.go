@@ -30,7 +30,7 @@ func (self WebConnector) BrowseRepository(runner subshelldomain.Runner) error {
 }
 
 func (self WebConnector) CreateProposal(data forgedomain.CreateProposalArgs) error {
-	if data.Draft.Enabled() {
+	if data.Draft.ShouldCreateDraftProposals() {
 		fmt.Println(messages.ProposalDraftUnsupported)
 	}
 	browser.Open(self.NewProposalURL(data), data.FrontendRunner, self.BrowserExecutable, self.BrowserEnabled)

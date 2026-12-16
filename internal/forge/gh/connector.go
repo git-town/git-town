@@ -42,7 +42,7 @@ func (self Connector) BrowseRepository(runner subshelldomain.Runner) error {
 
 func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error {
 	args := []string{"pr", "create", "--head=" + data.Branch.String(), "--base=" + data.ParentBranch.String()}
-	if data.Draft.Enabled() {
+	if data.Draft.ShouldCreateDraftProposals() {
 		args = append(args, "--draft")
 	}
 	title, hasTitle := data.ProposalTitle.Get()
