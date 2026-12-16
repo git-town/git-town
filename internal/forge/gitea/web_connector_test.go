@@ -9,6 +9,13 @@ import (
 	"github.com/shoenig/test/must"
 )
 
+func NewProposalTitleOpt(titleOpt Option[string]) Option[forgedomain.ProposalTitle] {
+	if title, hasTitle := titleOpt.Get(); hasTitle {
+		return Some(forgedomain.ProposalTitle(title))
+	}
+	return None[forgedomain.ProposalTitle]()
+}
+
 //nolint:paralleltest  // mocks HTTP
 func TestGitea(t *testing.T) {
 	t.Run("DefaultProposalMessage", func(t *testing.T) {
@@ -58,7 +65,7 @@ func TestGitea(t *testing.T) {
 				MainBranch:    "main",
 				ParentBranch:  "parent",
 				ProposalBody:  None[forgedomain.ProposalBody](),
-				ProposalTitle: forgedomain.NewProposalTitleOpt(test.title),
+				ProposalTitle: NewProposalTitleOpt(test.title),
 			})
 			must.EqOp(t, test.want, have)
 		}
