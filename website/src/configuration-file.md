@@ -20,6 +20,9 @@ observed-regex = ""
 perennial-regex = ""
 perennials = []
 
+[compress]
+strategy = "fixup"
+
 [create]
 branch-prefix = ""
 new-branch-type = "feature"

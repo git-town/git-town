@@ -24,6 +24,7 @@ Feature: Accepting all default values leads to a working setup
       | branch prefix                 | enter      |
       | new branch type               | enter      |
       | unknown branch type           | enter      |
+      | compress strategy             | enter      |
       | sync feature strategy         | enter      |
       | sync perennial strategy       | enter      |
       | sync prototype strategy       | enter      |
@@ -49,6 +50,7 @@ Feature: Accepting all default values leads to a working setup
       | COMMAND                                                |
       | git config git-town.main-branch main                   |
       | git config git-town.auto-sync true                     |
+      | git config git-town.compress-strategy fixup            |
       | git config git-town.detached false                     |
       | git config git-town.ignore-uncommitted true            |
       | git config git-town.interactive true                   |

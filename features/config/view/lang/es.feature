@@ -47,6 +47,9 @@ Feature: show the configuration in Spanish
         git user name: user
         git user email: (configured)
 
+      Compress:
+        compress strategy: fixup
+
       Create:
         branch prefix: (not set)
         new branch type: (not set)

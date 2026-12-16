@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/git-town/git-town/v24/internal/config/configdomain"
 	"github.com/git-town/git-town/v24/internal/config/envconfig"
 	"github.com/shoenig/test/must"
 )
@@ -40,6 +41,24 @@ func TestLoad(t *testing.T) {
 			cfg, err := envconfig.Load(env)
 			must.NoError(t, err)
 			must.True(t, cfg.BitbucketAPIToken.EqualSome("my-token"))
+		})
+	})
+
+	t.Run("Compress strategy", func(t *testing.T) {
+		t.Parallel()
+		t.Run("none set", func(t *testing.T) {
+			t.Parallel()
+			env := envconfig.NewEnvVars([]string{})
+			cfg, err := envconfig.Load(env)
+			must.NoError(t, err)
+			must.True(t, cfg.CompressStrategy.IsNone())
+		})
+		t.Run("GIT_TOWN_COMPRESS_STRATEGY is set", func(t *testing.T) {
+			t.Parallel()
+			env := envconfig.NewEnvVars([]string{"GIT_TOWN_COMPRESS_STRATEGY=squash"})
+			cfg, err := envconfig.Load(env)
+			must.NoError(t, err)
+			must.True(t, cfg.CompressStrategy.EqualSome(configdomain.CompressStrategySquash))
 		})
 	})
 
