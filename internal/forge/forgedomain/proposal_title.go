@@ -9,7 +9,7 @@ import (
 // ProposalTitle is the title of a proposal
 type ProposalTitle stringss.Trimmed
 
-// AddPrefix prepends the given prefix to this proposal title.
+// AddPrefix returns a new ProposalTitle with the given prefix prepended.
 // If the title already starts with the prefix (ignoring case), it returns the title unchanged.
 func (self ProposalTitle) AddPrefix(prefix string) ProposalTitle {
 	text := self.String()
