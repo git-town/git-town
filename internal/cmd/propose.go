@@ -289,7 +289,7 @@ func proposeCommand() *cobra.Command {
 	addBodyFlag, readBodyFlag := flags.ProposalBody("b")
 	addBodyFileFlag, readBodyFileFlag := flags.ProposalBodyFile()
 	addBrowserFlag, readBrowserFlag := flags.Browser()
-	addDraftFlag, readDraftFlag := flags.ProposalDraft()
+	addDraftFlag, readDraftFlag := flags.Draft()
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
 	addStackFlag, readStackFlag := flags.Stack("propose the entire stack")
