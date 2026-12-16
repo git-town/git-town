@@ -12,85 +12,20 @@ import (
 func TestUseMessage(t *testing.T) {
 	t.Parallel()
 
-	t.Run("EditDefaultMessage", func(t *testing.T) {
-		t.Parallel()
-
-		m := configdomain.EditDefaultMessage()
-
-		// Custom type getters.
-		_, isCustom := m.GetCustomMessage()
-		must.False(t, isCustom)
-		// Type checks.
-		must.False(t, m.IsCustomMessage())
-		must.True(t, m.IsEditDefault())
-		must.False(t, m.IsUseDefault())
-	})
-
-	t.Run("GetCustomMessageOrPanic", func(t *testing.T) {
-		// Arrange.
-		t.Parallel()
-		m := configdomain.EditDefaultMessage()
-
-		// Assert.
-		defer func() {
-			r := recover()
-			must.Eq(t, r, "UseMessage is not UseCustomMessage")
-		}()
-
-		// Act.
-		_ = m.GetCustomMessageOrPanic()
-	})
-
-	t.Run("UseCustomMessage", func(t *testing.T) {
-		t.Parallel()
-		want := gitdomain.CommitMessage("foo")
-
-		m := configdomain.UseCustomMessage(want)
-
-		// Custom type getters.
-		message, isCustom := m.GetCustomMessage()
-		must.True(t, isCustom)
-		must.Eq(t, want, message)
-		must.Eq(t, want, m.GetCustomMessageOrPanic())
-		// Type checks.
-		must.True(t, m.IsCustomMessage())
-		must.False(t, m.IsEditDefault())
-		must.False(t, m.IsUseDefault())
-	})
-
 	t.Run("UseCustomMessageOr", func(t *testing.T) {
 		t.Parallel()
 		t.Run("WithSome", func(t *testing.T) {
 			t.Parallel()
-			want := gitdomain.CommitMessage("foo")
-
-			m := configdomain.UseCustomMessageOr(Some(want), configdomain.EditDefaultMessage())
-
-			message, isCustom := m.GetCustomMessage()
-			must.True(t, isCustom)
-			must.Eq(t, want, message)
+			have := configdomain.UseCustomMessageOr(Some(gitdomain.CommitMessage("foo")), configdomain.EditDefaultMessage{})
+			var want configdomain.UseMessage = configdomain.UseCustomMessage{Message: "foo"}
+			must.Eq(t, want, have)
 		})
 		t.Run("WithNone", func(t *testing.T) {
 			t.Parallel()
-
-			m := configdomain.UseCustomMessageOr(None[gitdomain.CommitMessage](), configdomain.EditDefaultMessage())
-
-			must.True(t, m.IsEditDefault())
+			have := configdomain.UseCustomMessageOr(None[gitdomain.CommitMessage](), configdomain.EditDefaultMessage{})
+			var want configdomain.UseMessage = configdomain.EditDefaultMessage{}
+			must.Eq(t, want, have)
 		})
-	})
-
-	t.Run("UseDefaultMessage", func(t *testing.T) {
-		t.Parallel()
-
-		m := configdomain.UseDefaultMessage()
-
-		// Custom type getters.
-		_, isCustom := m.GetCustomMessage()
-		must.False(t, isCustom)
-		// Type checks.
-		must.False(t, m.IsCustomMessage())
-		must.False(t, m.IsEditDefault())
-		must.True(t, m.IsUseDefault())
 	})
 
 	t.Run("UseMessageWithFallbackToDefault", func(t *testing.T) {
@@ -99,53 +34,34 @@ func TestUseMessage(t *testing.T) {
 			desc              string
 			fallbackToDefault bool
 			message           Option[gitdomain.CommitMessage]
-			wantIsCustom      bool
-			wantIsEditDefault bool
-			wantIsUseDefault  bool
+			want              configdomain.UseMessage
 		}{
 			{
 				desc:              "No message, no fallback",
 				fallbackToDefault: false,
 				message:           None[gitdomain.CommitMessage](),
-				wantIsCustom:      false,
-				wantIsEditDefault: true,
-				wantIsUseDefault:  false,
+				want:              configdomain.EditDefaultMessage{},
 			}, {
 				desc:              "No message, with fallback",
 				fallbackToDefault: true,
 				message:           None[gitdomain.CommitMessage](),
-				wantIsCustom:      false,
-				wantIsEditDefault: false,
-				wantIsUseDefault:  true,
+				want:              configdomain.UseDefaultMessage{},
 			}, {
 				desc:              "With message, no fallback",
 				fallbackToDefault: false,
 				message:           Some(gitdomain.CommitMessage("foo")),
-				wantIsCustom:      true,
-				wantIsEditDefault: false,
-				wantIsUseDefault:  false,
+				want:              configdomain.UseCustomMessage{Message: "foo"},
 			}, {
 				desc:              "With message, with fallback",
 				fallbackToDefault: true,
 				message:           Some(gitdomain.CommitMessage("foo")),
-				wantIsCustom:      true,
-				wantIsEditDefault: false,
-				wantIsUseDefault:  false,
+				want:              configdomain.UseCustomMessage{Message: "foo"},
 			},
 		} {
 			t.Run(tc.desc, func(t *testing.T) {
 				t.Parallel()
-				m := configdomain.UseMessageWithFallbackToDefault(tc.message, tc.fallbackToDefault)
-
-				message, isCustom := m.GetCustomMessage()
-				must.Eq(t, tc.wantIsCustom, isCustom)
-				if isCustom {
-					must.Eq(t, tc.message.GetOrPanic(), message)
-					must.Eq(t, tc.message.GetOrPanic(), m.GetCustomMessageOrPanic())
-				}
-				must.Eq(t, tc.wantIsCustom, m.IsCustomMessage())
-				must.Eq(t, tc.wantIsEditDefault, m.IsEditDefault())
-				must.Eq(t, tc.wantIsUseDefault, m.IsUseDefault())
+				have := configdomain.UseMessageWithFallbackToDefault(tc.message, tc.fallbackToDefault)
+				must.Eq(t, tc.want, have)
 			})
 		}
 	})
