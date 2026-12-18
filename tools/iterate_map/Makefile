@@ -7,5 +7,5 @@ ps: unit ${RTA} ${TRIDENT}
 	$(DEADCODE) github.com/git-town/git-town/tools/iterate_map
 	../ensure_no_files_with_dashes.sh
 
-unit:  # runs only the unit tests
-	go test ./...
+unit: ${RTA}  # runs only the unit tests
+	$(GO) test ./...

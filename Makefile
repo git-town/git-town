@@ -170,10 +170,10 @@ stats-release: ${RTA}  # displays statistics about the changes since the last re
 sync-biome-version: ${RTA}  # updates the schema version in biome.json to the Biome version in run-that-app
 	@$(GO) -C tools/biome_version build && ./tools/biome_version/biome_version
 
-sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
-	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
-	go mod tidy
-	go work vendor
+sync-go-version: ${RTA}  # updates all Go versions in the codebase to the one in go.mod
+	@GOWORK=off $(GO) -C tools/go_version build && ./tools/go_version/go_version
+	$(GO) mod tidy
+	$(GO) work vendor
 
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!vendor' \

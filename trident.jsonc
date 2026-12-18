@@ -31,7 +31,7 @@
           },
           {
             "name": "generate opcodes",
-            "command": "go run tools/generate_opcodes_all/generate_opcodes_all.go"
+            "command": "tools/rta go run tools/generate_opcodes_all/generate_opcodes_all.go"
           },
           {
             "name": "sync Go version",
