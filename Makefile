@@ -270,20 +270,15 @@ deadcode: ${RTA}
 			| grep -v UseDefaultMessage \
 			|| true"
 
-ifeq ($(OS),Windows_NT)
-${RTA}:
-	@powershell -NoProfile -ExecutionPolicy Bypass -File tools/download_rta.ps1 -Version ${RTA_VERSION} -Destination $(RTA)
-else
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
-	@ln -s $(notdir ${RTA}) tools/rta${EXE}
-endif
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
 
 ${TRIDENT}:
 	@rm -f tools/trident*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
-	@ln -s $(notdir ${TRIDENT}) tools/trident${EXE}
+	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
 
 node_modules: package-lock.json ${RTA}
 	@echo "Installing Node based tools"
