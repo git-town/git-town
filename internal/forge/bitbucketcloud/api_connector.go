@@ -29,7 +29,7 @@ type APIConnector struct {
 func (self APIConnector) FindProposal(branch, target gitdomain.LocalBranchName) (Option[forgedomain.Proposal], error) {
 	self.log.Start(messages.APIProposalFindStart, branch, target)
 	query := fmt.Sprintf("source.branch.name = %q AND destination.branch.name = %q", branch, target)
-	result1, err := self.client.Value.Repositories.PullRequests.Gets(&bitbucket.PullRequestsOptions{
+	result1, err := self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
 		Owner:    self.Organization,
 		Query:    query,
 		RepoSlug: self.Repository,
@@ -90,7 +90,7 @@ func (self APIConnector) FindProposal(branch, target gitdomain.LocalBranchName) 
 
 func (self APIConnector) SearchProposals(branch gitdomain.LocalBranchName) ([]forgedomain.Proposal, error) {
 	self.log.Start(messages.APIProposalSearchStart, branch.String())
-	response1, err := self.client.Value.Repositories.PullRequests.Gets(&bitbucket.PullRequestsOptions{
+	response1, err := self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
 		Owner:    self.Organization,
 		Query:    fmt.Sprintf("source.branch.name = %q", branch),
 		RepoSlug: self.Repository,
@@ -156,7 +156,7 @@ func (self APIConnector) SquashMergeProposal(number forgedomain.ProposalNumber, 
 	return err
 }
 
-func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody gitdomain.ProposalBody) error {
+func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody forgedomain.ProposalBody) error {
 	data := proposalData.(forgedomain.BitbucketCloudProposalData)
 	self.log.Start(messages.APIProposalUpdateBody, colors.BoldGreen().Styled("#"+data.Number.String()))
 	_, err := self.client.Value.Repositories.PullRequests.Update(&bitbucket.PullRequestsOptions{
@@ -219,7 +219,7 @@ func (self APIConnector) VerifyCredentials() forgedomain.VerifyCredentialsResult
 			AuthorizationError:  nil,
 		}
 	}
-	_, err = self.client.Value.Repositories.PullRequests.Gets(&bitbucket.PullRequestsOptions{
+	_, err = self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
 		Owner:    self.Organization,
 		Query:    "",
 		RepoSlug: self.Repository,

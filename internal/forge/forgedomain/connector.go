@@ -29,12 +29,13 @@ type Connector interface {
 
 type CreateProposalArgs struct {
 	Branch         gitdomain.LocalBranchName
+	Draft          ProposalDraft
 	FrontendRunner subshelldomain.Runner
 	Interactive    clidomain.Interactive
 	MainBranch     gitdomain.LocalBranchName
 	ParentBranch   gitdomain.LocalBranchName
-	ProposalBody   Option[gitdomain.ProposalBody]
-	ProposalTitle  Option[gitdomain.ProposalTitle]
+	ProposalBody   Option[ProposalBody]
+	ProposalTitle  Option[ProposalTitle]
 	UpstreamURL    Option[giturl.Parts]
 }
 
@@ -54,7 +55,7 @@ type VerifyCredentialsResult struct {
 // to enable Git Town to update proposals at the active forge.
 type ProposalBodyUpdater interface {
 	// Updates the body (description) of the given proposal to the given value.
-	UpdateProposalBody(proposal ProposalInterface, newBody gitdomain.ProposalBody) error
+	UpdateProposalBody(proposal ProposalInterface, newBody ProposalBody) error
 }
 
 // ProposalFinder describes methods that connectors need to implement

@@ -3,6 +3,7 @@ package gitconfig
 import (
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"slices"
 	"strings"
@@ -48,7 +49,7 @@ func LoadSnapshot(backend subshelldomain.RunnerQuerier, scopeOpt Option[configdo
 			}
 			if slices.Contains(configdomain.ObsoleteKeys, configKey) {
 				_ = RemoveConfigValue(backend, scope, configKey)
-				fmt.Printf(messages.SettingSunsetDeleted, configKey)
+				fmt.Fprintf(os.Stderr, messages.SettingSunsetDeleted, configKey)
 				continue
 			}
 			for _, update := range configdomain.ConfigUpdates {
@@ -66,7 +67,7 @@ func LoadSnapshot(backend subshelldomain.RunnerQuerier, scopeOpt Option[configdo
 						_ = SetConfigValue(backend, configdomain.ConfigScopeLocal, branchTypeKey, branchType.String())
 					}
 					_ = RemoveConfigValue(backend, configdomain.ConfigScopeLocal, configKey)
-					fmt.Printf(messages.SettingSunsetBranchList, configKey)
+					fmt.Fprintf(os.Stderr, messages.SettingSunsetBranchList, configKey)
 				}
 			}
 		}
@@ -129,11 +130,11 @@ func SetConfigValue(runner subshelldomain.Runner, scope configdomain.ConfigScope
 }
 
 func UpdateDeprecatedSetting(runner subshelldomain.Runner, scope configdomain.ConfigScope, oldKey, newKey configdomain.Key, value string) {
-	fmt.Println(colors.Cyan().Styled(fmt.Sprintf(messages.SettingDeprecatedMessage, scope, oldKey, newKey)))
+	fmt.Fprintln(os.Stderr, colors.Cyan().Styled(fmt.Sprintf(messages.SettingDeprecatedMessage, scope, oldKey, newKey)))
 	if err := RemoveConfigValue(runner, scope, oldKey); err != nil {
-		fmt.Printf(messages.SettingCannotRemove, scope, oldKey, err)
+		fmt.Fprintf(os.Stderr, messages.SettingCannotRemove, scope, oldKey, err)
 	}
 	if err := SetConfigValue(runner, scope, newKey, value); err != nil {
-		fmt.Printf(messages.SettingCannotWrite, scope, newKey, err)
+		fmt.Fprintf(os.Stderr, messages.SettingCannotWrite, scope, newKey, err)
 	}
 }

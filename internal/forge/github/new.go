@@ -86,11 +86,11 @@ func RepositoryURL(hostNameWithStandardPort string, organization string, reposit
 func parsePullRequest(pullRequest *github.PullRequest) forgedomain.ProposalData {
 	return forgedomain.ProposalData{
 		Active:       pullRequest.GetState() == "open",
-		Body:         gitdomain.NewProposalBodyOpt(pullRequest.GetBody()),
+		Body:         forgedomain.NewProposalBodyOpt(pullRequest.GetBody()),
 		Number:       forgedomain.ProposalNumber(pullRequest.GetNumber()),
 		Source:       gitdomain.LocalBranchNameOrPanic(stringss.Trimmed(pullRequest.Head.GetRef())), // we can assume the GitHub API provides correct strings
 		Target:       gitdomain.LocalBranchNameOrPanic(stringss.Trimmed(pullRequest.Base.GetRef())), // we can assume the GitHub API provides correct strings
-		Title:        gitdomain.ProposalTitle(pullRequest.GetTitle()),
+		Title:        forgedomain.ProposalTitle(pullRequest.GetTitle()),
 		MergeWithAPI: pullRequest.GetMergeableState() == "clean",
 		URL:          *pullRequest.HTMLURL,
 	}

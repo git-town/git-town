@@ -3,7 +3,7 @@ package proposallineage
 import (
 	"strings"
 
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 )
 
 const (
@@ -12,7 +12,7 @@ const (
 	stackEnd    = "<!-- branch-stack-end -->"
 )
 
-func UpdateProposalBody(body gitdomain.ProposalBody, lineageSection string) gitdomain.ProposalBody {
+func UpdateProposalBody(body forgedomain.ProposalBody, lineageSection string) forgedomain.ProposalBody {
 	bodyStr := body.String()
 	wrappedLineage := stackStart + "\n" + lineageSection + "\n" + stackEnd + "\n"
 
@@ -22,7 +22,7 @@ func UpdateProposalBody(body gitdomain.ProposalBody, lineageSection string) gitd
 		_, suffix, hasEnd := strings.Cut(after, stackEnd)
 		if hasEnd {
 			suffix = strings.TrimPrefix(suffix, "\n")
-			return gitdomain.ProposalBody(before + wrappedLineage + suffix)
+			return forgedomain.ProposalBody(before + wrappedLineage + suffix)
 		}
 	}
 
@@ -34,15 +34,15 @@ func UpdateProposalBody(body gitdomain.ProposalBody, lineageSection string) gitd
 		if markerLineEnd < len(bodyStr) && bodyStr[markerLineEnd] == '\n' {
 			markerLineEnd++
 		}
-		return gitdomain.ProposalBody(bodyStr[:markerLineEnd] + wrappedLineage + bodyStr[markerLineEnd:])
+		return forgedomain.ProposalBody(bodyStr[:markerLineEnd] + wrappedLineage + bodyStr[markerLineEnd:])
 	}
 
 	// here there are no markers at all
 	if bodyStr == "" {
 		// empty body: just return the lineage section
-		return gitdomain.ProposalBody(wrappedLineage)
+		return forgedomain.ProposalBody(wrappedLineage)
 	}
 
 	// here the body is text without markers
-	return gitdomain.ProposalBody(bodyStr + "\n\n" + wrappedLineage)
+	return forgedomain.ProposalBody(bodyStr + "\n\n" + wrappedLineage)
 }

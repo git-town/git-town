@@ -1,19 +1,20 @@
-RTA_VERSION = 0.43.3
-TRIDENT_VERSION = 0.2.1
+include versions.mk
 
-RTA          = tools/rta@$(RTA_VERSION)
-TRIDENT      = tools/trident@$(TRIDENT_VERSION)
+RTA          = tools/rta@$(RTA_VERSION)$(EXE)
+TRIDENT      = tools/trident@$(TRIDENT_VERSION)$(EXE)
 CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
-GOLANGCILINT = $(RTA) golangci-lint
 GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
 SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
+
+ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
+	@$(TRIDENT) lint --scope=branch --show=verbose
 
 contest: ${RTA}  # run the Contest server
 	@$(CONTEST)
@@ -80,40 +81,7 @@ install:  # builds for the current platform
 	@go install -ldflags="-s -w"
 
 lint: node_modules ${TRIDENT} ${RTA}  # lints the main codebase concurrently
-	$(GOLANGCILINT) cache clean
 	$(TRIDENT) lint
-
-lint-all: lint ${RTA}  # runs all linters
-	(cd website && make test)
-	$(GOVULNCHECK) ./...
-	@echo lint tools/format_cmp_or
-	@(cd tools/format_cmp_or && make test)
-	@echo lint tools/format_self
-	@(cd tools/format_self && make test)
-	@echo lint tools/format_unittests
-	@(cd tools/format_unittests && make test)
-	@echo lint tools/collector_addf
-	@(cd tools/collector_addf && make test)
-	@echo lint tools/generate_json_schema
-	@(cd tools/generate_json_schema && make test)
-	@echo lint tools/lint_cached_connectors
-	@(cd tools/lint_cached_connectors && make test)
-	@echo lint tools/lint_steps
-	@(cd tools/lint_steps && make test)
-	@echo lint tools/messages_sorted
-	@(cd tools/messages_sorted && make lint)
-	@echo lint tools/optioncompare
-	@(cd tools/optioncompare && make test)
-	@echo lint tools/print_config_exhaustive
-	@(cd tools/print_config_exhaustive && make test)
-	@echo lint tools/stats_release
-	@(cd tools/stats_release && make test)
-	@echo lint tools/tests_sorted
-	@(cd tools/tests_sorted && make test)
-	@echo lint tools/tests_sorted
-	@(cd tools/tests_sorted && make test)
-	@echo lint tools/use_equal
-	@(cd tools/use_equal && make test)
 
 lint-cached-connectors:
 	@(cd tools/lint_cached_connectors && go build) && ./tools/lint_cached_connectors/lint_cached_connectors
@@ -154,6 +122,32 @@ ps: install node_modules ${TRIDENT} ${RTA}  # runs the pitstop command
 # TODO: remove --scope=all once https://github.com/kevgo/trident/issues/526 is fixed
 	@$(TRIDENT) pitstop --scope=all
 
+ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
+	@$(CONC) --show=verbose \
+		"$(GOVULNCHECK) ./..." \
+		"cd website && make test" \
+		"cd tools/biome_version && make ps" \
+		"cd tools/collector_addf && make ps" \
+		"cd tools/format_cmp_or && make ps" \
+		"cd tools/format_self && make ps" \
+		"cd tools/format_unittests && make ps" \
+		"cd tools/generate_json_schema && make ps" \
+		"cd tools/generate_opcodes_all && make ps" \
+		"cd tools/iterate_map && make ps" \
+		"cd tools/lint_cached_connectors && make ps" \
+		"cd tools/lint_steps && make ps" \
+		"cd tools/messages_sorted && make ps" \
+		"cd tools/optioncompare && make ps" \
+		"cd tools/optioncompare_in_tests && make ps" \
+		"cd tools/print_config_exhaustive && make ps" \
+		"cd tools/stats_release && make ps" \
+		"cd tools/go_version && make ps" \
+		"cd tools/tests_sorted && make ps" \
+		"cd tools/use_equal && make ps"
+
+setup-ci: ${TRIDENT} ${RTA}  # sets up the CI environment
+	${TRIDENT} install
+
 setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook
 
@@ -168,6 +162,14 @@ stats: ${RTA}  # shows code statistics
 stats-release:  # displays statistics about the changes since the last release
 	@(cd tools/stats_release && go build && ./stats_release v${RELEASE_VERSION})
 
+sync-biome-version:  # updates the schema version in biome.json to the Biome version in run-that-app
+	@(cd tools/biome_version && go build) && ./tools/biome_version/biome_version
+
+sync-go-version:  # updates all Go versions in the codebase to the one in go.mod
+	@(cd tools/go_version && GOWORK=off go build) && ./tools/go_version/go_version
+	go mod tidy
+	go work vendor
+
 todo:  # displays all TODO items
 	@git grep --color=always --line-number TODO ':!vendor' \
 		| grep -v Makefile \
@@ -176,14 +178,16 @@ todo:  # displays all TODO items
 UNIT_TEST_DIRS = \
 	./internal/... \
 	./pkg/... \
+	./tools/biome_version/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
+	./tools/generate_opcodes_all/... \
 	./tools/lint_cached_connectors/... \
 	./tools/lint_steps/... \
 	./tools/messages_sorted/... \
 	./tools/optioncompare_in_tests/... \
 	./tools/stats_release/... \
-	./tools/sync_tool_versions/... \
+	./tools/go_version/... \
 	./tools/tests_sorted/...
 
 unit: install  # runs only the unit tests for changed code
@@ -215,9 +219,11 @@ update: ${RTA}  # updates all dependencies
 deadcode: ${RTA}
 	@$(RTA) --install deadcode
 	@$(CONC) --error-on-output --show=failed \
+		"$(DEADCODE) github.com/git-town/git-town/tools/biome_version" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_self" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/format_unittests" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/stats_release" \
+		"$(DEADCODE) github.com/git-town/git-town/tools/go_version" \
 		"$(DEADCODE) github.com/git-town/git-town/tools/lint_steps" \
 		"$(DEADCODE) -test github.com/git-town/git-town/v24 \
 			| grep -v BranchExists \
@@ -245,12 +251,12 @@ deadcode: ${RTA}
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
-	@ln -s rta@${RTA_VERSION} tools/rta
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
 
 ${TRIDENT}:
 	@rm -f tools/trident*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/trident/main/download.sh | sh -s -- --version ${TRIDENT_VERSION} --name trident@${TRIDENT_VERSION})
-	@ln -s trident@${TRIDENT_VERSION} tools/trident
+	@ln -s trident@${TRIDENT_VERSION}${EXE} tools/trident${EXE}
 
 node_modules: package-lock.json ${RTA}
 	@echo "Installing Node based tools"
@@ -260,4 +266,4 @@ node_modules: package-lock.json ${RTA}
 
 .DEFAULT_GOAL := help
 GO_TEST_ARGS = LANG=C GOGC=off
-RELEASE_VERSION := "24.2.0"
+RELEASE_VERSION := "24.3.0"

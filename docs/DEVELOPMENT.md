@@ -19,7 +19,7 @@ This monorepo contains a number of codebases:
 
 ## Setup
 
-1. install [Go](https://golang.org) version 1.26
+1. install [Go](https://golang.org) version 1.27
 2. install [Make](https://www.gnu.org/software/make)
    - Mac and Linux users have this out of the box
    - Windows users can install
@@ -314,13 +314,13 @@ This enables useful functionality:
 Quick and efficient linter during development:
 
 ```sh
-make lint
+make ps
 ```
 
-Run all linters reliably like on CI:
+Run all linters like on CI:
 
 ```sh
-make lint-all
+make ps-all
 ```
 
 If the linter complains about formatting issues, run the formatters:

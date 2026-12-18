@@ -1,6 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/kevgo/trident/refs/heads/main/docs/schema.json",
-  "ignore-files": ["dist/", "node_modules/", "vendor/", ".rumdl_cache/"],
+  "ignore-files": ["dist", "node_modules", "vendor", ".rumdl_cache"],
   "stacks": {
     "go": {
       "fix": {
@@ -26,16 +26,20 @@
             "command": "go run tools/format_self/format_self.go"
           },
           {
-            "name": "sync tool versions",
-            "command": "go run tools/sync_tool_versions/sync_tool_versions.go"
-          },
-          {
             "name": "generate JSON schema",
             "command": "make --no-print-directory generate-json-schema"
           },
           {
             "name": "generate opcodes",
-            "command": "tools/generate_opcodes_all.sh"
+            "command": "go run tools/generate_opcodes_all/generate_opcodes_all.go"
+          },
+          {
+            "name": "sync Go version",
+            "command": "make sync-go-version"
+          },
+          {
+            "name": "sync biome version",
+            "command": "make --no-print-directory sync-biome-version"
           }
         ]
       },
