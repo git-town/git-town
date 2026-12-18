@@ -19,13 +19,14 @@ This monorepo contains a number of codebases:
 
 ## Setup
 
-1. install [Go](https://golang.org) version 1.27
+1. optionally: install [Go](https://golang.org) version 1.27
 2. install [Make](https://www.gnu.org/software/make)
    - Mac and Linux users have this out of the box
    - Windows users can install
      [Make for Windows](https://gnuwin32.sourceforge.net/packages/make.htm) or
      run `choco install make` if [Chocolatey](https://chocolatey.org) is
      available.
+   - Windows users also need `unzip`, for example via `choco install unzip`
 3. If you want to use the Git Town executable compiled from source,
    add `~/go/bin` (or wherever `go install` puts executables on your machine) to
    your $PATH environment variable.
@@ -38,18 +39,20 @@ This monorepo contains a number of codebases:
 
 ## Dependencies
 
+These commands use `tools/rta`, which `make install` downloads.
+
 Add an external Go dependency:
 
-- run `go get [dependency]` inside the Git Town folder to register the
+- run `tools/rta go get [dependency]` inside the Git Town folder to register the
   dependency
 - use the new dependency somewhere in the code
-- run `go mod vendor` to vendor it
-- run `go mod tidy` to clean up
+- run `tools/rta go mod tidy` to clean up
+- run `tools/rta go work vendor` to vendor it
 
 Update an external Go module:
 
 ```sh
-go get <path>
+tools/rta go get <path>
 ```
 
 Update all external Go modules:
@@ -94,12 +97,16 @@ make unit-race
 
 </a>
 
-Run an individual unit test:
+Run the unit tests in a file's package or a package directory:
 
 ```sh
-go test src/cmd/root_test.go
-go test src/cmd/root_test.go -v -run TestIsAcceptableGitVersion
+make unit-file FILE=internal/git/version_test.go
+make unit-file FILE=./internal/git
+make unit-file FILE=internal/git/version_test.go "ARGS=-v -run TestIsAcceptableGitVersion"
 ```
+
+A `_test.go` path selects its whole package.
+Use `ARGS=-run` to select an individual test.
 
 ## End-to-end tests
 
@@ -125,7 +132,7 @@ make cuke
 Run all tests in the `features/append` folder or file:
 
 ```sh
-go test -- features/append
+make cuke-file FILE=features/append
 ```
 
 To run individual Cucumber scenarios,
@@ -146,7 +153,7 @@ make cukethis
 Run all files named `es.feature`:
 
 ```sh
-find . -name es.feature | xargs go test --
+find . -name es.feature -print0 | xargs -0 -I{} make cuke-file FILE={}
 ```
 
 ### Stubbing out forges in E2E tests
@@ -254,7 +261,7 @@ Debug a Godog Cucumber feature in [VSCode](https://code.visualstudio.com):
 
 End-to-end tests sometimes hang.
 To find the hanging test,
-you can execute subsets of tests using `go test -- features/<path>`
+you can execute subsets of tests using `make cuke-file FILE=features/<path>`
 where path is either a subfolder or file inside the "features" folder.
 
 Alternatively, open `main_test.go`,
