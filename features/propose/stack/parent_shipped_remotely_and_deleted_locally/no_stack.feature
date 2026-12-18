@@ -19,10 +19,10 @@ Feature: proposing a branch whose parent was shipped and the local branch delete
 
   Scenario: without stack
     Then Git Town runs the commands
-      | BRANCH | COMMAND                                                          |
-      | child  | git fetch --prune --tags                                         |
-      |        | Finding proposal from child into main ... none                   |
-      |        | open https://github.com/git-town/git-town/compare/child?expand=1 |
+      | BRANCH | COMMAND                                                                 |
+      | child  | git fetch --prune --tags                                                |
+      |        | Finding proposal from child into main ... none                          |
+      |        | open https://github.com/git-town/git-town/compare/main...child?expand=1 |
     And this lineage exists now
       """
       main

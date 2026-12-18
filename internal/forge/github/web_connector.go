@@ -42,11 +42,14 @@ func (self WebConnector) DefaultProposalMessage(data forgedomain.ProposalData) s
 }
 
 func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs) string {
-	toCompare := data.Branch.String()
-	if data.ParentBranch != data.MainBranch {
-		toCompare = data.ParentBranch.String() + "..." + data.Branch.String()
+	repositoryURL := self.RepositoryURL()
+	head := url.PathEscape(data.Branch.String())
+	if upstream, hasUpstream := data.UpstreamURL.Get(); hasUpstream && upstream.Host == self.Hostname && data.ParentBranch == data.MainBranch {
+		// Stacked parents live on the fork; only main targets the upstream repository.
+		repositoryURL = RepositoryURL(self.HostnameWithStandardPort(), url.PathEscape(upstream.Org), url.PathEscape(upstream.Repo))
+		head = url.PathEscape(self.Organization) + ":" + url.PathEscape(self.Repository) + ":" + head
 	}
-	result := fmt.Sprintf("%s/compare/%s?expand=1", self.RepositoryURL(), url.PathEscape(toCompare))
+	result := fmt.Sprintf("%s/compare/%s...%s?expand=1", repositoryURL, url.PathEscape(data.ParentBranch.String()), head)
 	if title, hasTitle := data.ProposalTitle.Get(); hasTitle {
 		result += "&title=" + url.QueryEscape(title.String())
 	}

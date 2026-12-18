@@ -30,7 +30,7 @@ Feature: propose a newly prepended branch
       |          | git checkout new                                                                                                        |
       | new      | git push -u origin new                                                                                                  |
       |          | Finding proposal from new into main ... none                                                                            |
-      |          | open https://github.com/git-town/git-town/compare/new?expand=1&title=proposal+title&body=proposal+body                  |
+      |          | open https://github.com/git-town/git-town/compare/main...new?expand=1&title=proposal+title&body=proposal+body           |
     And this lineage exists now
       """
       main
