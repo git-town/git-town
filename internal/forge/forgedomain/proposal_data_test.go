@@ -24,6 +24,7 @@ func TestBitbucketCloudProposalData(t *testing.T) {
 			Target:            "target",
 			Title:             "title",
 			URL:               "url",
+			Reviewers:         []string{"reviewer1", "reviewer2"},
 		}
 		serialized, err := json.MarshalIndent(data, "", "  ")
 		must.NoError(t, err)
@@ -38,7 +39,11 @@ func TestBitbucketCloudProposalData(t *testing.T) {
   "Title": "title",
   "URL": "url",
   "CloseSourceBranch": true,
-  "Draft": true
+  "Draft": true,
+  "Reviewers": [
+    "reviewer1",
+    "reviewer2"
+  ]
 }`[1:]
 		must.EqOp(t, want, string(serialized))
 
