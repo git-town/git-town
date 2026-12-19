@@ -20,11 +20,11 @@ func TestBitbucketCloudProposalData(t *testing.T) {
 			Draft:             true,
 			MergeWithAPI:      true,
 			Number:            123,
+			Reviewers:         []string{"reviewer1", "reviewer2"},
 			Source:            "source",
 			Target:            "target",
 			Title:             "title",
 			URL:               "url",
-			Reviewers:         []string{"reviewer1", "reviewer2"},
 		}
 		serialized, err := json.MarshalIndent(data, "", "  ")
 		must.NoError(t, err)
