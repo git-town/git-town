@@ -1,4 +1,3 @@
-@messyoutput
 Feature: switch branches that have no lineage information
 
   Scenario: repo contains a branch without known parent

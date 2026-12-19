@@ -19,7 +19,7 @@ This monorepo contains a number of codebases:
 
 ## Setup
 
-1. install [Go](https://golang.org) version 1.26
+1. install [Go](https://golang.org) version 1.27
 2. install [Make](https://www.gnu.org/software/make)
    - Mac and Linux users have this out of the box
    - Windows users can install
@@ -29,8 +29,8 @@ This monorepo contains a number of codebases:
 3. If you want to use the Git Town executable compiled from source,
    add `~/go/bin` (or wherever `go install` puts executables on your machine) to
    your $PATH environment variable.
-4. run all CI tests locally: <code type="make/command" dir="..">make test</code>
-5. faster smoke test during development: `make test-go`
+4. run quick check locally: <code type="make/command" dir="..">make ps</code>
+5. run all CI tests locally: <code type="make/command" dir="..">make full</code>
 6. install Git Town locally into `~/go/bin`:
    <code type="make/command" dir="..">make install</code>
 7. To auto-format changes when committing,
@@ -110,22 +110,12 @@ and debug Git Town when it doesn't.
 
 ### Run all E2E tests
 
-Run the end-to-end tests during development (nicer output):
+Run the end-to-end tests:
 
 <a type="make/command" dir="..">
 
 ```sh
 make cuke
-```
-
-</a>
-
-Run the end-to-end tests as they run on CI:
-
-<a type="make/command" dir="..">
-
-```sh
-make cukeall
 ```
 
 </a>
@@ -324,13 +314,13 @@ This enables useful functionality:
 Quick and efficient linter during development:
 
 ```sh
-make lint
+make ps
 ```
 
-Run all linters reliably like on CI:
+Run all linters like on CI:
 
 ```sh
-make lint-all
+make ps-all
 ```
 
 If the linter complains about formatting issues, run the formatters:

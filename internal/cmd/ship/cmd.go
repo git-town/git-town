@@ -59,7 +59,7 @@ func Cmd() *cobra.Command {
 	addToParentFlag, readToParentFlag := flags.ShipIntoNonPerennialParent()
 	addVerboseFlag, readVerboseFlag := flags.Verbose()
 	cmd := cobra.Command{
-		Use:   shipCommand,
+		Use:   shipCommand + " [<branch>]",
 		Args:  cobra.MaximumNArgs(1),
 		Short: shipDesc,
 		Long:  cmdhelpers.Long(shipDesc, fmt.Sprintf(shipHelp, configdomain.KeyGithubToken)),

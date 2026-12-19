@@ -10,13 +10,13 @@ import (
 )
 
 // loads all issues and pull requests closed since the given date
-func (gh Connector) ClosedIssues(date string) ClosedResult {
+func (self Connector) ClosedIssues(date string) ClosedResult {
 	query := fmt.Sprintf("repo:%s/%s closed:>=%s", org, repo, date)
 	fmt.Printf("loading issues and pull requests closed since %s ", date)
 	issues := []*github.Issue{}
 	pullRequests := []*github.Issue{}
 	for page := 1; ; page++ {
-		results, response := asserts.NoError2(gh.client.Search.Issues(gh.context, query, &github.SearchOptions{
+		results, response := asserts.NoError2(self.client.Search.Issues(self.context, query, &github.SearchOptions{
 			Order:   "asc",
 			Page:    page,
 			PerPage: pageSize,

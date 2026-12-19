@@ -15,6 +15,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/forge/gitlab"
 	"github.com/git-town/git-town/v24/internal/forge/glab"
 	"github.com/git-town/git-town/v24/internal/git/giturl"
+	"github.com/git-town/git-town/v24/internal/gohacks/stringslice"
 	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 )
@@ -92,6 +93,7 @@ func NewConnector(args NewConnectorArgs) (Option[forgedomain.Connector], Option[
 				Connector: gh.Connector{
 					Backend:        args.Backend,
 					BrowserEnabled: args.BrowserEnabled,
+					FinalMessages:  args.FinalMessages,
 					Frontend:       args.Frontend,
 					Log:            args.Log,
 				},
@@ -130,6 +132,7 @@ type NewConnectorArgs struct {
 	BrowserEnabled      browserdomain.BrowserEnabled
 	BrowserExecutable   Option[browserdomain.BrowserExecutable]
 	ConfigDir           configdomain.RepoConfigDir
+	FinalMessages       stringslice.Collector
 	ForgejoToken        Option[forgedomain.ForgejoToken]
 	ForgeType           Option[forgedomain.ForgeType]
 	Frontend            subshelldomain.Runner

@@ -1,22 +1,23 @@
-go 1.27
+go 1.27.5
 
 use (
 	.
+	./tools/biome_version
 	./tools/collector_addf
 	./tools/format_cmp_or
 	./tools/format_self
 	./tools/format_unittests
 	./tools/generate_json_schema
+	./tools/generate_opcodes_all
 	./tools/iterate_map
 	./tools/lint_cached_connectors
 	./tools/lint_steps
 	./tools/messages_sorted
-	./tools/messy_output
 	./tools/optioncompare
 	./tools/optioncompare_in_tests
 	./tools/print_config_exhaustive
 	./tools/stats_release
-	./tools/sync_rta_version
+	./tools/go_version
 	./tools/tests_sorted
 	./tools/use_equal
 )

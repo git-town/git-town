@@ -7,12 +7,12 @@ import (
 
 type ProposalData struct {
 	Active       bool // whether the proposal is open
-	Body         Option[gitdomain.ProposalBody]
+	Body         Option[ProposalBody]
 	MergeWithAPI bool
 	Number       ProposalNumber
 	Source       gitdomain.LocalBranchName
 	Target       gitdomain.LocalBranchName
-	Title        gitdomain.ProposalTitle
+	Title        ProposalTitle
 	URL          string
 }
 

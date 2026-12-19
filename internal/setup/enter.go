@@ -16,6 +16,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/git/giturl"
+	"github.com/git-town/git-town/v24/internal/gohacks/stringslice"
 	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/git-town/git-town/v24/internal/subshell"
 	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
@@ -125,6 +126,7 @@ EnterForgeData:
 		bitbucketUsername:   bitbucketUsername.Or(data.Config.GitGlobal.BitbucketUsername),
 		configDir:           configDir,
 		devURL:              devURL,
+		finalMessages:       stringslice.NewCollector(),
 		forgeTypeOpt:        actualForgeTypeOpt,
 		forgejoToken:        forgejoToken.Or(data.Config.GitGlobal.ForgejoToken),
 		giteaToken:          giteaToken.Or(data.Config.GitGlobal.GiteaToken),
@@ -907,6 +909,7 @@ func testForgeAuth(args testForgeAuthArgs) (configdomain.ProgramFlow, dialogdoma
 		BrowserEnabled:      false,
 		BrowserExecutable:   None[browserdomain.BrowserExecutable](),
 		ConfigDir:           args.configDir,
+		FinalMessages:       args.finalMessages,
 		ForgeType:           Some(detectedForgeType.ForgeType()),
 		ForgejoToken:        args.forgejoToken,
 		Frontend:            args.backend,
@@ -947,6 +950,7 @@ type testForgeAuthArgs struct {
 	bitbucketUsername   Option[forgedomain.BitbucketUsername]
 	configDir           configdomain.RepoConfigDir
 	devURL              Option[giturl.Parts]
+	finalMessages       stringslice.Collector
 	forgejoToken        Option[forgedomain.ForgejoToken]
 	forgeTypeOpt        Option[forgedomain.DetectedForgeType]
 	giteaToken          Option[forgedomain.GiteaToken]

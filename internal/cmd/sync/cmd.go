@@ -95,7 +95,7 @@ type executeSyncArgs struct {
 }
 
 func Cmd() *cobra.Command {
-	addAllFlag, readAllFlag := flags.All("sync all local branches")
+	addAllFlag, readAllFlag := flags.All[configdomain.AllBranches]("sync all local branches")
 	addAutoResolveFlag, readAutoResolveFlag := flags.AutoResolve()
 	addDetachedFlag, readDetachedFlag := flags.Detached()
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
@@ -320,6 +320,8 @@ func determineSyncData(repo execute.OpenRepoResult, args determineSyncDataArgs) 
 	var shouldPushTags bool
 	switch {
 	case !validatedConfig.NormalConfig.SyncTags.ShouldSyncTags():
+		shouldPushTags = false
+	case !validatedConfig.NormalConfig.PushBranches.ShouldPush():
 		shouldPushTags = false
 	case args.syncAllBranches.Enabled():
 		shouldPushTags = true

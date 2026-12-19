@@ -1,6 +1,6 @@
 module github.com/git-town/git-town/tools/optioncompare
 
-go 1.27
+go 1.27.5
 
 require golang.org/x/tools v0.52.0
 

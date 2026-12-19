@@ -1,4 +1,3 @@
-@messyoutput
 Feature: don't change existing extended information when changing basic information
 
   Background:

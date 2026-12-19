@@ -13,6 +13,7 @@ const shipStrategyLong = "strategy"
 func ShipStrategy() (AddFunc, ReadShipStrategyFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(shipStrategyLong, "s", "", "override the ship-strategy")
+		registerValueCompletion(cmd, shipStrategyLong, configdomain.ShipStrategies())
 	}
 	readFlag := func(cmd *cobra.Command) (Option[configdomain.ShipStrategy], error) {
 		value, err := cmd.Flags().GetString(shipStrategyLong)
