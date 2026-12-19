@@ -248,10 +248,17 @@ deadcode: ${RTA}
 			| grep -v UseDefaultMessage \
 			|| true"
 
+ifeq ($(OS),Windows_NT)
+${RTA}:
+	@rm -f tools/rta*
+	@(cd tools && powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/kevgo/run-that-app/main/download.ps1).Content)) -Version ${RTA_VERSION}")
+	@cp tools/rta.exe ${RTA}
+else
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
 	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
+endif
 
 ${TRIDENT}:
 	@rm -f tools/trident*
