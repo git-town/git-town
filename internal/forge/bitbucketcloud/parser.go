@@ -135,6 +135,30 @@ func parsePullRequest(pullRequest map[string]any) (forgedomain.BitbucketCloudPro
 	if !ok {
 		return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
 	}
+	reviewers1, has := pullRequest["reviewers"]
+	if !has {
+		return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+	}
+	reviewers2, ok := reviewers1.([]any)
+	if !ok {
+		return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+	}
+	reviewerUUIDs := make([]string, 0, len(reviewers2))
+	for _, reviewer1 := range reviewers2 {
+		reviewer2, ok := reviewer1.(map[string]any)
+		if !ok {
+			return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+		}
+		uuid1, has := reviewer2["uuid"]
+		if !has {
+			return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+		}
+		uuid2, ok := uuid1.(string)
+		if !ok {
+			return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+		}
+		reviewerUUIDs = append(reviewerUUIDs, uuid2)
+	}
 	return forgedomain.BitbucketCloudProposalData{
 		CloseSourceBranch: closeSourceBranch2,
 		Draft:             draft2,
@@ -145,6 +169,7 @@ func parsePullRequest(pullRequest map[string]any) (forgedomain.BitbucketCloudPro
 		Target:            gitdomain.LocalBranchNameOrPanic(stringss.Trim(destination6)),
 		Title:             forgedomain.ProposalTitle(title2),
 		Body:              forgedomain.NewProposalBodyOpt(body2),
+		Reviewers:         reviewerUUIDs,
 		URL:               url6,
 	}, nil
 }

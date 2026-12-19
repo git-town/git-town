@@ -169,6 +169,7 @@ func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInt
 		Description:       newBody.String(),
 		Draft:             data.Draft,
 		CloseSourceBranch: data.CloseSourceBranch,
+		Reviewers:         data.Reviewers,
 	})
 	self.log.Finished(err)
 	return err
@@ -187,6 +188,7 @@ func (self APIConnector) UpdateProposalSource(proposalData forgedomain.ProposalI
 		Description:       data.Body.GetOrZero().String(),
 		Draft:             data.Draft,
 		CloseSourceBranch: data.CloseSourceBranch,
+		Reviewers:         data.Reviewers,
 	})
 	self.log.Finished(err)
 	return err
@@ -205,6 +207,7 @@ func (self APIConnector) UpdateProposalTarget(proposalData forgedomain.ProposalI
 		Description:       data.Body.GetOrZero().String(),
 		Draft:             data.Draft,
 		CloseSourceBranch: data.CloseSourceBranch,
+		Reviewers:         data.Reviewers,
 	})
 	self.log.Finished(err)
 	return err

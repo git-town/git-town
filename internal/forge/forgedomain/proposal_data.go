@@ -24,6 +24,7 @@ type BitbucketCloudProposalData struct {
 	ProposalData
 	CloseSourceBranch bool
 	Draft             bool
+	Reviewers         []string
 }
 
 func (self BitbucketCloudProposalData) Data() ProposalData {
