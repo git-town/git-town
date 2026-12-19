@@ -64,7 +64,7 @@ func TestBitbucketCloudProposalData(t *testing.T) {
 			Draft:             false,
 			MergeWithAPI:      true,
 			Number:            123,
-			Reviewers:         nil,
+			Reviewers:         []string{"reviewer-1", "reviewer-2"},
 			Source:            "source",
 			Target:            "target",
 			Title:             "title",
@@ -83,13 +83,17 @@ func TestBitbucketCloudProposalData(t *testing.T) {
   "Title": "title",
   "URL": "url",
   "CloseSourceBranch": false,
-  "Draft": false
+  "Draft": false,
+  "Reviewers": [
+    "reviewer-1",
+    "reviewer-2"
+  ]
 }`[1:]
 		must.EqOp(t, want, string(serialized))
 
 		var data2 forgedomain.BitbucketCloudProposalData
 		must.NoError(t, json.Unmarshal(serialized, &data2))
 		must.Eq(t, data, data2)
-		must.Nil(t, data2.Reviewers)
+		must.Eq(t, []string{"reviewer-1", "reviewer-2"}, data2.Reviewers)
 	})
 }
