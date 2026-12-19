@@ -82,10 +82,12 @@ This option requires a command that leaves the branch checked out.
 If an amendment fails, for example because of a Git hook,
 fix the problem and run [git town continue](continue.md) to retry the amendment
 on that branch.
-To [skip](skip.md) the interrupted amendment, save any changes you want to keep
-and leave the index and worktree clean before running `git town skip`.
-If checkout of the next branch fails, save your changes and leave the index and
-worktree clean before running [git town undo](undo.md).
+To [skip](skip.md) the interrupted amendment,
+save any changes you want to keep and leave the index and worktree clean
+before running `git town skip`.
+If checkout of the next branch fails,
+save your changes and leave the index and worktree clean
+before running [git town undo](undo.md).
 
 Git Town stops before running the command if uncommitted changes remain
 after stashing or checking out a branch,

@@ -307,7 +307,7 @@ Feature: amend changes made by a walk command
       A\s+command-created\s+M\s+file
       """
     Given I ran "git config core.hooksPath .git/nonexistent-hooks"
-    Given I ran "sh -c 'printf unrelated > notes'"
+    And I ran "sh -c 'printf unrelated > notes'"
     When I run "git-town undo"
     Then Git Town prints the error:
       """
@@ -315,6 +315,11 @@ Feature: amend changes made by a walk command
       """
     And Git Town runs no commands
     And file "notes" still has content "unrelated"
+    When I run "git diff --cached --name-status"
+    Then Git Town prints something like:
+      """
+      A\s+command-created\s+M\s+file
+      """
     When I run "git-town undo --force"
     Then the current branch is now "branch-1"
     And no uncommitted files exist now

@@ -45,16 +45,16 @@ type preAmendmentBackend struct {
 	status stringss.ZeroDelineated
 }
 
+func (self preAmendmentBackend) QueryTrim(_ string, _ ...string) (stringss.Trimmed, error) {
+	return "next", nil
+}
+
 func (self preAmendmentBackend) QueryZ(_ string, _ ...string) (stringss.ZeroDelineated, error) {
 	return self.status, nil
 }
 
 func (self preAmendmentBackend) Run(_ string, _ ...string) error {
 	return errors.New("no merge in progress")
-}
-
-func (self preAmendmentBackend) QueryTrim(_ string, _ ...string) (stringss.Trimmed, error) {
-	return "next", nil
 }
 
 func TestUndoPreservesChangesAfterCommandFailure(t *testing.T) {

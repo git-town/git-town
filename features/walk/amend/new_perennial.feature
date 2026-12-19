@@ -1,4 +1,4 @@
-@messyoutput @skipWindows
+@skipWindows
 Feature: skip the branch made perennial in the parent dialog
 
   Scenario Outline: visit the child after making its parent perennial
