@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/test/mockproposals"
 	"github.com/git-town/git-town/v24/pkg/asserts"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
@@ -37,7 +37,7 @@ func TestPersistence(t *testing.T) {
 			have := mockproposals.Load(proposalsPath)
 			want := mockproposals.MockProposals{
 				{
-					Body:   gitdomain.NewProposalBodyOpt("test body"),
+					Body:   forgedomain.NewProposalBodyOpt("test body"),
 					Number: 123,
 					Source: "feature-branch",
 					Target: "main",
@@ -76,9 +76,9 @@ func TestPersistence(t *testing.T) {
 			proposalsPath := mockproposals.NewMockProposalPath(configDir)
 			give := mockproposals.MockProposals{
 				{
-					Body:   gitdomain.NewProposalBodyOpt("test body"),
-					Source: "feature-branch",
+					Body:   forgedomain.NewProposalBodyOpt("test body"),
 					Number: 123,
+					Source: "feature-branch",
 					Target: "main",
 					Title:  "Test Proposal",
 					URL:    "https://example.com/pr/123",
@@ -119,7 +119,7 @@ func TestPersistence(t *testing.T) {
 			asserts.NoError(os.WriteFile(proposalsPath.String(), []byte(`[{"Number": 999}]`), 0o600))
 			newProposals := mockproposals.MockProposals{
 				{
-					Body:   None[gitdomain.ProposalBody](),
+					Body:   None[forgedomain.ProposalBody](),
 					Number: 456,
 					Source: "new-branch",
 					Target: "main",
@@ -152,7 +152,7 @@ func TestPersistence(t *testing.T) {
 		proposalsPath := mockproposals.NewMockProposalPath(configDir)
 		give := mockproposals.MockProposals{
 			{
-				Body:   gitdomain.NewProposalBodyOpt("body 1"),
+				Body:   forgedomain.NewProposalBodyOpt("body 1"),
 				Number: 1,
 				Source: "branch1",
 				Target: "main",
@@ -160,7 +160,7 @@ func TestPersistence(t *testing.T) {
 				URL:    "https://example.com/pr/1",
 			},
 			{
-				Body:   None[gitdomain.ProposalBody](),
+				Body:   None[forgedomain.ProposalBody](),
 				Number: 2,
 				Source: "branch2",
 				Target: "main",

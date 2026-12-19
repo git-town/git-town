@@ -3,8 +3,10 @@ package config
 import (
 	"cmp"
 	"fmt"
+	"os"
 
 	"github.com/git-town/git-town/v24/internal/browser/browserdomain"
+	"github.com/git-town/git-town/v24/internal/cli/clidomain"
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
 	"github.com/git-town/git-town/v24/internal/config/gitconfig"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
@@ -28,21 +30,21 @@ func NewBranchTypeOverridesInSnapshot(snapshot configdomain.SingleSnapshot, igno
 		branch := key.Branch()
 		if branch == "" {
 			// empty branch name --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		trimmedValue := stringss.Trim(value)
 		if trimmedValue.String() == "" {
 			// empty branch type values are invalid --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigBranchTypeOverrideEmpty))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		branchTypeOpt, err := configdomain.ParseBranchType(trimmedValue, key.String())
 		if err != nil {
 			if ignoreUnknown {
-				fmt.Printf("Ignoring unknown branch type override for %q: %s\n", branch, value)
+				fmt.Fprintf(os.Stderr, "Ignoring unknown branch type override for %q: %s\n", branch, value)
 			} else {
 				return result, err
 			}
@@ -60,19 +62,19 @@ func NewLineageFromSnapshot(snapshot configdomain.SingleSnapshot, updateOutdated
 		child := key.ChildBranch()
 		if child == "" {
 			// empty lineage entries are invalid --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		valueTrimmed := stringss.Trim(value)
 		if valueTrimmed == "" {
 			// empty lineage entries are invalid --> delete it
-			fmt.Println(colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(messages.ConfigLineageEmptyChild))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 			continue
 		}
 		if updateOutdated && child.String() == valueTrimmed.String() {
-			fmt.Println(colors.Cyan().Styled(fmt.Sprintf(messages.ConfigLineageParentIsChild, child)))
+			fmt.Fprintln(os.Stderr, colors.Cyan().Styled(fmt.Sprintf(messages.ConfigLineageParentIsChild, child)))
 			_ = gitconfig.RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 		}
 		parent := gitdomain.LocalBranchNameOrPanic(valueTrimmed)
@@ -94,10 +96,11 @@ func NewPartialConfigFromSnapshot(snapshot configdomain.SingleSnapshot, updateOu
 	displayTypes, errDisplayTypes := loadErr(snapshot, configdomain.KeyDisplayTypes, configdomain.ParseDisplayTypes, ignoreUnknown)
 	featureRegex, errFeatureRegex := loadErr(snapshot, configdomain.KeyFeatureRegex, configdomain.ParseFeatureRegex, ignoreUnknown)
 	forgeType, errForgeType := loadErr(snapshot, configdomain.KeyForgeType, forgedomain.ParseForgeType, ignoreUnknown)
+	forgeURL, errForgeURL := loadErr(snapshot, configdomain.KeyForgeURL, configdomain.ParseForgeType, ignoreUnknown)
 	githubConnectorType, errGithubConnectorType := loadErr(snapshot, configdomain.KeyGithubConnectorType, forgedomain.ParseGithubConnectorType, ignoreUnknown)
 	gitlabConnectorType, errGitlabConnectorType := loadErr(snapshot, configdomain.KeyGitlabConnectorType, forgedomain.ParseGitlabConnectorType, ignoreUnknown)
 	ignoreUncommitted, errIgnoreUncommitted := loadErr(snapshot, configdomain.KeyIgnoreUncommitted, gohacks.ParseBoolOpt[configdomain.IgnoreUncommitted], ignoreUnknown)
-	interactive, errInteractive := loadErr(snapshot, configdomain.KeyInteractive, configdomain.NewInteractiveFromSnapshot, ignoreUnknown)
+	interactive, errInteractive := loadErr(snapshot, configdomain.KeyInteractive, clidomain.NewInteractiveFromSnapshot, ignoreUnknown)
 	lineage, errLineage := NewLineageFromSnapshot(snapshot, updateOutdated, runner)
 	newBranchType1, errNewBranchType := loadErr(snapshot, configdomain.KeyNewBranchType, configdomain.ParseBranchType, ignoreUnknown)
 	newBranchType2 := configdomain.NewBranchTypeOpt(newBranchType1)
@@ -133,6 +136,7 @@ func NewPartialConfigFromSnapshot(snapshot configdomain.SingleSnapshot, updateOu
 		errDisplayTypes,
 		errFeatureRegex,
 		errForgeType,
+		errForgeURL,
 		errGithubConnectorType,
 		errGitlabConnectorType,
 		errIgnoreUncommitted,
@@ -199,6 +203,7 @@ func NewPartialConfigFromSnapshot(snapshot configdomain.SingleSnapshot, updateOu
 		ProposalBreadcrumbDirection: proposalBreadcrumbDirection,
 		PushBranches:                pushBranches,
 		PushHook:                    pushHook,
+		ForgeURL:                    forgeURL,
 		ShareNewBranches:            shareNewBranches,
 		ShipDeleteTrackingBranch:    shipDeleteTrackingBranch,
 		ShipEnterMessage:            shipEnterMessage,
@@ -232,7 +237,7 @@ func loadErr[T any](snapshot configdomain.SingleSnapshot, key configdomain.Key, 
 	if err != nil {
 		var zero T
 		if ignoreUnknown {
-			fmt.Printf("Ignoring invalid value for %q: %q\n", key, valueStr)
+			fmt.Fprintf(os.Stderr, "Ignoring invalid value for %q: %q\n", key, valueStr)
 			return zero, nil
 		}
 		return zero, err

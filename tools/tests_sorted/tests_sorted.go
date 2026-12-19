@@ -15,27 +15,16 @@ var ignorePaths = []string{
 	"vendor/",
 }
 
-func main() {
-	issues := Issues{}
-	err := filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
-		if err != nil || info.IsDir() || !strings.HasSuffix(info.Name(), ".go") || isIgnoredPath(path) {
-			return err
+// IsIgnoredPath indicates whether the file with the given path, relative to the current working directory, should be ignored (not linted).
+// The path can use the native path separator of the current OS.
+func IsIgnoredPath(path string) bool {
+	path = filepath.ToSlash(path)
+	for _, ignore := range ignorePaths {
+		if strings.HasPrefix(path, ignore) {
+			return true
 		}
-		fileIssues, err := LintFile(path, nil)
-		if err != nil {
-			return err
-		}
-		issues = append(issues, fileIssues...)
-		return nil
-	})
-	if err != nil {
-		fmt.Println(err)
-		os.Exit(1)
 	}
-	if len(issues) > 0 {
-		fmt.Println(issues)
-	}
-	os.Exit(len(issues))
+	return false
 }
 
 // LintFile lints file specified by a path.
@@ -69,11 +58,25 @@ func LintFile(path string, contents any) (Issues, error) {
 	return result, err
 }
 
-func isIgnoredPath(path string) bool {
-	for _, ignore := range ignorePaths {
-		if strings.HasPrefix(path, ignore) {
-			return true
+func main() {
+	issues := Issues{}
+	err := filepath.Walk(".", func(path string, info os.FileInfo, err error) error {
+		if err != nil || info.IsDir() || !strings.HasSuffix(info.Name(), ".go") || IsIgnoredPath(path) {
+			return err
 		}
+		fileIssues, err := LintFile(path, nil)
+		if err != nil {
+			return err
+		}
+		issues = append(issues, fileIssues...)
+		return nil
+	})
+	if err != nil {
+		fmt.Println(err)
+		os.Exit(1)
 	}
-	return false
+	if len(issues) > 0 {
+		fmt.Println(issues)
+	}
+	os.Exit(len(issues))
 }

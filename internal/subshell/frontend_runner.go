@@ -32,33 +32,6 @@ type FrontendRunner struct {
 	PrintCommands    bool
 }
 
-type (
-	GetCurrentBranchFunc func(subshelldomain.Querier) (Option[gitdomain.LocalBranchName], error)
-	GetCurrentSHAFunc    func(subshelldomain.Querier) (gitdomain.SHA, error)
-)
-
-func FormatCommand(location gitdomain.Location, printBranch bool, env []string, executable string, args ...string) string {
-	result := ""
-	if printBranch {
-		result += "[" + location.String() + "] "
-	}
-	if len(env) > 0 {
-		result += strings.Join(env, " ") + " "
-	}
-	result += executable + " "
-	quoted := stringslice.SurroundEmptyWith(args, `"`)
-	quoted = stringslice.SurroundSpacesWith(quoted, `"`)
-	result += strings.Join(quoted, " ")
-	return result
-}
-
-// PrintCommand prints the given command-line operation on the console.
-func PrintCommand(location gitdomain.Location, printBranch bool, env []string, cmd string, args ...string) {
-	header := FormatCommand(location, printBranch, env, cmd, args...)
-	fmt.Println()
-	fmt.Println(colors.Bold().Styled(header))
-}
-
 func (self *FrontendRunner) Run(cmd string, args ...string) error {
 	return self.execute([]string{}, cmd, args...)
 }
@@ -141,10 +114,35 @@ func (self *FrontendRunner) execute(env []string, cmd string, args ...string) er
 	return err
 }
 
+type (
+	GetCurrentBranchFunc func(subshelldomain.Querier) (Option[gitdomain.LocalBranchName], error)
+	GetCurrentSHAFunc    func(subshelldomain.Querier) (gitdomain.SHA, error)
+)
+
+func FormatCommand(location gitdomain.Location, printBranch bool, env []string, executable string, args ...string) string {
+	result := ""
+	if printBranch {
+		result += "[" + location.String() + "] "
+	}
+	if len(env) > 0 {
+		result += strings.Join(env, " ") + " "
+	}
+	result += executable + " "
+	quoted := stringslice.SurroundEmptyWith(args, `"`)
+	quoted = stringslice.SurroundSpacesWith(quoted, `"`)
+	result += strings.Join(quoted, " ")
+	return result
+}
+
+// PrintCommand prints the given command-line operation on the console.
+func PrintCommand(location gitdomain.Location, printBranch bool, env []string, cmd string, args ...string) {
+	header := FormatCommand(location, printBranch, env, cmd, args...)
+	fmt.Println()
+	fmt.Println(colors.Bold().Styled(header))
+}
+
 // escapeCmdMetaChars escapes characters that CMD.EXE treats as metacharacters
 // by prefixing them with "^", the CMD escape character.
-// This is necessary when passing arguments through "cmd /C" because CMD
-// re-parses the entire command string, ignoring any quoting done by the caller.
 func escapeCmdMetaChars(s string) string {
 	return strings.NewReplacer(
 		"^", "^^", // must be first to avoid double-escaping

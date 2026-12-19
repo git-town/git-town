@@ -1,6 +1,7 @@
 package opcodes
 
 import (
+	"github.com/git-town/git-town/v24/internal/cli/clidomain"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/messages"
@@ -11,9 +12,11 @@ import (
 // ProposalCreate creates a new proposal for the current branch.
 type ProposalCreate struct {
 	Branch        gitdomain.LocalBranchName
+	Draft         forgedomain.ProposalDraft
+	Interactive   clidomain.Interactive
 	MainBranch    gitdomain.LocalBranchName
-	ProposalBody  Option[gitdomain.ProposalBody]
-	ProposalTitle Option[gitdomain.ProposalTitle]
+	ProposalBody  Option[forgedomain.ProposalBody]
+	ProposalTitle Option[forgedomain.ProposalTitle]
 }
 
 func (self *ProposalCreate) Run(args shared.RunArgs) error {
@@ -50,7 +53,9 @@ createProposal:
 	// TODO: create proposal with embedded lineage here. The lineage is loaded below.
 	err := connector.CreateProposal(forgedomain.CreateProposalArgs{
 		Branch:         self.Branch,
+		Draft:          self.Draft,
 		FrontendRunner: args.Frontend,
+		Interactive:    self.Interactive,
 		MainBranch:     self.MainBranch,
 		ParentBranch:   parentBranch,
 		ProposalBody:   self.ProposalBody,

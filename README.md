@@ -5,15 +5,16 @@
     <img alt="Git Town logo" src="https://raw.githubusercontent.com/git-town/git-town/main/website/src/logo.svg">
   </picture>
   <br>
-  <img src="https://github.com/git-town/git-town/actions/workflows/cuke.yml/badge.svg" alt="end-to-end test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/unit.yml/badge.svg" alt="unit test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/lint.yml/badge.svg" alt="linters and documentation test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/windows.yml/badge.svg" alt="windows tests">
+  <img src="https://github.com/git-town/git-town/actions/workflows/linux.yml/badge.svg" alt="Linux test status">
+  <img src="https://github.com/git-town/git-town/actions/workflows/macos.yml/badge.svg" alt="macOS test status">
+  <img src="https://github.com/git-town/git-town/actions/workflows/windows.yml/badge.svg" alt="Windows test status">
   <img src="https://api.netlify.com/api/v1/badges/c2ea5505-be48-42e5-bb8a-b807d18d99ed/deploy-status" alt="Netlify deploy status">
 </p>
 
-Git Town provides additional Git commands that automate the creation,
-synchronization, shipping, and cleanup of Git branches.
+Git Town is your Git powertool for high-velocity AI development.
+It provides additional Git commands that automate the creation
+and organization of Git branches while keeping them in sync.
+
 Compatible with all popular Git workflows like Git Flow, GitHub Flow,
 GitLab Flow, and trunk-based development.
 Supports mono-repos and stacked changes.
@@ -27,8 +28,8 @@ Check out [this screencast](https://youtu.be/oLaUsUlFfTo) for an introduction.
   branches, remove shipped branches
 - [switch](https://www.git-town.com/commands/switch.html) - switch between
   branches via text UI
-- [propose](https://www.git-town.com/commands/propose.html) - create a pull or
-  merge request for a feature branch
+- [propose](https://www.git-town.com/commands/propose.html) - create a pull
+  or merge request for a feature branch
 
 #### Stacked changes
 
@@ -55,8 +56,8 @@ Check out [this screencast](https://youtu.be/oLaUsUlFfTo) for an introduction.
   feature branch without contributing to it
 - [park](https://www.git-town.com/commands/park) - stop syncing one of your
   feature branches
-- [prototype](https://www.git-town.com/commands/prototype) - sync but don't push
-  a branch
+- [prototype](https://www.git-town.com/commands/prototype) - sync
+  but don't push a branch
 
 #### Dealing with errors
 
@@ -66,19 +67,19 @@ Check out [this screencast](https://youtu.be/oLaUsUlFfTo) for an introduction.
   state before and after previous Git Town commands
 - [skip](https://www.git-town.com/commands/skip.html) - resume the last run Git
   Town command by skipping the current branch
-- [status](https://www.git-town.com/commands/status.html) - displays or resets
-  the current suspended Git Town command
+- [status](https://www.git-town.com/commands/status.html) - displays
+  or resets the current suspended Git Town command
 - [undo](https://www.git-town.com/commands/undo.html) - undo the most recent Git
   Town command
 
 #### Setup and configuration
 
-- [config](https://www.git-town.com/commands/config.html) - display or update
-  your Git Town configuration
+- [config](https://www.git-town.com/commands/config.html) - display
+  or update your Git Town configuration
 - [init](https://www.git-town.com/commands/init) - run the visual setup
   assistant
-- [offline](https://www.git-town.com/commands/offline.html) - start or stop
-  running in offline mode
+- [offline](https://www.git-town.com/commands/offline.html) - start
+  or stop running in offline mode
 - [completions](https://www.git-town.com/commands/completions) -
   auto-completions for bash, zsh, fish, and PowerShell
 

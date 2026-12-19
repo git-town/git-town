@@ -3,7 +3,7 @@
 <a type="git-town-command" />
 
 ```command-summary
-git town propose [--(no)-auto-resolve] [(-b | --body) <text>] [(-f | --body-file) <path>] [--browser <executable> | --no-browser] [--dry-run] [-h | --help] [--(non)-interactive] [-s | --stack] [(-t | --title) <text>] [-v | --verbose]
+git town propose [--(no)-auto-resolve] [(-b | --body) <text>] [(-f | --body-file) <path>] [--browser <executable> | --no-browser] [--draft] [--dry-run] [-h | --help] [--(non)-interactive] [-s | --stack] [(-t | --title) <text>] [-v | --verbose]
 ```
 
 The _propose_ command helps create a new pull request
@@ -24,7 +24,8 @@ You can create pull requests for repositories hosted on:
 - [GitHub](https://github.com)
 - [GitLab](https://gitlab.com)
 
-You can configure the browser which Git Town opens using the
+You can configure the browser
+which Git Town opens using the
 [BROWSER environment variable](../preferences/browser.md).
 
 ## Options
@@ -50,6 +51,11 @@ The filename `-` reads the body text from STDIN.
 Calls the given browser executable instead of the default system browser.
 
 Set to `(none)` or an empty string to disable the browser.
+
+#### `--draft`
+
+Create the proposal as a draft.
+Not all forge connectors support this.
 
 #### `--dry-run`
 

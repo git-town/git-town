@@ -1,4 +1,3 @@
-@messyoutput
 Feature: enter the Forgejo API token
 
   Background:

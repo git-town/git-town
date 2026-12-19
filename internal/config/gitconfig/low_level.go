@@ -3,6 +3,7 @@ package gitconfig
 import (
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"slices"
 	"strings"
@@ -48,7 +49,7 @@ func LoadSnapshot(backend subshelldomain.RunnerQuerier, scopeOpt Option[configdo
 			}
 			if slices.Contains(configdomain.ObsoleteKeys, configKey) {
 				_ = RemoveConfigValue(backend, scope, configKey)
-				fmt.Printf(messages.SettingSunsetDeleted, configKey)
+				fmt.Fprintf(os.Stderr, messages.SettingSunsetDeleted, configKey)
 				continue
 			}
 			for _, update := range configdomain.ConfigUpdates {
@@ -66,7 +67,7 @@ func LoadSnapshot(backend subshelldomain.RunnerQuerier, scopeOpt Option[configdo
 						_ = SetConfigValue(backend, configdomain.ConfigScopeLocal, branchTypeKey, branchType.String())
 					}
 					_ = RemoveConfigValue(backend, configdomain.ConfigScopeLocal, configKey)
-					fmt.Printf(messages.SettingSunsetBranchList, configKey)
+					fmt.Fprintf(os.Stderr, messages.SettingSunsetBranchList, configKey)
 				}
 			}
 		}
@@ -99,8 +100,7 @@ func RemoveConfigValue(runner subshelldomain.Runner, scope configdomain.ConfigSc
 // RemoveLocalGitConfiguration removes all Git Town configuration.
 func RemoveLocalGitConfiguration(runner subshelldomain.Runner, localSnapshot configdomain.SingleSnapshot) error {
 	if err := runner.Run("git", "config", "--remove-section", "git-town"); err != nil {
-		var exitErr *exec.ExitError
-		if errors.As(err, &exitErr) {
+		if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
 			if exitErr.ExitCode() == 128 {
 				// Git returns exit code 128 when trying to delete a non-existing config section.
 				// This is not an error condition in this workflow so we can ignore it here.
@@ -130,11 +130,11 @@ func SetConfigValue(runner subshelldomain.Runner, scope configdomain.ConfigScope
 }
 
 func UpdateDeprecatedSetting(runner subshelldomain.Runner, scope configdomain.ConfigScope, oldKey, newKey configdomain.Key, value string) {
-	fmt.Println(colors.Cyan().Styled(fmt.Sprintf(messages.SettingDeprecatedMessage, scope, oldKey, newKey)))
+	fmt.Fprintln(os.Stderr, colors.Cyan().Styled(fmt.Sprintf(messages.SettingDeprecatedMessage, scope, oldKey, newKey)))
 	if err := RemoveConfigValue(runner, scope, oldKey); err != nil {
-		fmt.Printf(messages.SettingCannotRemove, scope, oldKey, err)
+		fmt.Fprintf(os.Stderr, messages.SettingCannotRemove, scope, oldKey, err)
 	}
 	if err := SetConfigValue(runner, scope, newKey, value); err != nil {
-		fmt.Printf(messages.SettingCannotWrite, scope, newKey, err)
+		fmt.Fprintf(os.Stderr, messages.SettingCannotWrite, scope, newKey, err)
 	}
 }

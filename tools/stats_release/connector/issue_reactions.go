@@ -8,11 +8,11 @@ import (
 	"github.com/google/go-github/v58/github"
 )
 
-func (gh Connector) IssueReactions(issue *github.Issue, issueType string, current, total int) []*github.Reaction {
+func (self Connector) IssueReactions(issue *github.Issue, issueType string, current, total int) []*github.Reaction {
 	var result []*github.Reaction
 	fmt.Printf("loading reactions to %s %d/%d (#%d) ", issueType, current, total, issue.GetNumber())
 	for page := 1; ; page++ {
-		reactions, response, err := gh.client.Reactions.ListIssueReactions(gh.context, org, repo, *issue.Number, &github.ListOptions{
+		reactions, response, err := self.client.Reactions.ListIssueReactions(self.context, org, repo, *issue.Number, &github.ListOptions{
 			Page:    page,
 			PerPage: pageSize,
 		})

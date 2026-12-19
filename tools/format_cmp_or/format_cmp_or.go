@@ -12,38 +12,6 @@ import (
 	"strings"
 )
 
-func main() {
-	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
-		if err != nil || dirEntry.IsDir() || !isGoFile(path) || shouldIgnorePath(path) {
-			return err
-		}
-		changed, err := formatFile(path, dirEntry.Type().Perm())
-		if err != nil {
-			return err
-		}
-		if changed {
-			fmt.Println(path)
-		}
-		return nil
-	})
-	if err != nil {
-		fmt.Printf("ERROR: %s\n", err)
-		os.Exit(1)
-	}
-}
-
-func formatFile(path string, perm fs.FileMode) (bool, error) {
-	content, err := os.ReadFile(path)
-	if err != nil {
-		return false, err
-	}
-	newContent := FormatFileContent(path, content)
-	if string(newContent) == string(content) {
-		return false, nil
-	}
-	return true, os.WriteFile(path, newContent, perm)
-}
-
 // FormatFileContent sorts the arguments of all cmp.Or invocations in the given Go source.
 // Calls that already contain keep-sorted markers are skipped since they are managed by the keep-sorted tool.
 func FormatFileContent(path string, src []byte) []byte {
@@ -84,22 +52,12 @@ func FormatFileContent(path string, src []byte) []byte {
 	return result
 }
 
-type replacement struct {
-	end     int
-	newText string
-	start   int
-}
-
-func isCmpOr(callExpr *ast.CallExpr) bool {
-	selector, ok := callExpr.Fun.(*ast.SelectorExpr)
-	if !ok {
-		return false
-	}
-	pkg, ok := selector.X.(*ast.Ident)
-	if !ok {
-		return false
-	}
-	return pkg.Name == "cmp" && selector.Sel.Name == "Or"
+// IsIgnoredPath indicates whether the file with the given path should be ignored (not formatted).
+// The given path can use the path separator of the current platform.
+func IsIgnoredPath(path string) bool {
+	path = filepath.ToSlash(path)
+	return strings.HasPrefix(path, "vendor/") ||
+		strings.HasPrefix(path, ".git/")
 }
 
 func computeReplacements(fset *token.FileSet, file *ast.File, callExpr *ast.CallExpr) []replacement {
@@ -143,6 +101,24 @@ func computeReplacements(fset *token.FileSet, file *ast.File, callExpr *ast.Call
 	return reps
 }
 
+type replacement struct {
+	end     int
+	newText string
+	start   int
+}
+
+func formatFile(path string, perm fs.FileMode) (bool, error) {
+	content, err := os.ReadFile(path)
+	if err != nil {
+		return false, err
+	}
+	newContent := FormatFileContent(path, content)
+	if string(newContent) == string(content) {
+		return false, nil
+	}
+	return true, os.WriteFile(path, newContent, perm)
+}
+
 // hasKeepSortedComment reports whether the call expression contains a keep-sorted comment.
 func hasKeepSortedComment(fset *token.FileSet, file *ast.File, callExpr *ast.CallExpr) bool {
 	callStart := fset.Position(callExpr.Pos()).Offset
@@ -161,11 +137,38 @@ func hasKeepSortedComment(fset *token.FileSet, file *ast.File, callExpr *ast.Cal
 	return false
 }
 
+func isCmpOr(callExpr *ast.CallExpr) bool {
+	selector, ok := callExpr.Fun.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	pkg, ok := selector.X.(*ast.Ident)
+	if !ok {
+		return false
+	}
+	return pkg.Name == "cmp" && selector.Sel.Name == "Or"
+}
+
 func isGoFile(path string) bool {
 	return strings.HasSuffix(path, ".go")
 }
 
-func shouldIgnorePath(path string) bool {
-	return strings.HasPrefix(path, "vendor/") ||
-		strings.HasPrefix(path, ".git/")
+func main() {
+	err := filepath.WalkDir(".", func(path string, dirEntry fs.DirEntry, err error) error {
+		if err != nil || dirEntry.IsDir() || !isGoFile(path) || IsIgnoredPath(path) {
+			return err
+		}
+		changed, err := formatFile(path, dirEntry.Type().Perm())
+		if err != nil {
+			return err
+		}
+		if changed {
+			fmt.Println(path)
+		}
+		return nil
+	})
+	if err != nil {
+		fmt.Printf("ERROR: %s\n", err)
+		os.Exit(1)
+	}
 }

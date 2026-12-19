@@ -2,6 +2,7 @@ package cucumber
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -14,7 +15,7 @@ import (
 
 	"github.com/acarl005/stripansi"
 	"github.com/cucumber/godog"
-	messages "github.com/cucumber/messages/go/v21"
+	messages "github.com/cucumber/messages/go/v34"
 	"github.com/git-town/git-town/v24/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v24/internal/cli/dialog/dialogcomponents"
 	"github.com/git-town/git-town/v24/internal/cli/format"
@@ -26,6 +27,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/gohacks/stringss"
+	"github.com/git-town/git-town/v24/internal/state/runstate"
 	"github.com/git-town/git-town/v24/internal/test/commands"
 	"github.com/git-town/git-town/v24/internal/test/datatable"
 	"github.com/git-town/git-town/v24/internal/test/envvars"
@@ -436,6 +438,25 @@ echo "new line" >> file
 			fmt.Println("==================================================================")
 			fmt.Println()
 			return errors.New("expected text not found")
+		}
+		return nil
+	})
+
+	sc.Step(`^Git Town prints JSON:$`, func(ctx context.Context, expected *godog.DocString) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		result := state.runResult.GetOrPanic()
+		if result.ExitCode != 0 {
+			return fmt.Errorf("unexpected exit code %d", result.ExitCode)
+		}
+		var have, want any
+		if err := json.Unmarshal([]byte(result.Output), &have); err != nil {
+			return fmt.Errorf("output is not exactly one JSON value: %w", err)
+		}
+		if err := json.Unmarshal([]byte(expected.Content), &want); err != nil {
+			return fmt.Errorf("invalid expected JSON: %w", err)
+		}
+		if diff := cmp.Diff(want, have); diff != "" {
+			return fmt.Errorf("unexpected JSON (-want +have): %s", diff)
 		}
 		return nil
 	})
@@ -1288,7 +1309,7 @@ echo "new line" >> file
 		coworkerRepo := state.fixture.CoworkerRepo.GetOrPanic()
 		actualContent := coworkerRepo.FileContent(file)
 		if expectedContent.Content != actualContent {
-			return fmt.Errorf("file content does not match\n\nEXPECTED: %q\n\nACTUAL:\n\n%q\n----------------------------", expectedContent, actualContent)
+			return fmt.Errorf("file content does not match\n\nEXPECTED:\n%q\n\nACTUAL:\n\n%q\n----------------------------", expectedContent.Content, actualContent)
 		}
 		return nil
 	})
@@ -1563,6 +1584,12 @@ echo "new line" >> file
 		return nil
 	})
 
+	sc.Step(`^the saved Git Town state is:$`, func(ctx context.Context, content *godog.DocString) error {
+		state := ctx.Value(keyScenarioState).(*ScenarioState)
+		path := runstate.NewRunstatePath(state.fixture.RepoConfigDir())
+		return os.WriteFile(path.String(), []byte(content.Content), 0o600)
+	})
+
 	sc.Step(`^these commits exist now$`, func(ctx context.Context, table *godog.Table) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		if state.initialCommits.IsSome() {
@@ -1702,8 +1729,8 @@ func runCommand(args runCommandArgs) {
 		subProcess.Dir = args.scenarioState.fixture.Dir
 		outputBytes, _ := subProcess.CombinedOutput()
 		runResult = subshell.RunResult{
-			Output:   string(outputBytes),
 			ExitCode: subProcess.ProcessState.ExitCode(),
+			Output:   string(outputBytes),
 		}
 	}
 	args.scenarioState.runResult = Some(runResult)

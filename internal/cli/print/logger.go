@@ -2,6 +2,7 @@ package print
 
 import (
 	"fmt"
+	"os"
 	"regexp"
 	"sync"
 
@@ -24,7 +25,7 @@ func (self Logger) Finished(err error) {
 }
 
 func (self Logger) Log(text string) {
-	fmt.Println(text)
+	fmt.Fprintln(os.Stderr, text)
 }
 
 func (self Logger) Ok() {
@@ -32,9 +33,9 @@ func (self Logger) Ok() {
 }
 
 func (self Logger) Start(template string, data ...any) {
-	fmt.Println()
+	fmt.Fprintln(os.Stderr)
 	if len(data) == 0 {
-		fmt.Print(colors.Bold().Styled(template))
+		fmt.Fprint(os.Stderr, colors.Bold().Styled(template))
 		return
 	}
 	logStartOnce.Do(func() {
@@ -43,22 +44,22 @@ func (self Logger) Start(template string, data ...any) {
 	parts := logStartRegex.Split(template, -1)
 	matches := logStartRegex.FindAllString(template, -1)
 	for i := range data {
-		fmt.Print(colors.Bold().Styled(parts[i]))
+		fmt.Fprint(os.Stderr, colors.Bold().Styled(parts[i]))
 		format := matches[i]
 		if format == "%s" {
-			fmt.Print(colors.BoldCyan().Styled(fmt.Sprintf(format, data[i])))
+			fmt.Fprint(os.Stderr, colors.BoldCyan().Styled(fmt.Sprintf(format, data[i])))
 		} else {
-			fmt.Print(colors.Bold().Styled(fmt.Sprintf(format, data[i])))
+			fmt.Fprint(os.Stderr, colors.Bold().Styled(fmt.Sprintf(format, data[i])))
 		}
 	}
-	fmt.Print(colors.Bold().Styled(parts[len(parts)-1]))
+	fmt.Fprint(os.Stderr, colors.Bold().Styled(parts[len(parts)-1]))
+}
+
+func (self Logger) Success(message string) {
+	self.Log(colors.BoldGreen().Styled(message))
 }
 
 var (
 	logStartOnce  sync.Once
 	logStartRegex *regexp.Regexp
 )
-
-func (self Logger) Success(message string) {
-	self.Log(colors.BoldGreen().Styled(message))
-}

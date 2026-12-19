@@ -11,7 +11,9 @@ import (
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/gohacks"
 	"github.com/git-town/git-town/v24/internal/gohacks/cache"
+	"github.com/git-town/git-town/v24/internal/gohacks/stringslice"
 	"github.com/git-town/git-town/v24/internal/subshell"
+	"github.com/git-town/git-town/v24/internal/test/commands"
 	"github.com/git-town/git-town/v24/internal/test/testgit"
 	"github.com/git-town/git-town/v24/internal/test/testruntime"
 	"github.com/git-town/git-town/v24/pkg/asserts"
@@ -77,6 +79,202 @@ func TestBackendCommands(t *testing.T) {
 			})
 			have := asserts.NoError1(runtime.Git.BranchContainsMerges(runtime, branch1, initial))
 			must.False(t, have)
+		})
+	})
+
+	t.Run("BranchContentInParent", func(t *testing.T) {
+		t.Parallel()
+		t.Run("branch without commits", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("branch changes are not in the parent", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("branch changes were squash-merged into the parent", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "branch commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 2",
+				FileName:    "file2",
+				Message:     "branch commit 2",
+			})
+			runtime.CheckoutBranch(initial)
+			err := runtime.Git.SquashMerge(runtime, branch)
+			must.NoError(t, err)
+			runtime.MustRun("git", "commit", "-m", "squashed branch")
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("parent contains the branch changes plus unrelated changes in other files", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "squashed branch",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "other content",
+				FileName:    "file2",
+				Message:     "unrelated parent commit",
+			})
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("parent changed a file of the branch further after the squash-merge", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "squashed branch",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "newer content",
+				FileName:    "file1",
+				Message:     "further parent commit",
+			})
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("parent contains only some of the branch changes", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "branch commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 2",
+				FileName:    "file2",
+				Message:     "branch commit 2",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "partial squash",
+			})
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("branch deletes a file", func(t *testing.T) {
+			t.Parallel()
+			t.Run("parent also deleted the file", func(t *testing.T) {
+				t.Parallel()
+				runtime := testruntime.Create(t)
+				runtime.CreateCommit(testgit.Commit{
+					Branch:      initial,
+					FileContent: "content",
+					FileName:    "file1",
+					Message:     "add file",
+				})
+				branch := gitdomain.LocalBranchName("branch")
+				runtime.CreateBranch(branch, initial.BranchName())
+				runtime.CheckoutBranch(branch)
+				runtime.MustRun("git", "rm", "file1")
+				runtime.MustRun("git", "commit", "-m", "delete file on branch")
+				runtime.CheckoutBranch(initial)
+				runtime.MustRun("git", "rm", "file1")
+				runtime.MustRun("git", "commit", "-m", "delete file on parent")
+				have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+				must.True(t, have)
+			})
+			t.Run("parent still has the file", func(t *testing.T) {
+				t.Parallel()
+				runtime := testruntime.Create(t)
+				runtime.CreateCommit(testgit.Commit{
+					Branch:      initial,
+					FileContent: "content",
+					FileName:    "file1",
+					Message:     "add file",
+				})
+				branch := gitdomain.LocalBranchName("branch")
+				runtime.CreateBranch(branch, initial.BranchName())
+				runtime.CheckoutBranch(branch)
+				runtime.MustRun("git", "rm", "file1")
+				runtime.MustRun("git", "commit", "-m", "delete file on branch")
+				have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+				must.False(t, have)
+			})
+		})
+		t.Run("branch with same name as folder", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "content 1",
+				FileName:    "test/file1",
+				Message:     "commit 1",
+			})
+			branch := gitdomain.LocalBranchName("test")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "content 2",
+				FileName:    "file2",
+				Message:     "commit 2",
+			})
+			have := asserts.NoError1(runtime.Git.BranchContentInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("parent branch does not exist", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			_, err := runtime.Git.BranchContentInParent(runtime.TestRunner, branch, "zonk")
+			must.Error(t, err)
 		})
 	})
 
@@ -354,6 +552,228 @@ func TestBackendCommands(t *testing.T) {
 			local.Fetch()
 			inSync := asserts.NoError1(local.Git.BranchInSyncWithTracking(local.TestRunner, "branch", "origin/branch"))
 			must.False(t, inSync)
+		})
+	})
+
+	t.Run("BranchSquashAppliedInParent", func(t *testing.T) {
+		t.Parallel()
+		t.Run("branch without commits", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("branch changes are not in the parent", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("branch with one commit that was squash-merged into the parent", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			runtime.CheckoutBranch(initial)
+			err := runtime.Git.SquashMerge(runtime, branch)
+			must.NoError(t, err)
+			runtime.MustRun("git", "commit", "--message=squash-commit")
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("branch with multiple commits that were squash-merged into the parent", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "branch commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 2",
+				FileName:    "file2",
+				Message:     "branch commit 2",
+			})
+			runtime.CheckoutBranch(initial)
+			err := runtime.Git.SquashMerge(runtime, branch)
+			must.NoError(t, err)
+			runtime.MustRun("git", "commit", "--message=squash-commit")
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("branch commits modify the same file multiple times and were squash-merged into the parent", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "branch commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 2",
+				FileName:    "file1",
+				Message:     "branch commit 2",
+			})
+			runtime.CheckoutBranch(initial)
+			err := runtime.Git.SquashMerge(runtime, branch)
+			must.NoError(t, err)
+			runtime.MustRun("git", "commit", "--message=squash-commit")
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("parent received unrelated commits before the squash-merge", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "other content",
+				FileName:    "file2",
+				Message:     "unrelated parent commit",
+			})
+			runtime.CheckoutBranch(initial)
+			err := runtime.Git.SquashMerge(runtime, branch)
+			must.NoError(t, err)
+			runtime.MustRun("git", "commit", "--message=squash-commit")
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("parent changed a file of the branch after the squash-merge via separate commit", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			runtime.CheckoutBranch(initial)
+			err := runtime.Git.SquashMerge(runtime, branch)
+			must.NoError(t, err)
+			runtime.MustRun("git", "commit", "--message=squash-commit")
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "newer content",
+				FileName:    "file1",
+				Message:     "further parent commit",
+			})
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.True(t, have)
+		})
+		t.Run("parent contains only some of the branch changes", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "branch commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 2",
+				FileName:    "file2",
+				Message:     "branch commit 2",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "partial squash",
+			})
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("parent contains the branch changes split across multiple commits", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 1",
+				FileName:    "file1",
+				Message:     "branch commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content 2",
+				FileName:    "file2",
+				Message:     "branch commit 2",
+			})
+			runtime.CheckoutBranch(initial)
+			runtime.MustRun("git", "cherry-pick", branch.String()+"~1", branch.String())
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("parent contains a squash-merge with different content", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      branch,
+				FileContent: "branch content",
+				FileName:    "file1",
+				Message:     "branch commit",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "different content",
+				FileName:    "file1",
+				Message:     "squashed branch",
+			})
+			have := asserts.NoError1(runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, initial))
+			must.False(t, have)
+		})
+		t.Run("branch does not exist", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			_, err := runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, "zonk", initial)
+			must.Error(t, err)
+		})
+		t.Run("parent branch does not exist", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			branch := gitdomain.LocalBranchName("branch")
+			runtime.CreateBranch(branch, initial.BranchName())
+			_, err := runtime.Git.BranchSquashAppliedInParent(runtime.TestRunner, branch, "zonk")
+			must.Error(t, err)
 		})
 	})
 
@@ -1121,6 +1541,11 @@ func TestBackendCommands(t *testing.T) {
 						Permission: "100755",
 						SHA:        "111111",
 					}),
+					ParentBase: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "111111",
+					}),
 					Current: Some(git.Blob{
 						FilePath:   "file",
 						Permission: "100755",
@@ -1133,6 +1558,7 @@ func TestBackendCommands(t *testing.T) {
 				{
 					FilePath:   "file",
 					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
 				},
 			}
 			must.Eq(t, want, have)
@@ -1143,10 +1569,15 @@ func TestBackendCommands(t *testing.T) {
 				{
 					Root: Some(git.Blob{
 						FilePath:   "file",
-						Permission: "100755",
+						Permission: "100644",
 						SHA:        "111111",
 					}),
 					Parent: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100644",
+						SHA:        "111111",
+					}),
+					ParentBase: Some(git.Blob{
 						FilePath:   "file",
 						Permission: "100644",
 						SHA:        "111111",
@@ -1155,6 +1586,36 @@ func TestBackendCommands(t *testing.T) {
 						FilePath:   "file",
 						Permission: "100755",
 						SHA:        "111111",
+					}),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("current branch does not contain the parent version of the file", func(t *testing.T) {
+			t.Parallel()
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "111111",
+					}),
+					Parent: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "111111",
+					}),
+					ParentBase: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "222222",
+					}),
+					Current: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "333333",
 					}),
 				},
 			}
@@ -1173,7 +1634,12 @@ func TestBackendCommands(t *testing.T) {
 					}),
 					Parent: Some(git.Blob{
 						FilePath:   "file",
-						Permission: "100644",
+						Permission: "100755",
+						SHA:        "222222",
+					}),
+					ParentBase: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
 						SHA:        "222222",
 					}),
 					Current: Some(git.Blob{
@@ -1194,9 +1660,14 @@ func TestBackendCommands(t *testing.T) {
 					Root: Some(git.Blob{
 						FilePath:   "file-1",
 						Permission: "100755",
-						SHA:        "222222",
+						SHA:        "111111",
 					}),
 					Parent: Some(git.Blob{
+						FilePath:   "file-2",
+						Permission: "100755",
+						SHA:        "111111",
+					}),
+					ParentBase: Some(git.Blob{
 						FilePath:   "file-2",
 						Permission: "100755",
 						SHA:        "111111",
@@ -1210,6 +1681,211 @@ func TestBackendCommands(t *testing.T) {
 			}
 			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
 			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("current branch modified the file", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current: Some(git.Blob{
+						FilePath:   "file",
+						Permission: "100755",
+						SHA:        "222222",
+					}),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{
+				{
+					FilePath:   "file",
+					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("branch has no parent", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, None[gitdomain.LocalBranchName](), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("parent is the root branch", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("main"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("no merge conflicts", func(t *testing.T) {
+			t.Parallel()
+			have := git.DetectPhantomMergeConflicts([]git.MergeConflict{}, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("file doesn't exist on the parent", func(t *testing.T) {
+			t.Parallel()
+			currentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       None[git.Blob](),
+					Parent:     None[git.Blob](),
+					ParentBase: None[git.Blob](),
+					Current:    Some(currentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("file is deleted on the current branch", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    None[git.Blob](),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("file doesn't exist on the root branch", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       None[git.Blob](),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentFile),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("no information about the merge base of current branch and parent", func(t *testing.T) {
+			t.Parallel()
+			parentFile := git.Blob{
+				FilePath:   "file",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(parentFile),
+					Parent:     Some(parentFile),
+					ParentBase: None[git.Blob](),
+					Current:    Some(parentFile),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{}
+			must.Eq(t, want, have)
+		})
+		t.Run("multiple merge conflicts", func(t *testing.T) {
+			t.Parallel()
+			phantomFile1 := git.Blob{
+				FilePath:   "phantom-1",
+				Permission: "100755",
+				SHA:        "111111",
+			}
+			phantomFile2 := git.Blob{
+				FilePath:   "phantom-2",
+				Permission: "100644",
+				SHA:        "222222",
+			}
+			realFile := git.Blob{
+				FilePath:   "real",
+				Permission: "100755",
+				SHA:        "333333",
+			}
+			mergeConflicts := []git.MergeConflict{
+				{
+					Root:       Some(phantomFile1),
+					Parent:     Some(phantomFile1),
+					ParentBase: Some(phantomFile1),
+					Current:    Some(phantomFile1),
+				},
+				{
+					Root: Some(git.Blob{
+						FilePath:   "real",
+						Permission: "100755",
+						SHA:        "444444",
+					}),
+					Parent:     Some(realFile),
+					ParentBase: Some(realFile),
+					Current:    Some(realFile),
+				},
+				{
+					Root:       Some(phantomFile2),
+					Parent:     Some(phantomFile2),
+					ParentBase: Some(phantomFile2),
+					Current:    Some(phantomFile2),
+				},
+			}
+			have := git.DetectPhantomMergeConflicts(mergeConflicts, gitdomain.LocalBranchNameOpt("alpha"), "main")
+			want := []git.PhantomConflict{
+				{
+					FilePath:   "phantom-1",
+					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
+				},
+				{
+					FilePath:   "phantom-2",
+					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
+				},
+			}
 			must.Eq(t, want, have)
 		})
 	})
@@ -1332,6 +2008,339 @@ func TestBackendCommands(t *testing.T) {
 			have := runtime.Git.FirstExistingBranch(runtime, branch1, branch2)
 			want := None[gitdomain.LocalBranchName]()
 			must.EqOp(t, want, have)
+		})
+	})
+
+	t.Run("MergeConflicts", func(t *testing.T) {
+		t.Parallel()
+		t.Run("no file conflicts", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			// the parent location doesn't exist, which would cause an error if Git Town ran any Git commands
+			have, err := runtime.Git.MergeConflicts(runtime.TestRunner, git.FileConflicts{}, "nonexistent", initial)
+			must.NoError(t, err)
+			must.Eq(t, git.MergeConflicts{}, have)
+		})
+		t.Run("parent has no new commits since the current branch was created", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content 1",
+				FileName:    "file1",
+				Message:     "root commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content 2",
+				FileName:    "file2",
+				Message:     "root commit 2",
+			})
+			parent := gitdomain.LocalBranchName("parent")
+			runtime.CreateBranch(parent, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content 1",
+				FileName:    "file1",
+				Message:     "parent commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content 2",
+				FileName:    "file2",
+				Message:     "parent commit 2",
+			})
+			child := gitdomain.LocalBranchName("child")
+			runtime.CreateBranch(child, parent.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      child,
+				FileContent: "child content 1",
+				FileName:    "file1",
+				Message:     "child commit 1",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      child,
+				FileContent: "child content 2",
+				FileName:    "file2",
+				Message:     "child commit 2",
+			})
+			parentLocation := runtime.SHAforBranch(parent).Location()
+			childFile1 := contentBlob(t, runtime, child.Location(), "file1")
+			childFile2 := contentBlob(t, runtime, child.Location(), "file2")
+			parentFile1 := contentBlob(t, runtime, parentLocation, "file1")
+			parentFile2 := contentBlob(t, runtime, parentLocation, "file2")
+			rootFile1 := contentBlob(t, runtime, initial.Location(), "file1")
+			rootFile2 := contentBlob(t, runtime, initial.Location(), "file2")
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: Some(childFile1)},
+				{CurrentBranchChange: Some(childFile2)},
+			}
+			have, err := runtime.Git.MergeConflicts(runtime.TestRunner, fileConflicts, parentLocation, initial)
+			must.NoError(t, err)
+			want := git.MergeConflicts{
+				{
+					Current:    Some(childFile1),
+					Parent:     Some(parentFile1),
+					ParentBase: Some(parentFile1),
+					Root:       Some(rootFile1),
+				},
+				{
+					Current:    Some(childFile2),
+					Parent:     Some(parentFile2),
+					ParentBase: Some(parentFile2),
+					Root:       Some(rootFile2),
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("parent received new commits after the current branch was created", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content",
+				FileName:    "file",
+				Message:     "root commit",
+			})
+			parent := gitdomain.LocalBranchName("parent")
+			runtime.CreateBranch(parent, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content 1",
+				FileName:    "file",
+				Message:     "parent commit 1",
+			})
+			parentBaseLocation := runtime.SHAforBranch(parent).Location()
+			child := gitdomain.LocalBranchName("child")
+			runtime.CreateBranch(child, parent.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content 2",
+				FileName:    "file",
+				Message:     "parent commit 2",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      child,
+				FileContent: "child content",
+				FileName:    "file",
+				Message:     "child commit",
+			})
+			parentLocation := runtime.SHAforBranch(parent).Location()
+			childFile := contentBlob(t, runtime, child.Location(), "file")
+			parentFile := contentBlob(t, runtime, parentLocation, "file")
+			parentBaseFile := contentBlob(t, runtime, parentBaseLocation, "file")
+			rootFile := contentBlob(t, runtime, initial.Location(), "file")
+			must.NotEq(t, parentFile, parentBaseFile)
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: Some(childFile)},
+			}
+			have, err := runtime.Git.MergeConflicts(runtime.TestRunner, fileConflicts, parentLocation, initial)
+			must.NoError(t, err)
+			want := git.MergeConflicts{
+				{
+					Current:    Some(childFile),
+					Parent:     Some(parentFile),
+					ParentBase: Some(parentBaseFile),
+					Root:       Some(rootFile),
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("file doesn't exist at the merge base and the root branch", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			parent := gitdomain.LocalBranchName("parent")
+			runtime.CreateBranch(parent, initial.BranchName())
+			child := gitdomain.LocalBranchName("child")
+			runtime.CreateBranch(child, parent.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content",
+				FileName:    "file",
+				Message:     "parent commit",
+			})
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      child,
+				FileContent: "child content",
+				FileName:    "file",
+				Message:     "child commit",
+			})
+			parentLocation := runtime.SHAforBranch(parent).Location()
+			childFile := contentBlob(t, runtime, child.Location(), "file")
+			parentFile := contentBlob(t, runtime, parentLocation, "file")
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: Some(childFile)},
+			}
+			have, err := runtime.Git.MergeConflicts(runtime.TestRunner, fileConflicts, parentLocation, initial)
+			must.NoError(t, err)
+			want := git.MergeConflicts{
+				{
+					Current:    Some(childFile),
+					Parent:     Some(parentFile),
+					ParentBase: None[git.Blob](),
+					Root:       None[git.Blob](),
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("file is deleted on the current branch", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content",
+				FileName:    "file",
+				Message:     "root commit",
+			})
+			parent := gitdomain.LocalBranchName("parent")
+			runtime.CreateBranch(parent, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content",
+				FileName:    "file",
+				Message:     "parent commit",
+			})
+			child := gitdomain.LocalBranchName("child")
+			runtime.CreateBranch(child, parent.BranchName())
+			runtime.CheckoutBranch(child)
+			runtime.MustRun("git", "rm", "file")
+			runtime.MustRun("git", "commit", "-m", "delete file")
+			parentLocation := runtime.SHAforBranch(parent).Location()
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: None[git.Blob]()},
+			}
+			have, err := runtime.Git.MergeConflicts(runtime.TestRunner, fileConflicts, parentLocation, initial)
+			must.NoError(t, err)
+			want := git.MergeConflicts{
+				{
+					Current:    None[git.Blob](),
+					Parent:     None[git.Blob](),
+					ParentBase: None[git.Blob](),
+					Root:       None[git.Blob](),
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("current branch and parent have multiple merge bases", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content",
+				FileName:    "file",
+				Message:     "root commit",
+			})
+			parent := gitdomain.LocalBranchName("parent")
+			runtime.CreateBranch(parent, initial.BranchName())
+			child := gitdomain.LocalBranchName("child")
+			runtime.CreateBranch(child, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content",
+				FileName:    "parent_file",
+				Message:     "parent commit",
+			})
+			parentCommit := runtime.SHAforBranch(parent)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      child,
+				FileContent: "child content",
+				FileName:    "child_file",
+				Message:     "child commit",
+			})
+			childCommit := runtime.SHAforBranch(child)
+			// create a criss-cross merge: each branch merges the other branch's commit
+			runtime.CheckoutBranch(parent)
+			runtime.MustRun("git", "merge", "--no-edit", childCommit.String())
+			runtime.CheckoutBranch(child)
+			runtime.MustRun("git", "merge", "--no-edit", parentCommit.String())
+			parentLocation := runtime.SHAforBranch(parent).Location()
+			mergeBases := runtime.MustQuery("git", "merge-base", "--all", parentLocation.String(), "HEAD")
+			must.SliceLen(t, 2, stringslice.NonEmptyLines(mergeBases))
+			childFile := contentBlob(t, runtime, child.Location(), "file")
+			parentFile := contentBlob(t, runtime, parentLocation, "file")
+			rootFile := contentBlob(t, runtime, initial.Location(), "file")
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: Some(childFile)},
+			}
+			have, err := runtime.Git.MergeConflicts(runtime.TestRunner, fileConflicts, parentLocation, initial)
+			must.NoError(t, err)
+			want := git.MergeConflicts{
+				{
+					Current:    Some(childFile),
+					Parent:     Some(parentFile),
+					ParentBase: None[git.Blob](),
+					Root:       Some(rootFile),
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("current branch and parent have no common history", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content",
+				FileName:    "file",
+				Message:     "root commit",
+			})
+			parent := gitdomain.LocalBranchName("parent")
+			runtime.CreateBranch(parent, initial.BranchName())
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      parent,
+				FileContent: "parent content",
+				FileName:    "file",
+				Message:     "parent commit",
+			})
+			child := gitdomain.LocalBranchName("child")
+			runtime.MustRun("git", "checkout", "--orphan", child.String())
+			runtime.CreateFile("file", "child content")
+			runtime.MustRun("git", "add", "file")
+			runtime.MustRun("git", "commit", "-m", "child commit")
+			parentLocation := runtime.SHAforBranch(parent).Location()
+			childFile := contentBlob(t, runtime, child.Location(), "file")
+			parentFile := contentBlob(t, runtime, parentLocation, "file")
+			rootFile := contentBlob(t, runtime, initial.Location(), "file")
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: Some(childFile)},
+			}
+			// use the production runner because it preserves the exit code of failed Git commands
+			backendRunner := subshell.BackendRunner{
+				Dir:             Some(runtime.WorkingDir),
+				Verbose:         false,
+				CommandsCounter: NewMutable(new(gohacks.Counter)),
+			}
+			have, err := runtime.Git.MergeConflicts(backendRunner, fileConflicts, parentLocation, initial)
+			must.NoError(t, err)
+			want := git.MergeConflicts{
+				{
+					Current:    Some(childFile),
+					Parent:     Some(parentFile),
+					ParentBase: None[git.Blob](),
+					Root:       Some(rootFile),
+				},
+			}
+			must.Eq(t, want, have)
+		})
+		t.Run("parent location doesn't exist", func(t *testing.T) {
+			t.Parallel()
+			runtime := testruntime.Create(t)
+			runtime.CreateCommit(testgit.Commit{
+				Branch:      initial,
+				FileContent: "root content",
+				FileName:    "file",
+				Message:     "root commit",
+			})
+			rootFile := contentBlob(t, runtime, initial.Location(), "file")
+			fileConflicts := git.FileConflicts{
+				{CurrentBranchChange: Some(rootFile)},
+			}
+			backendRunner := subshell.BackendRunner{
+				Dir:             Some(runtime.WorkingDir),
+				Verbose:         false,
+				CommandsCounter: NewMutable(new(gohacks.Counter)),
+			}
+			_, err := runtime.Git.MergeConflicts(backendRunner, fileConflicts, "nonexistent", initial)
+			must.Error(t, err)
 		})
 	})
 
@@ -1684,12 +2693,22 @@ func TestBackendCommands(t *testing.T) {
 	t.Run("lastBranchInRef", func(t *testing.T) {
 		t.Parallel()
 		tests := map[string]string{
-			"refs/remotes/origin/main": "main",
 			"":                         "",
+			"refs/remotes/origin/main": "main",
 		}
 		for give, want := range tests {
 			have := git.LastBranchInRef(give)
 			must.EqOp(t, want, have)
 		}
 	})
+}
+
+// contentBlob provides information about the content blob of the file with the given path at the given location.
+func contentBlob(t *testing.T, runtime commands.TestCommands, location gitdomain.Location, filePath string) git.Blob {
+	t.Helper()
+	blobOpt, err := runtime.Git.ContentBlobInfo(runtime.TestRunner, location, filePath)
+	must.NoError(t, err)
+	blob, hasBlob := blobOpt.Get()
+	must.True(t, hasBlob)
+	return blob
 }

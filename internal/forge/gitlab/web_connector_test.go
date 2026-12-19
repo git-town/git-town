@@ -30,9 +30,9 @@ func TestGitlabWebConnector(t *testing.T) {
 			t.Parallel()
 			connector := gitlab.WebConnector{}
 			give := forgedomain.ProposalData{
+				Body:   forgedomain.NewProposalBodyOpt("body"),
 				Number: 123,
 				Title:  "my title",
-				Body:   gitdomain.NewProposalBodyOpt("body"),
 			}
 			have := connector.DefaultProposalMessage(give)
 			want := "my title (!123)\n\nbody"
@@ -43,10 +43,11 @@ func TestGitlabWebConnector(t *testing.T) {
 	t.Run("NewProposalURL", func(t *testing.T) {
 		t.Parallel()
 		tests := map[string]struct {
+			body   Option[forgedomain.ProposalBody]
 			branch gitdomain.LocalBranchName
+			draft  forgedomain.ProposalDraft
 			parent gitdomain.LocalBranchName
-			title  Option[gitdomain.ProposalTitle]
-			body   Option[gitdomain.ProposalBody]
+			title  Option[forgedomain.ProposalTitle]
 			want   string
 		}{
 			"top-level branch": {
@@ -64,25 +65,41 @@ func TestGitlabWebConnector(t *testing.T) {
 				parent: "main",
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature-%23&merge_request%5Btarget_branch%5D=main",
 			},
+			"draft with title": {
+				branch: "feature",
+				parent: "main",
+				draft:  true,
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   None[forgedomain.ProposalBody](),
+				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=Draft%3A+my+title",
+			},
+			"draft without title": {
+				branch: "feature",
+				parent: "main",
+				draft:  true,
+				title:  None[forgedomain.ProposalTitle](),
+				body:   None[forgedomain.ProposalBody](),
+				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=Draft%3A+feature",
+			},
 			"proposal with title": {
 				branch: "feature",
 				parent: "main",
-				title:  Some(gitdomain.ProposalTitle("my title")),
-				body:   None[gitdomain.ProposalBody](),
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   None[forgedomain.ProposalBody](),
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=my+title",
 			},
 			"proposal with body": {
 				branch: "feature",
 				parent: "main",
-				title:  None[gitdomain.ProposalTitle](),
-				body:   gitdomain.NewProposalBodyOpt("my body"),
+				title:  None[forgedomain.ProposalTitle](),
+				body:   forgedomain.NewProposalBodyOpt("my body"),
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bdescription%5D=my+body&merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main",
 			},
 			"proposal with title and body": {
 				branch: "feature",
 				parent: "main",
-				title:  Some(gitdomain.ProposalTitle("my title")),
-				body:   gitdomain.NewProposalBodyOpt("my body"),
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   forgedomain.NewProposalBodyOpt("my body"),
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bdescription%5D=my+body&merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=my+title",
 			},
 		}
@@ -90,14 +107,13 @@ func TestGitlabWebConnector(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				t.Parallel()
 				connector := gitlab.WebConnector{
-					HostedRepoInfo: forgedomain.HostedRepoInfo{
-						Hostname:     "gitlab.com",
-						Organization: "organization",
-						Repository:   "repo",
-					},
+					Hostname:     "gitlab.com",
+					Organization: "organization",
+					Repository:   "repo",
 				}
 				have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
 					Branch:        tt.branch,
+					Draft:         tt.draft,
 					MainBranch:    "main",
 					ParentBranch:  tt.parent,
 					ProposalBody:  tt.body,

@@ -1,8 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/kevgo/cucumber-sort/refs/heads/main/docs/schema.json",
-  "include": [
-    "features/**/*.feature"
-  ],
+  "include": ["features/**/*.feature"],
   "exclude": [
     "features/append/branch_prefix/config_file.feature",
     "features/delete/interactive/cli/disable_via_false.feature",
@@ -10,6 +8,7 @@
     "features/delete/interactive/no_tty/missing_parent.feature",
     "features/detach/merge_conflict/dependent_changes.feature",
     "features/end_to_end/ship_prototype_branch_and_sync.feature",
+    "features/hack/additional_commits/before_undo.feature",
     "features/hack/branch_prefix/config_file.feature",
     "features/observe/give_existing_branch/multiple_branches.feature",
     "features/prepend/beam/stack/dependent_changes.feature",
@@ -50,6 +49,7 @@
     "features/sync/current_branch/feature_branch/mixed_sync_strategies/independent_changes.feature",
     "features/sync/current_branch/feature_branch/rebase_sync_strategy/modified_commits/amended_commit.feature",
     "features/sync/current_branch/feature_branch/rebase_sync_strategy/multiple_commands/multiple_commands.feature",
+    "features/sync/current_branch/feature_branch/rebase_sync_strategy/tracking_branch/deleted/shipped_with_different_local_commit_metadata_main_changed.feature",
     "features/sync/current_branch/feature_branch/rebase_sync_strategy/two_collaborators/conflicting_commits.feature",
     "features/sync/current_branch/feature_branch/rebase_sync_strategy/two_collaborators/conflicting_commits.feature",
     "features/sync/current_branch/feature_branch/rebase_sync_strategy/two_collaborators/happy_path.feature",
@@ -60,7 +60,11 @@
     "features/sync/stack/merge_sync_strategy/oldest_shipped/parent_and_child_modify_same_file/no_auto_resolve_cli.feature",
     "features/sync/stack/merge_sync_strategy/oldest_shipped/parent_and_child_modify_same_file/no_auto_resolve_config.feature",
     "features/sync/stack/merge_sync_strategy/oldest_shipped/parent_deletes_child_modifies_file/enabled.feature",
+    "features/sync/stack/merge_sync_strategy/parent_already_synced/parent_shipped_and_child_modifies_same_file.feature",
+    "features/sync/stack/rebase_sync_strategy/ancester_added/manually.feature",
+    "features/sync/stack/rebase_sync_strategy/ancester_added/prepended.feature",
     "features/sync/stack/rebase_sync_strategy/ancestor_deleted/dependent_changes.feature",
+    "features/sync/stack/rebase_sync_strategy/ancestor_deleted/grandparent_deleted.feature",
     "features/sync/stack/rebase_sync_strategy/ancestor_shipped/main_also_updated/dependent_changes.feature",
     "features/sync/stack/rebase_sync_strategy/ancestor_shipped/parent_deletes_child_modifies_file/dependent_changes.feature",
     "features/sync/stack/rebase_sync_strategy/branch_types/observed.feature",
@@ -80,10 +84,7 @@
   ],
   "record": true,
   "fail-fast": false,
-  "keep-order": [
-    "I ran .*",
-    "I run .*"
-  ],
+  "keep-order": ["I ran .*", "I run .*"],
   "steps": [
     "^I am outside a Git repo$",
     "^a Git repo with origin$",
@@ -97,10 +98,7 @@
     "^the origin is .*$",
     "^the home directory contains file \".*\" with content$",
     "^the committed configuration file:$",
-    [
-      "^the branches$",
-      "^the commits$"
-    ],
+    ["^the branches$", "^the commits$"],
     "^the proposals$",
     "^I rename the \".*\" remote to .*$",
     "^Git Town is not configured$",
@@ -129,6 +127,7 @@
     "^a folder .*$",
     "^wait 1 second to ensure new Git timestamps$",
     "^I ran .*$",
+    "^the saved Git Town state is:$",
     [
       "^I resolve the conflict in",
       "^I run \".*\"",
