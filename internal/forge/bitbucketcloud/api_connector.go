@@ -173,10 +173,10 @@ func (self APIConnector) SquashMergeProposal(number forgedomain.ProposalNumber, 
 	return err
 }
 
-func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody gitdomain.ProposalBody) error {
+func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody forgedomain.ProposalBody) error {
 	data := proposalData.(forgedomain.BitbucketCloudProposalData)
-	self.log.Start(messages.APIProposalUpdateBody, colors.BoldGreen().Styled("#"+data.number.String()))
-	bitbucketProposalData, err := self.loadProposalData(number)
+	self.log.Start(messages.APIProposalUpdateBody, colors.BoldGreen().Styled("#"+data.Number.String()))
+	bitbucketProposalData, err := self.loadProposalData(data.Number)
 	if err != nil {
 		self.log.Finished(err)
 		return err

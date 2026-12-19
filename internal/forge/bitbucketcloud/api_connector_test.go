@@ -5,7 +5,6 @@ import (
 
 	"github.com/git-town/git-town/v24/internal/forge/bitbucketcloud"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/shoenig/test/must"
 )
 
@@ -20,7 +19,7 @@ func TestProposalUpdateOptions(t *testing.T) {
 	t.Run("no body", func(t *testing.T) {
 		t.Parallel()
 		data := forgedomain.BitbucketCloudProposalData{
-			Body:              gitdomain.NewProposalBodyOpt(""),
+			Body:              forgedomain.NewProposalBodyOpt(""),
 			CloseSourceBranch: false,
 			Draft:             false,
 			Number:            123,
@@ -37,7 +36,7 @@ func TestProposalUpdateOptions(t *testing.T) {
 	t.Run("sends the complete state of the proposal", func(t *testing.T) {
 		t.Parallel()
 		data := forgedomain.BitbucketCloudProposalData{
-			Body:              gitdomain.NewProposalBodyOpt("body"),
+			Body:              forgedomain.NewProposalBodyOpt("body"),
 			CloseSourceBranch: true,
 			Draft:             true,
 			Number:            123,

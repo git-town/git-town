@@ -5,7 +5,6 @@ import (
 
 	"github.com/git-town/git-town/v24/internal/forge/bitbucketcloud"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/shoenig/test/must"
 )
 
@@ -67,7 +66,7 @@ func TestParsePullRequest(t *testing.T) {
 		must.NoError(t, err)
 		want := forgedomain.BitbucketCloudProposalData{
 			Active:            true,
-			Body:              gitdomain.NewProposalBodyOpt("body"),
+			Body:              forgedomain.NewProposalBodyOpt("body"),
 			CloseSourceBranch: true,
 			Draft:             false,
 			MergeWithAPI:      false,

@@ -59,7 +59,7 @@ func TestBitbucketCloudProposalData(t *testing.T) {
 		t.Parallel()
 		data := forgedomain.BitbucketCloudProposalData{
 			Active:            true,
-			Body:              gitdomain.NewProposalBodyOpt("body"),
+			Body:              forgedomain.NewProposalBodyOpt("body"),
 			CloseSourceBranch: false,
 			Draft:             false,
 			MergeWithAPI:      true,
