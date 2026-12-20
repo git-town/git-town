@@ -68,7 +68,7 @@ func (self *FrontendRunner) execute(env []string, cmd string, args ...string) er
 		// with "^" so they are passed to "start" literally.
 		escapedArgs := make([]string, len(args))
 		for i, arg := range args {
-			escapedArgs[i] = escapeCmdMetaChars(arg)
+			escapedArgs[i] = EscapeCmdMetaChars(arg)
 		}
 		args = append([]string{"/C", cmd}, escapedArgs...)
 		cmd = "cmd"
@@ -119,6 +119,18 @@ type (
 	GetCurrentSHAFunc    func(subshelldomain.Querier) (gitdomain.SHA, error)
 )
 
+// EscapeCmdMetaChars escapes characters that CMD.EXE treats as metacharacters
+// by prefixing them with "^", the CMD escape character.
+func EscapeCmdMetaChars(s string) string {
+	return strings.NewReplacer(
+		"^", "^^", // must be first to avoid double-escaping
+		"&", "^&",
+		"|", "^|",
+		"<", "^<",
+		">", "^>",
+	).Replace(s)
+}
+
 func FormatCommand(location gitdomain.Location, printBranch bool, env []string, executable string, args ...string) string {
 	result := ""
 	if printBranch {
@@ -139,16 +151,4 @@ func PrintCommand(location gitdomain.Location, printBranch bool, env []string, c
 	header := FormatCommand(location, printBranch, env, cmd, args...)
 	fmt.Println()
 	fmt.Println(colors.Bold().Styled(header))
-}
-
-// escapeCmdMetaChars escapes characters that CMD.EXE treats as metacharacters
-// by prefixing them with "^", the CMD escape character.
-func escapeCmdMetaChars(s string) string {
-	return strings.NewReplacer(
-		"^", "^^", // must be first to avoid double-escaping
-		"&", "^&",
-		"|", "^|",
-		"<", "^<",
-		">", "^>",
-	).Replace(s)
 }
