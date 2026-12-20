@@ -121,14 +121,14 @@ type (
 
 // EscapeCmdMetaChars escapes characters that CMD.EXE treats as metacharacters
 // by prefixing them with "^", the CMD escape character.
-func EscapeCmdMetaChars(s string) string {
+func EscapeCmdMetaChars(text string) string {
 	return strings.NewReplacer(
 		"^", "^^", // must be first to avoid double-escaping
 		"&", "^&",
 		"|", "^|",
 		"<", "^<",
 		">", "^>",
-	).Replace(s)
+	).Replace(text)
 }
 
 func FormatCommand(location gitdomain.Location, printBranch bool, env []string, executable string, args ...string) string {
