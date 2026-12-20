@@ -1,0 +1,1009 @@
+{
+  "values": [
+    {
+      "comment_count": 0,
+      "task_count": 0,
+      "type": "pullrequest",
+      "id": 10,
+      "title": "File 2b",
+      "description": "",
+      "state": "DECLINED",
+      "draft": false,
+      "merge_commit": null,
+      "close_source_branch": false,
+      "closed_by": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "author": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "reason": "",
+      "created_on": "2025-11-06T18:50:03.438432+00:00",
+      "updated_on": "2025-11-06T18:50:17.681219+00:00",
+      "destination": {
+        "branch": {
+          "name": "branch-2a"
+        },
+        "commit": {
+          "hash": "0949b6b86c33",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/0949b6b86c33"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/0949b6b86c33"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "branch-2b",
+          "links": {}
+        },
+        "commit": {
+          "hash": "95c324c9e24a",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10"
+        },
+        "html": {
+          "href": "https://bitbucket.org/git-town-qa/test-repo/pull-requests/10"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/commits"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/approve"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/request-changes"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diff/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=10&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diffstat/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=10&topic=true"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/comments"
+        },
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/activity"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/merge"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/decline"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/statuses"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/10/mergeability/checks"
+        }
+      },
+      "summary": {
+        "type": "rendered",
+        "raw": "",
+        "markup": "markdown",
+        "html": ""
+      },
+      "queued": false
+    },
+    {
+      "comment_count": 0,
+      "task_count": 0,
+      "type": "pullrequest",
+      "id": 9,
+      "title": "File 2b",
+      "description": "",
+      "state": "DECLINED",
+      "draft": false,
+      "merge_commit": null,
+      "close_source_branch": false,
+      "closed_by": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "author": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "reason": "",
+      "created_on": "2025-11-06T18:49:11.948403+00:00",
+      "updated_on": "2025-11-06T18:49:46.512059+00:00",
+      "destination": {
+        "branch": {
+          "name": "branch-2a"
+        },
+        "commit": {
+          "hash": "0949b6b86c33",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/0949b6b86c33"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/0949b6b86c33"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "branch-2b",
+          "links": {}
+        },
+        "commit": {
+          "hash": "95c324c9e24a",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9"
+        },
+        "html": {
+          "href": "https://bitbucket.org/git-town-qa/test-repo/pull-requests/9"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/commits"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/approve"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/request-changes"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diff/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=9&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diffstat/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=9&topic=true"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/comments"
+        },
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/activity"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/merge"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/decline"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/statuses"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/9/mergeability/checks"
+        }
+      },
+      "summary": {
+        "type": "rendered",
+        "raw": "",
+        "markup": "markdown",
+        "html": ""
+      },
+      "queued": false
+    },
+    {
+      "comment_count": 0,
+      "task_count": 0,
+      "type": "pullrequest",
+      "id": 8,
+      "title": "File 2b",
+      "description": "",
+      "state": "DECLINED",
+      "draft": false,
+      "merge_commit": null,
+      "close_source_branch": false,
+      "closed_by": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "author": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "reason": "",
+      "created_on": "2025-11-06T18:47:50.911598+00:00",
+      "updated_on": "2025-11-06T18:47:57.470146+00:00",
+      "destination": {
+        "branch": {
+          "name": "branch-2a"
+        },
+        "commit": {
+          "hash": "0949b6b86c33",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/0949b6b86c33"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/0949b6b86c33"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "branch-2b",
+          "links": {}
+        },
+        "commit": {
+          "hash": "95c324c9e24a",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8"
+        },
+        "html": {
+          "href": "https://bitbucket.org/git-town-qa/test-repo/pull-requests/8"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/commits"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/approve"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/request-changes"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diff/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=8&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diffstat/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=8&topic=true"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/comments"
+        },
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/activity"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/merge"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/decline"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/statuses"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/8/mergeability/checks"
+        }
+      },
+      "summary": {
+        "type": "rendered",
+        "raw": "",
+        "markup": "markdown",
+        "html": ""
+      },
+      "queued": false
+    },
+    {
+      "comment_count": 0,
+      "task_count": 0,
+      "type": "pullrequest",
+      "id": 7,
+      "title": "File 2b",
+      "description": "",
+      "state": "MERGED",
+      "draft": false,
+      "merge_commit": {
+        "hash": "95c324c9e24a",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+          },
+          "html": {
+            "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+          }
+        },
+        "type": "commit"
+      },
+      "close_source_branch": false,
+      "closed_by": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "author": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "reason": "",
+      "created_on": "2025-11-06T12:02:40.237451+00:00",
+      "updated_on": "2025-11-06T17:33:57.687548+00:00",
+      "destination": {
+        "branch": {
+          "name": "branch-2a"
+        },
+        "commit": {
+          "hash": "0949b6b86c33",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/0949b6b86c33"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/0949b6b86c33"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "branch-2b",
+          "links": {}
+        },
+        "commit": {
+          "hash": "95c324c9e24a",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7"
+        },
+        "html": {
+          "href": "https://bitbucket.org/git-town-qa/test-repo/pull-requests/7"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/commits"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/approve"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/request-changes"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diff/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=7&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diffstat/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=7&topic=true"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/comments"
+        },
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/activity"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/merge"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/decline"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/statuses"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/7/mergeability/checks"
+        }
+      },
+      "summary": {
+        "type": "rendered",
+        "raw": "",
+        "markup": "markdown",
+        "html": ""
+      },
+      "queued": false
+    },
+    {
+      "comment_count": 0,
+      "task_count": 0,
+      "type": "pullrequest",
+      "id": 6,
+      "title": "File 2b",
+      "description": "",
+      "state": "DECLINED",
+      "draft": false,
+      "merge_commit": null,
+      "close_source_branch": false,
+      "closed_by": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "author": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "reason": "",
+      "created_on": "2025-11-06T11:09:59.190478+00:00",
+      "updated_on": "2025-11-06T11:10:10.205414+00:00",
+      "destination": {
+        "branch": {
+          "name": "branch-2a"
+        },
+        "commit": {
+          "hash": "0949b6b86c33",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/0949b6b86c33"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/0949b6b86c33"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "branch-2b",
+          "links": {}
+        },
+        "commit": {
+          "hash": "95c324c9e24a",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6"
+        },
+        "html": {
+          "href": "https://bitbucket.org/git-town-qa/test-repo/pull-requests/6"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/commits"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/approve"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/request-changes"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diff/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=6&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diffstat/git-town-qa/test-repo:95c324c9e24a%0D0949b6b86c33?from_pullrequest_id=6&topic=true"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/comments"
+        },
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/activity"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/merge"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/decline"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/statuses"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/6/mergeability/checks"
+        }
+      },
+      "summary": {
+        "type": "rendered",
+        "raw": "",
+        "markup": "markdown",
+        "html": ""
+      },
+      "queued": false
+    },
+    {
+      "comment_count": 0,
+      "task_count": 0,
+      "type": "pullrequest",
+      "id": 1,
+      "title": "2b -> 1",
+      "description": "",
+      "state": "OPEN",
+      "draft": false,
+      "merge_commit": null,
+      "close_source_branch": false,
+      "closed_by": null,
+      "author": {
+        "display_name": "Kevin Goslar",
+        "links": {
+          "self": {
+            "href": "https://api.bitbucket.org/2.0/users/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D"
+          },
+          "avatar": {
+            "href": "https://secure.gravatar.com/avatar/3d0f6a513f35c5ebb3142989e26eba8c?d=https%3A%2F%2Favatar-management--avatars.us-west-2.prod.public.atl-paas.net%2Finitials%2FKG-3.png"
+          },
+          "html": {
+            "href": "https://bitbucket.org/%7Ba9d05128-b421-4fe1-9d9b-a6d239913ce7%7D/"
+          }
+        },
+        "type": "user",
+        "uuid": "{a9d05128-b421-4fe1-9d9b-a6d239913ce7}",
+        "account_id": "5c91204b999a3f2d4cae778f",
+        "nickname": "kevgo"
+      },
+      "reason": "",
+      "created_on": "2024-09-19T22:54:32.947260+00:00",
+      "updated_on": "2025-11-06T11:09:19.183436+00:00",
+      "destination": {
+        "branch": {
+          "name": "branch-1c"
+        },
+        "commit": {
+          "hash": "4419af7659ad",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/4419af7659ad"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/4419af7659ad"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "source": {
+        "branch": {
+          "name": "branch-2b",
+          "links": {}
+        },
+        "commit": {
+          "hash": "95c324c9e24a",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/commit/95c324c9e24a"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo/commits/95c324c9e24a"
+            }
+          },
+          "type": "commit"
+        },
+        "repository": {
+          "type": "repository",
+          "full_name": "git-town-qa/test-repo",
+          "links": {
+            "self": {
+              "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
+            },
+            "html": {
+              "href": "https://bitbucket.org/git-town-qa/test-repo"
+            },
+            "avatar": {
+              "href": "https://bytebucket.org/ravatar/%7B092a19cd-4d7c-4bb4-98e7-81f4e936f406%7D?ts=default"
+            }
+          },
+          "name": "test-repo",
+          "uuid": "{092a19cd-4d7c-4bb4-98e7-81f4e936f406}"
+        }
+      },
+      "links": {
+        "self": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1"
+        },
+        "html": {
+          "href": "https://bitbucket.org/git-town-qa/test-repo/pull-requests/1"
+        },
+        "commits": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/commits"
+        },
+        "approve": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/approve"
+        },
+        "request-changes": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/request-changes"
+        },
+        "diff": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diff/git-town-qa/test-repo:95c324c9e24a%0D4419af7659ad?from_pullrequest_id=1&topic=true"
+        },
+        "diffstat": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/diffstat/git-town-qa/test-repo:95c324c9e24a%0D4419af7659ad?from_pullrequest_id=1&topic=true"
+        },
+        "comments": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/comments"
+        },
+        "activity": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/activity"
+        },
+        "merge": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/merge"
+        },
+        "decline": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/decline"
+        },
+        "statuses": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/statuses"
+        },
+        "mergeability_checks": {
+          "href": "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo/pullrequests/1/mergeability/checks"
+        }
+      },
+      "summary": {
+        "type": "rendered",
+        "raw": "",
+        "markup": "markdown",
+        "html": ""
+      },
+      "queued": false
+    }
+  ],
+  "pagelen": 10,
+  "size": 6,
+  "page": 1
+}

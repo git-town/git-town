@@ -154,6 +154,52 @@ func ParsePullRequest(pullRequest map[string]any) (forgedomain.BitbucketCloudPro
 	}, nil
 }
 
+// ParsePullRequestResponse parses the response of the Bitbucket Cloud API endpoint
+// that loads a single pull request.
+func ParsePullRequestResponse(response any) (forgedomain.BitbucketCloudProposalData, error) {
+	pullRequest, ok := response.(map[string]any)
+	if !ok {
+		var emptyResult forgedomain.BitbucketCloudProposalData
+		return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+	}
+	return ParsePullRequest(pullRequest)
+}
+
+// ParsePullRequestsResponse provides the active pull requests
+// contained in the response of the Bitbucket Cloud API endpoint that lists pull requests.
+func ParsePullRequestsResponse(response any) ([]forgedomain.BitbucketCloudProposalData, error) {
+	result := []forgedomain.BitbucketCloudProposalData{}
+	if response == nil {
+		return result, nil
+	}
+	response2, ok := response.(map[string]any)
+	if !ok {
+		return result, errors.New(messages.APIUnexpectedResultDataStructure)
+	}
+	pullRequests1, has := response2["values"]
+	if !has {
+		return result, errors.New(messages.APIUnexpectedResultDataStructure)
+	}
+	pullRequests2, ok := pullRequests1.([]any)
+	if !ok {
+		return result, errors.New(messages.APIUnexpectedResultDataStructure)
+	}
+	for _, pullRequest1 := range pullRequests2 {
+		pullRequest2, ok := pullRequest1.(map[string]any)
+		if !ok {
+			return []forgedomain.BitbucketCloudProposalData{}, errors.New(messages.APIUnexpectedResultDataStructure)
+		}
+		data, err := ParsePullRequest(pullRequest2)
+		if err != nil {
+			return []forgedomain.BitbucketCloudProposalData{}, err
+		}
+		if data.Active {
+			result = append(result, data)
+		}
+	}
+	return result, nil
+}
+
 // parseReviewers provides the UUIDs of the reviewers of the given pull request.
 func parseReviewers(pullRequest map[string]any) ([]string, error) {
 	reviewers1, has := pullRequest["reviewers"]
