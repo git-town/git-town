@@ -6,6 +6,7 @@ CONC         = $(RTA) --include=go conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) --include=go deadcode
 DEPTH        = $(RTA) depth
+EXHAUSTRUCT  = $(RTA) --include=go exhaustruct
 GO           = $(RTA) go
 GOVULNCHECK  = $(RTA) --include=go govulncheck
 NPM          = $(RTA) npm
@@ -15,7 +16,7 @@ SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
 bitbucketcloud-golden-files: ${RTA}  # downloads the golden files for the Bitbucket Cloud connector tests
-	(cd tools/bitbucketcloud_golden_files && go build) && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
+	@$(GO) -C tools/bitbucketcloud_golden_files build && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
 
 ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
 	@$(TRIDENT) lint --scope=branch --show=verbose
@@ -110,8 +111,7 @@ lint-print-config: ${RTA}
 	@$(GO) -C tools/print_config_exhaustive build && ./tools/print_config_exhaustive/print_config_exhaustive
 
 lint-smoke: ${RTA}  # runs only the essential linters
-# TODO: re-enable exhaustruct when it supports Go 1.27
-# 	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
+	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
 # @$(RTA) ireturn --reject="github.com/git-town/git-town/v24/pkg/prelude.Option" github.com/git-town/git-town/...
 
 lint-steps: ${RTA}

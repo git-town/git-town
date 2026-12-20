@@ -9,7 +9,7 @@ cucumber-sort 0.2.0
 deadcode 0.52.0
 delete-empty-folders 0.0.2
 depth 1.2.1
-exhaustruct 5.2.0
+exhaustruct 5.3.0
 gherkin-lint 4.2.4
 ghokin 3.10.0
 go 1.27.5
