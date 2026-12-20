@@ -14,6 +14,9 @@ NODE         = $(RTA) node
 SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
+bitbucketcloud-golden-files: ${RTA}  # downloads the golden files for the Bitbucket Cloud connector tests
+	(cd tools/bitbucketcloud_golden_files && go build) && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
+
 ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
 	@$(TRIDENT) lint --scope=branch --show=verbose
 
@@ -132,6 +135,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
 		"cd tools/biome_version && make ps" \
+		"cd tools/bitbucketcloud_golden_files && make ps" \
 		"cd tools/collector_addf && make ps" \
 		"cd tools/format_cmp_or && make ps" \
 		"cd tools/format_self && make ps" \
@@ -184,6 +188,7 @@ UNIT_TEST_DIRS = \
 	./internal/... \
 	./pkg/... \
 	./tools/biome_version/... \
+	./tools/bitbucketcloud_golden_files/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
 	./tools/generate_opcodes_all/... \
@@ -272,12 +277,14 @@ deadcode: ${RTA}
 
 ifeq ($(OS),Windows_NT)
 ${RTA}:
-	@powershell -NoProfile -ExecutionPolicy Bypass -File tools/download_rta.ps1 -Version ${RTA_VERSION} -Destination $(RTA)
+	@rm -f tools/rta*
+	@(cd tools && powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/kevgo/run-that-app/main/download.ps1).Content)) -Version ${RTA_VERSION}")
+	@cp tools/rta.exe ${RTA}
 else
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
-	@ln -s $(notdir ${RTA}) tools/rta${EXE}
+	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
 endif
 
 ${TRIDENT}:
