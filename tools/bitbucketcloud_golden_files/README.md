@@ -1,4 +1,4 @@
-# Bitbucket Cloud golden files
+# Downloader for Bitbucket Cloud golden test files
 
 This tool maintains the golden files in `internal/forge/bitbucketcloud/testdata`
 that are used to test the Bitbucket Cloud connector.
