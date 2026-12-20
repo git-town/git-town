@@ -15,7 +15,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 )
 
@@ -153,7 +152,5 @@ func pullRequestsListURL(query string) string {
 	// so the API receives only the last one.
 	values.Set("state", "new")
 	values.Set("q", query)
-	// go-bitbucket encodes "~" this way
-	encoded := strings.ReplaceAll(values.Encode(), "~", "%7E")
-	return repositoryURL + "/pullrequests/?" + encoded
+	return repositoryURL + "/pullrequests/?" + values.Encode()
 }
