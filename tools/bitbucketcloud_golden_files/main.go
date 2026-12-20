@@ -23,6 +23,9 @@ const (
 	// the Bitbucket Cloud repository to download the test data from
 	repositoryURL = "https://api.bitbucket.org/2.0/repositories/git-town-qa/test-repo"
 
+	// the comment at the top of each golden file
+	header = "// Auto-generated. To update, run: make bitbucketcloud-golden-files\n"
+
 	// the folder, relative to the Git Town root folder, to store the golden files in
 	targetFolder = "internal/forge/bitbucketcloud/testdata"
 )
@@ -38,37 +41,37 @@ func downloads() []download {
 	return []download{
 		{
 			// FindProposal for a branch that has an open proposal
-			fileName: "find_proposal_open.json",
+			fileName: "find_proposal_open.jsonc",
 			url:      pullRequestsListURL(`source.branch.name = "branch-2a" AND destination.branch.name = "branch-1c"`),
 		},
 		{
 			// FindProposal for a branch that has only declined and merged proposals
-			fileName: "find_proposal_inactive.json",
+			fileName: "find_proposal_inactive.jsonc",
 			url:      pullRequestsListURL(`source.branch.name = "branch-2b" AND destination.branch.name = "branch-2a"`),
 		},
 		{
 			// FindProposal for a branch that has no proposals
-			fileName: "find_proposal_none.json",
+			fileName: "find_proposal_none.jsonc",
 			url:      pullRequestsListURL(`source.branch.name = "zonk" AND destination.branch.name = "main"`),
 		},
 		{
 			// SearchProposals for a branch that has open, declined, and merged proposals
-			fileName: "search_proposals.json",
+			fileName: "search_proposals.jsonc",
 			url:      pullRequestsListURL(`source.branch.name = "branch-2b"`),
 		},
 		{
 			// SearchProposals for a branch that has no proposals
-			fileName: "search_proposals_none.json",
+			fileName: "search_proposals_none.jsonc",
 			url:      pullRequestsListURL(`source.branch.name = "zonk"`),
 		},
 		{
 			// loading an open proposal
-			fileName: "load_proposal_open.json",
+			fileName: "load_proposal_open.jsonc",
 			url:      pullRequestURL(2),
 		},
 		{
 			// loading a declined proposal
-			fileName: "load_proposal_declined.json",
+			fileName: "load_proposal_declined.jsonc",
 			url:      pullRequestURL(12),
 		},
 	}
@@ -92,7 +95,7 @@ func main() {
 			fmt.Println(err)
 			os.Exit(1)
 		}
-		formatted, err := formatJSON(content)
+		formatted, err := formatGoldenFile(content)
 		if err != nil {
 			fmt.Println(err)
 			os.Exit(1)
@@ -122,9 +125,11 @@ func fetch(client http.Client, requestURL string) ([]byte, error) {
 	return body, nil
 }
 
-// formatJSON indents the given JSON text so that golden files are readable and diffable
-func formatJSON(content []byte) ([]byte, error) {
+// formatGoldenFile provides the content of a golden file for the given JSON response:
+// a header comment followed by the indented JSON, so that golden files are readable and diffable
+func formatGoldenFile(content []byte) ([]byte, error) {
 	var buffer bytes.Buffer
+	buffer.WriteString(header)
 	if err := json.Indent(&buffer, content, "", "  "); err != nil {
 		return nil, err
 	}

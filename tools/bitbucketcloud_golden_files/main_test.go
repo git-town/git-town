@@ -4,16 +4,16 @@ import (
 	"testing"
 )
 
-func TestFormatJSON(t *testing.T) {
+func TestFormatGoldenFile(t *testing.T) {
 	t.Parallel()
 
-	t.Run("indents the given JSON", func(t *testing.T) {
+	t.Run("adds a header and indents the given JSON", func(t *testing.T) {
 		t.Parallel()
-		have, err := formatJSON([]byte(`{"values": [{"id": 1}], "size": 1}`))
+		have, err := formatGoldenFile([]byte(`{"values": [{"id": 1}], "size": 1}`))
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := "{\n  \"values\": [\n    {\n      \"id\": 1\n    }\n  ],\n  \"size\": 1\n}\n"
+		want := "// Auto-generated. To update, run: make bitbucketcloud-golden-files\n{\n  \"values\": [\n    {\n      \"id\": 1\n    }\n  ],\n  \"size\": 1\n}\n"
 		if string(have) != want {
 			t.Errorf("have %q, want %q", have, want)
 		}
@@ -21,7 +21,7 @@ func TestFormatJSON(t *testing.T) {
 
 	t.Run("invalid JSON", func(t *testing.T) {
 		t.Parallel()
-		_, err := formatJSON([]byte(`<html>`))
+		_, err := formatGoldenFile([]byte(`<html>`))
 		if err == nil {
 			t.Error("expected an error")
 		}

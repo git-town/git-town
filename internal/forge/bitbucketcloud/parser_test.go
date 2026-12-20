@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/git-town/git-town/v24/internal/forge/bitbucketcloud"
@@ -89,7 +90,7 @@ func TestParsePullRequestResponse(t *testing.T) {
 
 	t.Run("declined proposal", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "load_proposal_declined.json")
+		give := loadGoldenFile(t, "load_proposal_declined.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestResponse(give)
 		must.NoError(t, err)
 		want := forgedomain.BitbucketCloudProposalData{
@@ -110,7 +111,7 @@ func TestParsePullRequestResponse(t *testing.T) {
 
 	t.Run("open proposal", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "load_proposal_open.json")
+		give := loadGoldenFile(t, "load_proposal_open.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestResponse(give)
 		must.NoError(t, err)
 		want := forgedomain.BitbucketCloudProposalData{
@@ -141,7 +142,7 @@ func TestParsePullRequestsResponse(t *testing.T) {
 
 	t.Run("find proposal: no proposals", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "find_proposal_none.json")
+		give := loadGoldenFile(t, "find_proposal_none.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestsResponse(give)
 		must.NoError(t, err)
 		must.Eq(t, []forgedomain.BitbucketCloudProposalData{}, have)
@@ -149,7 +150,7 @@ func TestParsePullRequestsResponse(t *testing.T) {
 
 	t.Run("find proposal: only inactive proposals", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "find_proposal_inactive.json")
+		give := loadGoldenFile(t, "find_proposal_inactive.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestsResponse(give)
 		must.NoError(t, err)
 		must.Eq(t, []forgedomain.BitbucketCloudProposalData{}, have)
@@ -157,7 +158,7 @@ func TestParsePullRequestsResponse(t *testing.T) {
 
 	t.Run("find proposal: open proposal", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "find_proposal_open.json")
+		give := loadGoldenFile(t, "find_proposal_open.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestsResponse(give)
 		must.NoError(t, err)
 		want := []forgedomain.BitbucketCloudProposalData{
@@ -205,7 +206,7 @@ func TestParsePullRequestsResponse(t *testing.T) {
 
 	t.Run("search proposals: no proposals", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "search_proposals_none.json")
+		give := loadGoldenFile(t, "search_proposals_none.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestsResponse(give)
 		must.NoError(t, err)
 		must.Eq(t, []forgedomain.BitbucketCloudProposalData{}, have)
@@ -213,7 +214,7 @@ func TestParsePullRequestsResponse(t *testing.T) {
 
 	t.Run("search proposals: open, declined, and merged proposals", func(t *testing.T) {
 		t.Parallel()
-		give := loadGoldenFile(t, "search_proposals.json")
+		give := loadGoldenFile(t, "search_proposals.jsonc")
 		have, err := bitbucketcloud.ParsePullRequestsResponse(give)
 		must.NoError(t, err)
 		want := []forgedomain.BitbucketCloudProposalData{
@@ -249,6 +250,19 @@ func loadGoldenFile(t *testing.T, fileName string) map[string]any {
 	content, err := os.ReadFile(filepath.Join("testdata", fileName))
 	must.NoError(t, err)
 	var result map[string]any
-	must.NoError(t, json.Unmarshal(content, &result))
+	must.NoError(t, json.Unmarshal(removeCommentLines(content), &result))
 	return result
+}
+
+// removeCommentLines removes the lines starting with "//" from the given JSONC content,
+// so that it can be parsed as JSON.
+func removeCommentLines(content []byte) []byte {
+	lines := strings.Split(string(content), "\n")
+	result := make([]string, 0, len(lines))
+	for _, line := range lines {
+		if !strings.HasPrefix(strings.TrimSpace(line), "//") {
+			result = append(result, line)
+		}
+	}
+	return []byte(strings.Join(result, "\n"))
 }
