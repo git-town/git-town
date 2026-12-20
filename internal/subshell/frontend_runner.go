@@ -63,7 +63,14 @@ func (self *FrontendRunner) execute(env []string, cmd string, args ...string) er
 		PrintCommand(location, self.PrintBranchNames, env, cmd, args...)
 	}
 	if runtime.GOOS == "windows" && cmd == "start" {
-		args = append([]string{"/C", cmd}, args...)
+		// "cmd /C start <url>" causes CMD to re-parse everything after "/C" as a raw
+		// command string, treating "&" as a command separator. Escape metacharacters
+		// with "^" so they are passed to "start" literally.
+		escapedArgs := make([]string, len(args))
+		for i, arg := range args {
+			escapedArgs[i] = EscapeCmdMetaChars(arg)
+		}
+		args = append([]string{"/C", cmd}, escapedArgs...)
 		cmd = "cmd"
 	}
 	concurrentGitRetriesLeft := concurrentGitRetries
@@ -111,6 +118,18 @@ type (
 	GetCurrentBranchFunc func(subshelldomain.Querier) (Option[gitdomain.LocalBranchName], error)
 	GetCurrentSHAFunc    func(subshelldomain.Querier) (gitdomain.SHA, error)
 )
+
+// EscapeCmdMetaChars escapes characters that CMD.EXE treats as metacharacters
+// by prefixing them with "^", the CMD escape character.
+func EscapeCmdMetaChars(text string) string {
+	return strings.NewReplacer(
+		"^", "^^", // must be first to avoid double-escaping
+		"&", "^&",
+		"|", "^|",
+		"<", "^<",
+		">", "^>",
+	).Replace(text)
+}
 
 func FormatCommand(location gitdomain.Location, printBranch bool, env []string, executable string, args ...string) string {
 	result := ""

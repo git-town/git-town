@@ -45,6 +45,7 @@ func TestGitlabWebConnector(t *testing.T) {
 		tests := map[string]struct {
 			body   Option[forgedomain.ProposalBody]
 			branch gitdomain.LocalBranchName
+			draft  forgedomain.ProposalDraft
 			parent gitdomain.LocalBranchName
 			title  Option[forgedomain.ProposalTitle]
 			want   string
@@ -63,6 +64,22 @@ func TestGitlabWebConnector(t *testing.T) {
 				branch: "feature-#",
 				parent: "main",
 				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature-%23&merge_request%5Btarget_branch%5D=main",
+			},
+			"draft with title": {
+				branch: "feature",
+				parent: "main",
+				draft:  true,
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   None[forgedomain.ProposalBody](),
+				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=Draft%3A+my+title",
+			},
+			"draft without title": {
+				branch: "feature",
+				parent: "main",
+				draft:  true,
+				title:  None[forgedomain.ProposalTitle](),
+				body:   None[forgedomain.ProposalBody](),
+				want:   "https://gitlab.com/organization/repo/-/merge_requests/new?merge_request%5Bsource_branch%5D=feature&merge_request%5Btarget_branch%5D=main&merge_request%5Btitle%5D=Draft%3A+feature",
 			},
 			"proposal with title": {
 				branch: "feature",
@@ -96,6 +113,7 @@ func TestGitlabWebConnector(t *testing.T) {
 				}
 				have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
 					Branch:        tt.branch,
+					Draft:         tt.draft,
 					MainBranch:    "main",
 					ParentBranch:  tt.parent,
 					ProposalBody:  tt.body,
