@@ -557,6 +557,7 @@ func prependProgram(repo execute.OpenRepoResult, data prependData, finalMessages
 			},
 			&opcodes.ProposalCreate{
 				Branch:        data.targetBranch,
+				Draft:         false,
 				Interactive:   data.config.NormalConfig.Interactive,
 				MainBranch:    data.config.ValidatedConfigData.MainBranch,
 				ProposalBody:  data.proposalBody,
