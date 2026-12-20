@@ -13,6 +13,9 @@ NODE         = $(RTA) node
 SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
+bitbucketcloud-golden-files: ${RTA}  # downloads the golden files for the Bitbucket Cloud connector tests
+	(cd tools/bitbucketcloud_golden_files && go build) && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
+
 ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
 	@$(TRIDENT) lint --scope=branch --show=verbose
 
@@ -127,6 +130,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
 		"cd tools/biome_version && make ps" \
+		"cd tools/bitbucketcloud_golden_files && make ps" \
 		"cd tools/collector_addf && make ps" \
 		"cd tools/format_cmp_or && make ps" \
 		"cd tools/format_self && make ps" \
@@ -179,6 +183,7 @@ UNIT_TEST_DIRS = \
 	./internal/... \
 	./pkg/... \
 	./tools/biome_version/... \
+	./tools/bitbucketcloud_golden_files/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
 	./tools/generate_opcodes_all/... \

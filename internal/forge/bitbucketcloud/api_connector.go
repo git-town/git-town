@@ -29,7 +29,7 @@ type APIConnector struct {
 func (self APIConnector) FindProposal(branch, target gitdomain.LocalBranchName) (Option[forgedomain.Proposal], error) {
 	self.log.Start(messages.APIProposalFindStart, branch, target)
 	query := fmt.Sprintf("source.branch.name = %q AND destination.branch.name = %q", branch, target)
-	result1, err := self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
+	response, err := self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
 		Owner:    self.Organization,
 		Query:    query,
 		RepoSlug: self.Repository,
@@ -39,52 +39,19 @@ func (self APIConnector) FindProposal(branch, target gitdomain.LocalBranchName) 
 		self.log.Failed(err.Error())
 		return None[forgedomain.Proposal](), err
 	}
-	if result1 == nil {
-		self.log.Success("none")
+	proposals, err := ParsePullRequestsResponse(response)
+	if err != nil {
+		self.log.Failed(err.Error())
 		return None[forgedomain.Proposal](), nil
 	}
-	result2, ok := result1.(map[string]any)
-	if !ok {
-		self.log.Failed(messages.APIUnexpectedResultDataStructure)
-		return None[forgedomain.Proposal](), nil
-	}
-	proposals1, has := result2["values"]
-	if !has {
-		self.log.Failed(messages.APIUnexpectedResultDataStructure)
-		return None[forgedomain.Proposal](), nil
-	}
-	proposals2, ok := proposals1.([]any)
-	if !ok {
-		self.log.Failed(messages.APIUnexpectedResultDataStructure)
-		return None[forgedomain.Proposal](), nil
-	}
-	result := []forgedomain.Proposal{}
-	for _, proposal1 := range proposals2 {
-		proposal2, ok := proposal1.(map[string]any)
-		if !ok {
-			self.log.Failed(messages.APIUnexpectedResultDataStructure)
-			return None[forgedomain.Proposal](), nil
-		}
-		proposal3, err := ParsePullRequest(proposal2)
-		if err != nil {
-			self.log.Failed(err.Error())
-			return None[forgedomain.Proposal](), nil
-		}
-		if !proposal3.Active {
-			continue
-		}
-		self.log.Success(fmt.Sprintf("#%d ", proposal3.Number))
-		proposal := forgedomain.Proposal{Data: proposal3, ForgeType: forgedomain.ForgeTypeBitbucket}
-		result = append(result, proposal)
-	}
-	switch len(result) {
+	self.logProposals(proposals)
+	switch len(proposals) {
 	case 0:
-		self.log.Success("none")
 		return None[forgedomain.Proposal](), nil
 	case 1:
-		return Some(result[0]), nil
+		return Some(newProposal(proposals[0])), nil
 	default:
-		return None[forgedomain.Proposal](), fmt.Errorf(messages.ProposalMultipleFromToFound, len(result), branch, target)
+		return None[forgedomain.Proposal](), fmt.Errorf(messages.ProposalMultipleFromToFound, len(proposals), branch, target)
 	}
 }
 
@@ -107,7 +74,7 @@ func (self APIConnector) ProposalUpdateOptions(data forgedomain.BitbucketCloudPr
 
 func (self APIConnector) SearchProposals(branch gitdomain.LocalBranchName) ([]forgedomain.Proposal, error) {
 	self.log.Start(messages.APIProposalSearchStart, branch.String())
-	response1, err := self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
+	response, err := self.client.Value.Repositories.PullRequests.List(&bitbucket.PullRequestsOptions{
 		Owner:    self.Organization,
 		Query:    fmt.Sprintf("source.branch.name = %q", branch),
 		RepoSlug: self.Repository,
@@ -117,42 +84,15 @@ func (self APIConnector) SearchProposals(branch gitdomain.LocalBranchName) ([]fo
 		self.log.Failed(err.Error())
 		return []forgedomain.Proposal{}, err
 	}
-	response2, ok := response1.(map[string]any)
-	if !ok {
-		self.log.Failed(messages.APIUnexpectedResultDataStructure)
+	proposalsData, err := ParsePullRequestsResponse(response)
+	if err != nil {
+		self.log.Failed(err.Error())
 		return []forgedomain.Proposal{}, nil
 	}
-	proposals1, has := response2["values"]
-	if !has {
-		self.log.Failed(messages.APIUnexpectedResultDataStructure)
-		return []forgedomain.Proposal{}, nil
-	}
-	proposals2, ok := proposals1.([]any)
-	if !ok {
-		self.log.Failed(messages.APIUnexpectedResultDataStructure)
-		return []forgedomain.Proposal{}, nil
-	}
-	result := []forgedomain.Proposal{}
-	for _, proposal1 := range proposals2 {
-		proposal2, ok := proposal1.(map[string]any)
-		if !ok {
-			self.log.Failed(messages.APIUnexpectedResultDataStructure)
-			return []forgedomain.Proposal{}, nil
-		}
-		proposal3, err := ParsePullRequest(proposal2)
-		if err != nil {
-			self.log.Failed(err.Error())
-			return []forgedomain.Proposal{}, nil
-		}
-		if !proposal3.Active {
-			continue
-		}
-		self.log.Success(fmt.Sprintf("#%d ", proposal3.Number))
-		proposal := forgedomain.Proposal{Data: proposal3, ForgeType: forgedomain.ForgeTypeBitbucket}
-		result = append(result, proposal)
-	}
-	if len(result) == 0 {
-		self.log.Success("none")
+	self.logProposals(proposalsData)
+	result := make([]forgedomain.Proposal, 0, len(proposalsData))
+	for _, proposalData := range proposalsData {
+		result = append(result, newProposal(proposalData))
 	}
 	return result, nil
 }
@@ -239,20 +179,32 @@ func (self APIConnector) VerifyCredentials() forgedomain.VerifyCredentialsResult
 
 // loadProposalData loads the current state of the given proposal from the Bitbucket API.
 func (self APIConnector) loadProposalData(number forgedomain.ProposalNumber) (forgedomain.BitbucketCloudProposalData, error) {
-	var emptyResult forgedomain.BitbucketCloudProposalData
 	response, err := self.client.Value.Repositories.PullRequests.Get(&bitbucket.PullRequestsOptions{
 		ID:       number.String(),
 		Owner:    self.Organization,
 		RepoSlug: self.Repository,
 	})
 	if err != nil {
+		var emptyResult forgedomain.BitbucketCloudProposalData
 		return emptyResult, err
 	}
-	responseData, ok := response.(map[string]any)
-	if !ok {
-		return emptyResult, errors.New(messages.APIUnexpectedResultDataStructure)
+	return ParsePullRequestResponse(response)
+}
+
+// logProposals logs the numbers of the given proposals, or "none" if there are none.
+func (self APIConnector) logProposals(proposals []forgedomain.BitbucketCloudProposalData) {
+	if len(proposals) == 0 {
+		self.log.Success("none")
+		return
 	}
-	return ParsePullRequest(responseData)
+	for _, proposal := range proposals {
+		self.log.Success(fmt.Sprintf("#%d ", proposal.Number))
+	}
+}
+
+// newProposal wraps the given Bitbucket Cloud proposal data into a generic proposal.
+func newProposal(data forgedomain.BitbucketCloudProposalData) forgedomain.Proposal {
+	return forgedomain.Proposal{Data: data, ForgeType: forgedomain.ForgeTypeBitbucket}
 }
 
 // ============================================================================
