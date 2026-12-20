@@ -26,6 +26,7 @@ This monorepo contains a number of codebases:
      [Make for Windows](https://gnuwin32.sourceforge.net/packages/make.htm) or
      run `choco install make` if [Chocolatey](https://chocolatey.org) is
      available.
+   - Windows users also need `unzip`, for example via `choco install unzip`
 3. If you want to use the Git Town executable compiled from source,
    add `~/go/bin` (or wherever `go install` puts executables on your machine) to
    your $PATH environment variable.

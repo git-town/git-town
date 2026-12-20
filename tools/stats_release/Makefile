@@ -10,5 +10,3 @@ ps: unit ${RTA} ${TRIDENT}
 
 unit: ${RTA}  # runs only the unit tests
 	$(GO) test ./...
-
-.DEFAULT_GOAL := ps
