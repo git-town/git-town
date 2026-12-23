@@ -53,29 +53,8 @@ func (self *ProposalCreate) Run(args shared.RunArgs) error {
 	}
 
 createProposal:
-	upstreamURL := None[giturl.Parts]()
-	remotes, err := args.Git.Remotes(args.Backend)
-	if err != nil {
-		return err
-	}
-	if remotes.HasUpstream() {
-		if upstream, hasUpstream := gitconfig.RemoteURL(args.Backend, gitdomain.RemoteUpstream).Get(); hasUpstream {
-			upstreamURL = giturl.Parse(upstream)
-		}
-	}
-	if upstream, hasUpstream := upstreamURL.Get(); hasUpstream {
-		config := args.Config.Value.NormalConfig
-		if hostnameOverride, hasHostnameOverride := config.HostingOriginHostname.Get(); hasHostnameOverride {
-			// Only a shared alias inherits the development remote's hostname override.
-			config.HostingOriginHostname = None[configdomain.HostingOriginHostname]()
-			if development, hasDevelopment := config.DevURL(args.Backend).Get(); hasDevelopment && development.Host == upstream.Host {
-				upstream.Host = hostnameOverride.String()
-				upstreamURL = Some(upstream)
-			}
-		}
-	}
 	// TODO: create proposal with embedded lineage here. The lineage is loaded below.
-	err = connector.CreateProposal(forgedomain.CreateProposalArgs{
+	err := connector.CreateProposal(forgedomain.CreateProposalArgs{
 		Branch:         self.Branch,
 		Draft:          self.Draft,
 		FrontendRunner: args.Frontend,
@@ -84,7 +63,7 @@ createProposal:
 		ParentBranch:   parentBranch,
 		ProposalBody:   self.ProposalBody,
 		ProposalTitle:  self.ProposalTitle,
-		UpstreamURL:    upstreamURL,
+		UpstreamURL:    func() (Option[giturl.Parts], error) { return upstreamURL(args) },
 	})
 	if err != nil {
 		return err
@@ -97,4 +76,30 @@ createProposal:
 		})
 	}
 	return nil
+}
+
+// upstreamURL provides the URL of the upstream remote, if there is one.
+func upstreamURL(args shared.RunArgs) (Option[giturl.Parts], error) {
+	result := None[giturl.Parts]()
+	remotes, err := args.Git.Remotes(args.Backend)
+	if err != nil {
+		return result, err
+	}
+	if remotes.HasUpstream() {
+		if upstream, hasUpstream := gitconfig.RemoteURL(args.Backend, gitdomain.RemoteUpstream).Get(); hasUpstream {
+			result = giturl.Parse(upstream)
+		}
+	}
+	if upstream, hasUpstream := result.Get(); hasUpstream {
+		config := args.Config.Value.NormalConfig
+		if hostnameOverride, hasHostnameOverride := config.HostingOriginHostname.Get(); hasHostnameOverride {
+			// Only a shared alias inherits the development remote's hostname override.
+			config.HostingOriginHostname = None[configdomain.HostingOriginHostname]()
+			if development, hasDevelopment := config.DevURL(args.Backend).Get(); hasDevelopment && development.Host == upstream.Host {
+				upstream.Host = hostnameOverride.String()
+				result = Some(upstream)
+			}
+		}
+	}
+	return result, nil
 }

@@ -107,7 +107,7 @@ func TestWebConnector(t *testing.T) {
 					ParentBranch:  tt.parent,
 					ProposalBody:  tt.body,
 					ProposalTitle: tt.title,
-				})
+				}, None[giturl.Parts]())
 				must.EqOp(t, tt.want, have)
 			})
 		}
@@ -177,8 +177,7 @@ func TestWebConnector(t *testing.T) {
 						ParentBranch:  tt.parent,
 						ProposalBody:  forgedomain.NewProposalBodyOpt("my body"),
 						ProposalTitle: Some(forgedomain.ProposalTitle("my title")),
-						UpstreamURL:   giturl.Parse(tt.upstream),
-					})
+					}, giturl.Parse(tt.upstream))
 					must.EqOp(t, tt.want, have)
 				})
 			}
@@ -194,7 +193,7 @@ func TestWebConnector(t *testing.T) {
 				Branch:       "feat/x",
 				MainBranch:   "main-legacy",
 				ParentBranch: "main-legacy",
-			})
+			}, None[giturl.Parts]())
 			must.EqOp(t, "https://github.com/organization/repo/compare/main-legacy...feat%2Fx?expand=1", have)
 		})
 	})

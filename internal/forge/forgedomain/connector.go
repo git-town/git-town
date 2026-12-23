@@ -36,7 +36,7 @@ type CreateProposalArgs struct {
 	ParentBranch   gitdomain.LocalBranchName
 	ProposalBody   Option[ProposalBody]
 	ProposalTitle  Option[ProposalTitle]
-	UpstreamURL    Option[giturl.Parts]
+	UpstreamURL    func() (Option[giturl.Parts], error) // runs Git commands, call this only if you need it
 }
 
 // CredentialVerifier describes capabilities to verify credentials.
