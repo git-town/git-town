@@ -1,4 +1,3 @@
-@messyoutput
 Feature: enter the Gitea API token
 
   Background:

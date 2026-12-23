@@ -1,4 +1,3 @@
-@messyoutput
 Feature: ask for information not provided by the config file
 
   Scenario:

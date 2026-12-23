@@ -1,4 +1,3 @@
-@messyoutput
 Feature: setup a new repo when I have configured some things in global Git metadata
 
   Scenario:

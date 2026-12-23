@@ -1,4 +1,3 @@
-@messyoutput
 Feature: a global API token of another forge exists
 
   Scenario: on GitHub, with global GitLab token

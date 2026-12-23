@@ -115,7 +115,7 @@ func (self *AuthConnector) SquashMergeProposal(number forgedomain.ProposalNumber
 	return nil
 }
 
-func (self *AuthConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedBody gitdomain.ProposalBody) error {
+func (self *AuthConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedBody forgedomain.ProposalBody) error {
 	client, err := self.getClient()
 	if err != nil {
 		return err

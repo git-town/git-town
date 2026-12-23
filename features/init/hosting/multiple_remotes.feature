@@ -1,4 +1,3 @@
-@messyoutput
 Feature: Configure a different development remote
 
   Background:

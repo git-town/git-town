@@ -1,0 +1,73 @@
+name: Linux
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make setup-ci
+      - run: make ps-all
+      - name: Indicate formatting issues
+        run: git diff HEAD --exit-code --color
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make unit-race
+      - run: make unit-text-runner
+
+  end-to-end:
+    name: E2E
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: sudo apt update
+      - name: install Spanish language pack
+        run: sudo apt-get install language-pack-es language-pack-es-base
+      - run: make cuke
+        shell: 'script -q -e -c "bash {0}"' # this creates /dev/tty needed by BubbleTea
+
+  end-to-end-old:
+    name: E2E old Git
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/cache@v4
+        with:
+          path: git-2.30.0
+          key: ${{ runner.os }}-git
+      - run: sudo apt update
+      - name: install Spanish language pack
+        run: sudo apt-get install language-pack-es language-pack-es-base
+      - name: Install old Git
+        # https://git-scm.com/book/en/v2/Getting-Started-Installing-Git
+        run: |
+          sudo apt-get install dh-autoreconf libcurl4-gnutls-dev libexpat1-dev gettext libz-dev libssl-dev
+          curl -O https://www.kernel.org/pub/software/scm/git/git-2.30.0.tar.gz
+          tar -zxf git-2.30.0.tar.gz
+          cd git-2.30.0
+          make configure
+          ./configure --prefix=/usr
+          make all
+          sudo make install
+          git --version
+      - run: make cuke
+        shell: 'script -q -e -c "bash {0}"' # this creates /dev/tty needed by BubbleTea

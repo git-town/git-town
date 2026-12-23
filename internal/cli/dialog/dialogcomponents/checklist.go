@@ -17,13 +17,12 @@ func CheckList[S any](entries list.Entries[S], selections []int, title, help str
 		return nil, true, err
 	}
 	cursor := entries.FirstEnabled()
-	program := tea.NewProgram(CheckListModel[S]{
+	program := NewProgram(dialogName, inputs.Next(), CheckListModel[S]{
 		help:       help,
 		List:       list.NewList(entries, cursor),
 		Selections: selections,
 		title:      title,
 	})
-	SendInputs(dialogName, inputs.Next(), program)
 	dialogResult, err := program.Run()
 	result := dialogResult.(CheckListModel[S])
 	return result.CheckedEntries(), result.Aborted(), err

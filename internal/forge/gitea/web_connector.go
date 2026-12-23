@@ -39,7 +39,14 @@ func (self WebConnector) DefaultProposalMessage(data forgedomain.ProposalData) s
 
 func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs) string {
 	toCompare := data.ParentBranch.String() + "..." + data.Branch.String()
-	return fmt.Sprintf("%s/compare/%s", self.RepositoryURL(), url.PathEscape(toCompare))
+	result := fmt.Sprintf("%s/compare/%s", self.RepositoryURL(), url.PathEscape(toCompare))
+	if data.Draft.ShouldCreateDraftProposals() {
+		query := url.Values{}
+		proposalTitle := data.ProposalTitle.GetOr(forgedomain.ProposalTitle(data.Branch.String())).AddPrefix("WIP:")
+		query.Add("title", proposalTitle.String())
+		result += "?" + query.Encode()
+	}
+	return result
 }
 
 func (self WebConnector) ProposalReference(data forgedomain.ProposalData) string {

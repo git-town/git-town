@@ -1,4 +1,3 @@
-@messyoutput
 Feature: select a branch that is active in another worktree as the new parent
 
   Background:

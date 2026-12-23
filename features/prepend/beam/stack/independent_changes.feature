@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam a commit from a stack with independent changes into a prepended branch
 
   Background:

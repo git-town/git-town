@@ -23,7 +23,6 @@ func TestMain(_ *testing.M) {
 	options.Paths = pflag.Args()
 	flagThis := len(os.Getenv("cukethis")) > 0
 	flagSmoke := len(os.Getenv("smoke")) > 0
-	flagMessyOutput := os.Getenv("messyoutput")
 	flagVerbose := len(os.Getenv("verbose")) > 0
 	cucumber.CukeUpdate = len(os.Getenv("cukeupdate")) > 0
 	switch {
@@ -42,15 +41,6 @@ func TestMain(_ *testing.M) {
 		options.Concurrency = runtime.NumCPU()
 	} else {
 		options.Concurrency = runtime.NumCPU() * 4
-	}
-	switch flagMessyOutput {
-	case "":
-	case "0":
-		options.Tags = "~@messyoutput"
-	case "1":
-		options.Tags = "@messyoutput"
-	default:
-		panic("unknown value for messyoutput")
 	}
 	if flagSmoke {
 		options.Tags = "@smoke"
