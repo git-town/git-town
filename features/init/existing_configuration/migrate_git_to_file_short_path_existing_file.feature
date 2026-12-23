@@ -1,4 +1,3 @@
-@messyoutput
 Feature: preserve config file values when migrating Git metadata via the short path
 
   Background:

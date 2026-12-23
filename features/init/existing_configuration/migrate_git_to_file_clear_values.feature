@@ -1,4 +1,3 @@
-@messyoutput
 Feature: clear local Git settings while migrating to a config file
 
   Background:
