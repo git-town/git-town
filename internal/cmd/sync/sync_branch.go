@@ -97,6 +97,23 @@ type localBranchProgramArgs struct {
 	parentSHAPrevious  Option[gitdomain.SHA]
 }
 
+// FeatureSyncStrategy provides the strategy with which BranchProgram syncs local branches of the given type,
+// or None if branches of this type don't sync using a feature sync strategy.
+func FeatureSyncStrategy(branchType configdomain.BranchType, normalConfig config.NormalConfig) Option[configdomain.SyncStrategy] {
+	switch branchType {
+	case configdomain.BranchTypeFeatureBranch, configdomain.BranchTypeParkedBranch:
+		return Some(normalConfig.SyncFeatureStrategy.SyncStrategy())
+	case configdomain.BranchTypePrototypeBranch:
+		return Some(normalConfig.SyncPrototypeStrategy.SyncStrategy())
+	case
+		configdomain.BranchTypeContributionBranch,
+		configdomain.BranchTypeMainBranch,
+		configdomain.BranchTypeObservedBranch,
+		configdomain.BranchTypePerennialBranch:
+	}
+	return None[configdomain.SyncStrategy]()
+}
+
 func RemoveAncestorCommits(args RemoveAncestorCommitsArgs) {
 	args.Program.Value.Add(
 		&opcodes.CheckoutIfNeeded{Branch: args.Branch},
@@ -128,9 +145,10 @@ func localBranchProgram(args localBranchProgramArgs) {
 		return
 	}
 	args.Program.Value.Add(&opcodes.CheckoutIfNeeded{Branch: args.localName})
+	syncStrategy := FeatureSyncStrategy(branchType, args.Config.NormalConfig).GetOrZero()
 	switch branchType {
 	case configdomain.BranchTypeFeatureBranch:
-		FeatureBranchProgram(args.Config.NormalConfig.SyncFeatureStrategy.SyncStrategy(), featureBranchArgs{
+		FeatureBranchProgram(syncStrategy, featureBranchArgs{
 			firstCommitMessage:   args.firstCommitMessage,
 			initialParentName:    args.parentNameInitial,
 			initialParentSHA:     args.parentSHAInitial,
@@ -145,7 +163,7 @@ func localBranchProgram(args localBranchProgramArgs) {
 	case configdomain.BranchTypePerennialBranch, configdomain.BranchTypeMainBranch:
 		PerennialBranchProgram(args.branchInfo, args.BranchProgramArgs)
 	case configdomain.BranchTypeParkedBranch:
-		ParkedBranchProgram(args.Config.NormalConfig.SyncFeatureStrategy.SyncStrategy(), args.InitialBranch, featureBranchArgs{
+		ParkedBranchProgram(syncStrategy, args.InitialBranch, featureBranchArgs{
 			firstCommitMessage:   args.firstCommitMessage,
 			initialParentName:    args.parentNameInitial,
 			initialParentSHA:     args.parentSHAInitial,
@@ -162,7 +180,7 @@ func localBranchProgram(args localBranchProgramArgs) {
 	case configdomain.BranchTypeObservedBranch:
 		ObservedBranchProgram(args.branchInfo, args.Program)
 	case configdomain.BranchTypePrototypeBranch:
-		FeatureBranchProgram(args.Config.NormalConfig.SyncPrototypeStrategy.SyncStrategy(), featureBranchArgs{
+		FeatureBranchProgram(syncStrategy, featureBranchArgs{
 			firstCommitMessage:   args.firstCommitMessage,
 			initialParentName:    args.parentNameInitial,
 			initialParentSHA:     args.parentSHAInitial,
