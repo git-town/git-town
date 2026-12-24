@@ -1,4 +1,3 @@
-@messyoutput
 Feature: switch to a new remote branch using the --all flag
 
   Scenario Outline: flag variations

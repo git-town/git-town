@@ -52,3 +52,15 @@ Feature: auto-resolve phantom merge conflicts in several files
       line 1 changed by branch-1
       line 2 changed by branch-2
       """
+
+  Scenario: undo
+    When I run "git-town undo"
+    Then Git Town runs the commands
+      | BRANCH   | COMMAND                                                   |
+      | branch-2 | git merge --abort                                         |
+      |          | git checkout main                                         |
+      | main     | git reset --hard {{ sha 'main commit 2' }}                |
+      |          | git branch branch-1 {{ sha-initial 'branch-1 commit 2' }} |
+      |          | git checkout branch-2                                     |
+    And no merge is now in progress
+    And the initial commits exist now

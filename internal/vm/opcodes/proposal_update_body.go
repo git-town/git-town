@@ -4,14 +4,13 @@ import (
 	"errors"
 
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/git-town/git-town/v24/internal/vm/shared"
 )
 
 type ProposalUpdateBody struct {
 	Proposal    forgedomain.Proposal
-	UpdatedBody gitdomain.ProposalBody
+	UpdatedBody forgedomain.ProposalBody
 }
 
 func (self *ProposalUpdateBody) Run(args shared.RunArgs) error {

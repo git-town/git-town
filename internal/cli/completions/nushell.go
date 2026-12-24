@@ -24,9 +24,22 @@ func Nushell(rootCmd *cobra.Command, includeDescriptions bool) string {
 	result := strings.Builder{}
 	fmt.Fprintf(&result, "# nushell completion for %s\n", rootName)
 	fmt.Fprintf(&result, nushellUsage, rootName)
-	fmt.Fprintf(&result, nushellHelpers, nushellString(nushellBranchesCompleter(rootName)), nushellString(nushellRemotesCompleter(rootName)))
+	completionRequest := cobra.ShellCompRequestCmd
+	if !includeDescriptions {
+		completionRequest = cobra.ShellCompNoDescRequestCmd
+	}
+	fmt.Fprintf(&result, nushellHelpers,
+		nushellString(nushellBranchesCompleter(rootName)),
+		nushellString(nushellRemotesCompleter(rootName)),
+		nushellString(nushellCobraCompleter(rootName)),
+		rootName,
+		completionRequest,
+	)
 	for _, command := range commands {
-		writeNushellChoicesCompleter(&result, command, rootName)
+		writeNushellArgsCompleter(&result, command, rootName)
+		for _, flag := range nushellFlags(command) {
+			writeNushellFlagCompleter(&result, command, flag, rootName)
+		}
 	}
 	for _, command := range commands {
 		for _, programName := range nushellProgramNames(rootName) {
@@ -48,8 +61,8 @@ func WriteNushell(writer io.Writer, rootCmd *cobra.Command, includeDescriptions 
 // The second return value indicates whether such a function exists.
 func nushellArgsCompleter(command *cobra.Command, rootName string) (string, bool) {
 	argsText := nushellArgsText(command)
-	if len(nushellChoices(argsText)) > 0 {
-		return nushellChoicesCompleter(command, rootName), true
+	if nushellHasCobraArgsCompletion(command) || len(nushellChoices(argsText)) > 0 {
+		return nushellCommandArgsCompleter(command, rootName), true
 	}
 	lowerArgsText := strings.ToLower(argsText)
 	if strings.Contains(lowerArgsText, "branch") {
@@ -89,9 +102,28 @@ func nushellChoices(argsText string) []string {
 	return result
 }
 
-// nushellChoicesCompleter provides the name of the Nushell function
-// that auto-completes the fixed values for the positional arguments of the given command.
-func nushellChoicesCompleter(command *cobra.Command, rootName string) string {
+// nushellCobraCompleter provides the name of the Nushell function
+// that asks the executable which values to auto-complete.
+// Nushell code calls it via its name without quotes.
+func nushellCobraCompleter(rootName string) string {
+	return "nu-complete " + rootName + " cobra"
+}
+
+// nushellCobraWords provides the Nushell list of words that asks Cobra for completions
+// of the given command, followed by the given words.
+func nushellCobraWords(command *cobra.Command, rootName string, additionalWords ...string) string {
+	words := append(strings.Fields(nushellSubcommandPath(command, rootName)), additionalWords...)
+	words = append(words, "")
+	quotedWords := make([]string, len(words))
+	for wordIndex, word := range words {
+		quotedWords[wordIndex] = nushellString(word)
+	}
+	return "[" + strings.Join(quotedWords, " ") + "]"
+}
+
+// nushellCommandArgsCompleter provides the name of the Nushell function
+// that auto-completes the positional arguments that are specific to the given command.
+func nushellCommandArgsCompleter(command *cobra.Command, rootName string) string {
 	return "nu-complete " + rootName + nushellSubcommandPath(command, rootName)
 }
 
@@ -107,20 +139,73 @@ func nushellCommands(command *cobra.Command) []*cobra.Command {
 	return result
 }
 
+// nushellFlagCompleter provides the name of the Nushell function
+// that auto-completes the value of the given flag of the given command.
+func nushellFlagCompleter(command *cobra.Command, flag *pflag.Flag, rootName string) string {
+	return nushellCommandArgsCompleter(command, rootName) + " flag-" + flag.Name
+}
+
 // nushellFlagType provides the Nushell type of the value of the given flag.
 // An empty result means the flag doesn't take a value, i.e. it is a switch.
 //
-// Nushell doesn't support flags with optional values like "--up" and "--up=2".
-// They are defined as switches because the short form is more common.
+// Flags containing file names use the "glob" type.
+// Nushell expands "~" in their unquoted values and auto-completes file names for them.
+// The "path" type would also do that, but some Nushell versions convert relative paths into absolute ones,
+// which breaks the value "-" (read from STDIN).
 func nushellFlagType(flag *pflag.Flag) string {
 	if flag.NoOptDefVal != "" {
 		return ""
+	}
+	if _, isFilename := flag.Annotations[cobra.BashCompFilenameExt]; isFilename {
+		return "glob"
 	}
 	switch flag.Value.Type() {
 	case "int", "int8", "int16", "int32", "int64", "uint", "uint8", "uint16", "uint32", "uint64":
 		return "int"
 	}
 	return "string"
+}
+
+// nushellFlags provides the flags of the given command that the Nushell signature should declare.
+//
+// Nushell doesn't support flags with optional values, like "--up" and "--up=2".
+// Declaring them as switches makes Nushell reject "--up=2".
+// Nushell passes undeclared flags through unchanged,
+// so leaving them out keeps all their forms working.
+func nushellFlags(command *cobra.Command) []*pflag.Flag {
+	command.InitDefaultHelpFlag()
+	result := []*pflag.Flag{}
+	collect := func(flag *pflag.Flag) {
+		if nushellHasOptionalValue(flag) {
+			return
+		}
+		result = append(result, flag)
+	}
+	command.NonInheritedFlags().VisitAll(collect)
+	command.InheritedFlags().VisitAll(collect)
+	return result
+}
+
+// nushellHasCobraArgsCompletion indicates whether Cobra knows how to auto-complete
+// the positional arguments of the given command.
+func nushellHasCobraArgsCompletion(command *cobra.Command) bool {
+	return command.ValidArgsFunction != nil || len(command.ValidArgs) > 0
+}
+
+// nushellHasCobraFlagCompletion indicates whether Cobra knows how to auto-complete
+// the value of the given flag of the given command.
+func nushellHasCobraFlagCompletion(command *cobra.Command, flag *pflag.Flag) bool {
+	if nushellFlagType(flag) == "" {
+		return false
+	}
+	_, hasCompletionFunc := command.GetFlagCompletionFunc(flag.Name)
+	return hasCompletionFunc
+}
+
+// nushellHasOptionalValue indicates whether the given flag takes a value that users can omit,
+// like "--up" and "--up=2".
+func nushellHasOptionalValue(flag *pflag.Flag) bool {
+	return flag.NoOptDefVal != "" && flag.Value.Type() != "bool"
 }
 
 // nushellHasSubcommands indicates whether the given command has subcommands that users can call.
@@ -164,9 +249,16 @@ func nushellSubcommandPath(command *cobra.Command, rootName string) string {
 	return strings.TrimPrefix(command.CommandPath(), rootName)
 }
 
-// writeNushellChoicesCompleter writes the Nushell function that auto-completes the fixed values
-// for the positional arguments of the given command, if the command has such values.
-func writeNushellChoicesCompleter(builder *strings.Builder, command *cobra.Command, rootName string) {
+// writeNushellArgsCompleter writes the Nushell function that auto-completes
+// the positional arguments that are specific to the given command, if the command has such arguments.
+// If Cobra knows how to complete them, the function asks the executable.
+// Otherwise it provides the fixed values that the usage text of the command lists.
+func writeNushellArgsCompleter(builder *strings.Builder, command *cobra.Command, rootName string) {
+	completerName := nushellString(nushellCommandArgsCompleter(command, rootName))
+	if nushellHasCobraArgsCompletion(command) {
+		fmt.Fprintf(builder, "def %s [] {\n  %s %s\n}\n\n", completerName, nushellCobraCompleter(rootName), nushellCobraWords(command, rootName))
+		return
+	}
 	choices := nushellChoices(nushellArgsText(command))
 	if len(choices) == 0 {
 		return
@@ -175,7 +267,7 @@ func writeNushellChoicesCompleter(builder *strings.Builder, command *cobra.Comma
 	for choiceIndex, choice := range choices {
 		quotedChoices[choiceIndex] = nushellString(choice)
 	}
-	fmt.Fprintf(builder, "def %s [] {\n  [%s]\n}\n\n", nushellString(nushellChoicesCompleter(command, rootName)), strings.Join(quotedChoices, " "))
+	fmt.Fprintf(builder, "def %s [] {\n  [%s]\n}\n\n", completerName, strings.Join(quotedChoices, " "))
 }
 
 // writeNushellExtern writes the Nushell signature of the given command when called via the given program name.
@@ -192,8 +284,7 @@ func writeNushellExtern(builder *strings.Builder, command *cobra.Command, progra
 		}
 		writeNushellLine(builder, line, nushellArgsText(command), includeDescriptions)
 	}
-	command.InitDefaultHelpFlag()
-	writeFlag := func(flag *pflag.Flag) {
+	for _, flag := range nushellFlags(command) {
 		line := "  --" + flag.Name
 		if flag.Shorthand != "" {
 			line += "(-" + flag.Shorthand + ")"
@@ -201,11 +292,25 @@ func writeNushellExtern(builder *strings.Builder, command *cobra.Command, progra
 		if flagType := nushellFlagType(flag); flagType != "" {
 			line += ": " + flagType
 		}
+		if nushellHasCobraFlagCompletion(command, flag) {
+			line += "@" + nushellString(nushellFlagCompleter(command, flag, rootName))
+		}
 		writeNushellLine(builder, line, flag.Usage, includeDescriptions)
 	}
-	command.NonInheritedFlags().VisitAll(writeFlag)
-	command.InheritedFlags().VisitAll(writeFlag)
 	builder.WriteString("]\n\n")
+}
+
+// writeNushellFlagCompleter writes the Nushell function that auto-completes the value of the given flag
+// of the given command, if Cobra knows how to complete it.
+func writeNushellFlagCompleter(builder *strings.Builder, command *cobra.Command, flag *pflag.Flag, rootName string) {
+	if !nushellHasCobraFlagCompletion(command, flag) {
+		return
+	}
+	fmt.Fprintf(builder, "def %s [] {\n  %s %s\n}\n\n",
+		nushellString(nushellFlagCompleter(command, flag, rootName)),
+		nushellCobraCompleter(rootName),
+		nushellCobraWords(command, rootName, "--"+flag.Name),
+	)
 }
 
 // writeNushellLine writes the given line of a Nushell signature, followed by the given description if wanted.
@@ -241,6 +346,27 @@ def %s [] {
 # provides the names of all Git remotes
 def %s [] {
   ^git remote | complete | get stdout | lines
+}
+
+# asks %[4]s which values to auto-complete after the given words
+# and falls back to Nushell's own completions if there are none
+def %[3]s [words: list<string>] {
+  let completions = (
+    ^%[4]s %[5]s ...$words
+    | complete
+    | get stdout
+    | lines
+    | where not ($it | str starts-with ':')
+    | each {|line|
+        let parts = ($line | split row "\t")
+        if ($parts | length) > 1 {
+          {value: ($parts | first), description: ($parts | last)}
+        } else {
+          {value: ($parts | first)}
+        }
+      }
+  )
+  if ($completions | is-empty) { null } else { $completions }
 }
 
 `

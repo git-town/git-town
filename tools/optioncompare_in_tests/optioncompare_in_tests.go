@@ -87,6 +87,13 @@ func getSomeCall(expr ast.Expr) *ast.CallExpr {
 	return nil
 }
 
+// indicates whether the given path is an ignored folder or located inside one
+func isIgnoredPath(path string) bool {
+	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
+	topLevelName, _, _ := strings.Cut(cleanedPath, string(filepath.Separator))
+	return topLevelName == ".rumdl_cache" || topLevelName == "vendor"
+}
+
 // isTestFile checks if the file is a unit test file
 func isTestFile(filePath string) bool {
 	return strings.HasSuffix(filePath, "_test.go") || filePath == "internal/test/cucumber/steps.go"
@@ -125,7 +132,12 @@ func lintFile(filePath string) error {
 
 func main() {
 	err := filepath.Walk(".", func(path string, fileInfo os.FileInfo, err error) error {
-		if err != nil || shouldSkipPath(path) || fileInfo.IsDir() || !strings.HasSuffix(path, ".go") || !isTestFile(path) {
+		// Check this before the error because files in ignored folders
+		// can disappear while this linter runs.
+		if isIgnoredPath(path) {
+			return filepath.SkipDir
+		}
+		if err != nil || fileInfo.IsDir() || !strings.HasSuffix(path, ".go") || !isTestFile(path) {
 			return err
 		}
 		if err := lintFile(path); err != nil {
@@ -136,15 +148,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("Error walking current directory: %v\n", err)
 	}
-}
-
-// indicates whether a given path should be skipped
-func shouldSkipPath(path string) bool {
-	cleanedPath := filepath.Clean(path) // resolve any ".." or "." components and get a canonical path.
-	if strings.HasPrefix(cleanedPath, "vendor"+string(filepath.Separator)) {
-		return true
-	}
-	return false
 }
 
 // transformToEqualSome transforms must.Eq(t, Some(x), y) to must.True(t, y.EqualSome(x))

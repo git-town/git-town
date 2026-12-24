@@ -1,10 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/kevgo/text-runner/refs/heads/main/documentation/text-runner.schema.json",
   "files": "**/*.md",
-  "exclude": [
-    "website/src/SUMMARY.md",
-    "vendor/"
-  ],
+  "exclude": ["website/src/SUMMARY.md", "CHANGELOG.md", "vendor/"],
   "format": "dot",
   // regex patterns for link targets to ignore
   "ignoreLinkTargets": [],

@@ -19,12 +19,11 @@ func RadioList[S any](entries list.Entries[S], cursor int, title, help string, i
 		var zero S
 		return zero, true, err
 	}
-	program := tea.NewProgram(radioListModel[S]{
+	program := NewProgram(dialogName, inputs.Next(), radioListModel[S]{
 		help:  help,
 		List:  list.NewList(entries, cursor),
 		title: title,
 	})
-	SendInputs(dialogName, inputs.Next(), program)
 	dialogResult, err := program.Run()
 	result := dialogResult.(radioListModel[S])
 	return result.SelectedData(), result.Aborted(), err

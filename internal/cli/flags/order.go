@@ -15,6 +15,7 @@ const orderLong = "order"
 func Order() (AddFunc, ReadOrderFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.Flags().StringP(orderLong, "o", "", "sort order for branch list (asc or desc)")
+		registerValueCompletion(cmd, orderLong, configdomain.OrderValues)
 	}
 	readFlag := func(cmd *cobra.Command) (Option[configdomain.Order], error) {
 		text, errFlag := cmd.Flags().GetString(orderLong)

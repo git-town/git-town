@@ -1,4 +1,3 @@
-@messyoutput
 Feature: enter the GitLab API token
 
   Background:

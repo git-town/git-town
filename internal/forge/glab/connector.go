@@ -36,6 +36,9 @@ func (self Connector) BrowseRepository(runner subshelldomain.Runner) error {
 
 func (self Connector) CreateProposal(data forgedomain.CreateProposalArgs) error {
 	args := []string{"mr", "create", "--source-branch=" + data.Branch.String(), "--target-branch=" + data.ParentBranch.String()}
+	if data.Draft.ShouldCreateDraftProposals() {
+		args = append(args, "--draft")
+	}
 	title, hasTitle := data.ProposalTitle.Get()
 	if hasTitle {
 		args = append(args, "--title="+title.String())
@@ -122,7 +125,7 @@ func (self Connector) SquashMergeProposal(number forgedomain.ProposalNumber, mes
 	return self.Frontend.Run("glab", args...)
 }
 
-func (self Connector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedDescription gitdomain.ProposalBody) error {
+func (self Connector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedDescription forgedomain.ProposalBody) error {
 	return self.Frontend.Run("glab", "mr", "update", proposalData.Data().Number.String(), "--description="+updatedDescription.String())
 }
 

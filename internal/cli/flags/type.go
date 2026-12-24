@@ -18,6 +18,7 @@ const (
 func BranchType() (AddFunc, ReadTypeFlagFunc) {
 	addFlag := func(cmd *cobra.Command) {
 		cmd.PersistentFlags().StringP(typeLong, typeShort, "", "limit the list of branches to switch to the given branch type(s)")
+		registerValueCompletion(cmd, typeLong, configdomain.AllBranchTypes())
 	}
 	readFlag := func(cmd *cobra.Command) ([]configdomain.BranchType, error) {
 		value, err := cmd.Flags().GetString(typeLong)

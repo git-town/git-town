@@ -1,4 +1,3 @@
-@messyoutput
 Feature: remove existing configuration in Git metadata
 
   Background:

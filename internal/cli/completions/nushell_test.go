@@ -23,6 +23,11 @@ func TestNushell(t *testing.T) {
 		hackCmd.Flags().Uint("depth", 0, "the depth")
 		hackCmd.Flags().Uint("up", 0, "commit into an ancestor")
 		hackCmd.Flags().Lookup("up").NoOptDefVal = "1"
+		must.NoError(t, hackCmd.RegisterFlagCompletionFunc("up", cobra.FixedCompletions([]cobra.Completion{"1", "2"}, cobra.ShellCompDirectiveNoFileComp)))
+		hackCmd.Flags().String("strategy", "", "the strategy")
+		must.NoError(t, hackCmd.RegisterFlagCompletionFunc("strategy", cobra.FixedCompletions([]cobra.Completion{"api", "merge"}, cobra.ShellCompDirectiveNoFileComp)))
+		hackCmd.Flags().String("body-file", "", "the body file")
+		must.NoError(t, hackCmd.MarkFlagFilename("body-file"))
 		rootCmd.AddCommand(&hackCmd)
 		offlineCmd := cobra.Command{RunE: noop, Short: "Set offline mode", Use: "offline [(yes | no)]"}
 		rootCmd.AddCommand(&offlineCmd)
@@ -81,6 +86,35 @@ def "nu-complete git-town remotes" [] {
   ^git remote | complete | get stdout | lines
 }
 
+# asks git-town which values to auto-complete after the given words
+# and falls back to Nushell's own completions if there are none
+def "nu-complete git-town cobra" [words: list<string>] {
+  let completions = (
+    ^git-town __complete ...$words
+    | complete
+    | get stdout
+    | lines
+    | where not ($it | str starts-with ':')
+    | each {|line|
+        let parts = ($line | split row "\t")
+        if ($parts | length) > 1 {
+          {value: ($parts | first), description: ($parts | last)}
+        } else {
+          {value: ($parts | first)}
+        }
+      }
+  )
+  if ($completions | is-empty) { null } else { $completions }
+}
+
+def "nu-complete git-town hack flag-strategy" [] {
+  nu-complete git-town cobra ["hack" "--strategy" ""]
+}
+
+def "nu-complete git-town help" [] {
+  nu-complete git-town cobra ["help" ""]
+}
+
 def "nu-complete git-town offline" [] {
   ["yes" "no"]
 }
@@ -122,32 +156,34 @@ export extern "git town config remove" [
 # Create a branch
 export extern "git-town hack" [
   ...args: string@"nu-complete git-town branches"  # <branch>
+  --body-file: glob  # the body file
   --depth: int  # the depth
   --help(-h)  # help for hack
   --message(-m): string  # the commit message
   --prototype(-p)  # create a "prototype" branch
-  --up  # commit into an ancestor
+  --strategy: string@"nu-complete git-town hack flag-strategy"  # the strategy
 ]
 
 # Create a branch
 export extern "git town hack" [
   ...args: string@"nu-complete git-town branches"  # <branch>
+  --body-file: glob  # the body file
   --depth: int  # the depth
   --help(-h)  # help for hack
   --message(-m): string  # the commit message
   --prototype(-p)  # create a "prototype" branch
-  --up  # commit into an ancestor
+  --strategy: string@"nu-complete git-town hack flag-strategy"  # the strategy
 ]
 
 # Help about any command
 export extern "git-town help" [
-  ...args: string  # [command]
+  ...args: string@"nu-complete git-town help"  # [command]
   --help(-h)  # help for help
 ]
 
 # Help about any command
 export extern "git town help" [
-  ...args: string  # [command]
+  ...args: string@"nu-complete git-town help"  # [command]
   --help(-h)  # help for help
 ]
 
@@ -182,13 +218,15 @@ export extern "git town repo" [
 		have := completions.Nushell(exampleRootCmd(), false)
 		must.StrContains(t, have, `export extern "git town hack" [
   ...args: string@"nu-complete git-town branches"
+  --body-file: glob
   --depth: int
   --help(-h)
   --message(-m): string
   --prototype(-p)
-  --up
+  --strategy: string@"nu-complete git-town hack flag-strategy"
 ]
 `)
+		must.StrContains(t, have, "^git-town __completeNoDesc ...$words")
 		must.StrNotContains(t, have, "# Create a branch")
 	})
 }
