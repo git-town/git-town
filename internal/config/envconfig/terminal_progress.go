@@ -5,53 +5,41 @@ import (
 	"strings"
 )
 
-type terminalDetector struct {
-	// the lowercase value of the TERM environment variable
-	value string
+// progressDetector is a helper for detecting whether a terminal supports OSC 9;4 progress sequences.
+type progressDetector struct {
+	// the lowercase term of the TERM environment variable
+	term string
 	// the lowercase value of the TERM_PROGRAM environment variable
-	program string
+	termProgram string
 }
 
-func newTerminalDetector(env EnvVars) terminalDetector {
-	return terminalDetector{
-		value:   strings.ToLower(env.GetOpt(term).GetOr("")),
-		program: strings.ToLower(env.GetOpt("TERM_PROGRAM").GetOr("")),
-	}
+// indicates whether the terminal is https://github.com/Maximus5/ConEmu and supports progress sequences
+func (self progressDetector) conEmu(env EnvVars) bool {
+	return env.GetOpt("ConEmuANSI").GetOr("") == "ON"
 }
 
-func (self terminalDetector) isDumb() bool {
-	return self.value == "dumb"
+func (self progressDetector) ghostty() bool {
+	return self.termProgram == "ghostty" || self.term == "xterm-ghostty"
 }
 
-func (self terminalDetector) isWezTerm() bool {
-	return self.program == "wezterm"
-}
-
-func (self terminalDetector) isGhostty() bool {
-	return self.program == "ghostty" || self.value == "xterm-ghostty"
-}
-
-func (self terminalDetector) isGNOME(env EnvVars) bool {
+func (self progressDetector) gnome(env EnvVars) bool {
 	ptyxisMajor, _, _ := strings.Cut(env.GetOpt("PTYXIS_VERSION").GetOr(""), ".")
 	if version, err := strconv.ParseInt(ptyxisMajor, 10, 32); err == nil && version >= 48 {
 		return true
 	}
-	return self.program == "gnome-terminal"
+	return self.termProgram == "gnome-terminal"
 }
 
-func (self terminalDetector) isKonsole(env EnvVars) bool {
-	version, err := strconv.ParseUint(env.GetOpt("KONSOLE_VERSION").GetOr(""), 10, 32)
-	if err != nil {
-		return false
-	}
-	return version >= 260400
+func (self progressDetector) herdr() bool {
+	return self.termProgram == "herdr"
 }
 
-func (self terminalDetector) isHerdr() bool {
-	return self.program == "herdr"
+// indicates whether TERM=dumb
+func (self progressDetector) isDumb() bool {
+	return self.term == "dumb"
 }
 
-func (self terminalDetector) isIterm2(env EnvVars) bool {
+func (self progressDetector) iterm2(env EnvVars) bool {
 	// iTerm2 advertises OSC 9;4 support with the feature token "P".
 	value := env.GetOpt("TERM_FEATURES").GetOr("")
 	current := ""
@@ -71,8 +59,16 @@ func (self terminalDetector) isIterm2(env EnvVars) bool {
 	return current == "P"
 }
 
-func (self terminalDetector) isTmux(env EnvVars) bool {
-	if self.program != "tmux" {
+func (self progressDetector) konsole(env EnvVars) bool {
+	version, err := strconv.ParseUint(env.GetOpt("KONSOLE_VERSION").GetOr(""), 10, 32)
+	if err != nil {
+		return false
+	}
+	return version >= 260400
+}
+
+func (self progressDetector) tmux(env EnvVars) bool {
+	if self.termProgram != "tmux" {
 		return false
 	}
 	version := env.GetOpt("TERM_PROGRAM_VERSION").GetOr("")
@@ -88,12 +84,13 @@ func (self terminalDetector) isTmux(env EnvVars) bool {
 	return errMajor == nil && errMinor == nil && (majorNum > 3 || (majorNum == 3 && minorNum >= 7))
 }
 
-func (self terminalDetector) isWindowsTerminal(env EnvVars) bool {
-	return env.GetOpt("WT_SESSION").IsSome()
+// indicates whether the terminal is https://github.com/wezterm/wezterm
+func (self progressDetector) wezTerm() bool {
+	return self.termProgram == "wezterm"
 }
 
-func (self terminalDetector) isConEmu(env EnvVars) bool {
-	return env.GetOpt("ConEmuANSI").GetOr("") == "ON"
+func (self progressDetector) windowsTerminal(env EnvVars) bool {
+	return env.GetOpt("WT_SESSION").IsSome()
 }
 
 // SupportsTerminalProgress indicates whether the terminal described by the given environment
@@ -103,13 +100,23 @@ func SupportsTerminalProgress(env EnvVars) bool {
 	if detector.isDumb() {
 		return false
 	}
-	return detector.isWezTerm() ||
-		detector.isGhostty() ||
-		detector.isGNOME(env) ||
-		detector.isKonsole(env) ||
-		detector.isTmux(env) ||
-		detector.isHerdr() ||
-		detector.isIterm2(env) ||
-		detector.isWindowsTerminal(env) ||
-		detector.isConEmu(env)
+	return false ||
+		// keep-sorted start
+		detector.conEmu(env) ||
+		detector.ghostty() ||
+		detector.gnome(env) ||
+		detector.herdr() ||
+		detector.iterm2(env) ||
+		detector.konsole(env) ||
+		detector.tmux(env) ||
+		detector.wezTerm() ||
+		detector.windowsTerminal(env)
+	// keep-sorted end
+}
+
+func newProgressDetector(env EnvVars) progressDetector {
+	return progressDetector{
+		term:        strings.ToLower(env.GetOpt(term).GetOr("")),
+		termProgram: strings.ToLower(env.GetOpt("TERM_PROGRAM").GetOr("")),
+	}
 }
