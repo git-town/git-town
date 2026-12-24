@@ -16,18 +16,15 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
       | NAME     | TYPE    | PARENT   | LOCATIONS     |
       | branch-2 | feature | branch-1 | local, origin |
     And the commits
-      | BRANCH   | LOCATION | MESSAGE           | FILE NAME | FILE CONTENT                                             |
-      | branch-2 | local    | branch-2 commit 1 | file      | line 1 changed by branch-1 \n line 2 changed by branch-2 |
-      |          |          | branch-2 commit 2 | other     | other content of branch-2                                |
-    And the commits
-      | BRANCH | LOCATION      | MESSAGE       | FILE NAME | FILE CONTENT          |
-      | main   | local, origin | main commit 3 | other     | other content of main |
+      | BRANCH   | LOCATION      | MESSAGE           | FILE NAME | FILE CONTENT                                             |
+      | branch-2 | local         | branch-2 commit 1 | file      | line 1 changed by branch-1 \n line 2 changed by branch-2 |
+      |          |               | branch-2 commit 2 | other     | change by branch-2                                       |
+      | main     | local, origin | main commit 3     | other     | change by main                                           |
     And Git setting "git-town.sync-feature-strategy" is "merge"
     And origin ships the "branch-1" branch using the "squash-merge" ship-strategy
     And the current branch is "branch-2"
     When I run "git-town sync"
 
-  @this
   Scenario: result
     Then Git Town runs the commands
       | BRANCH   | COMMAND                                           |
@@ -37,8 +34,6 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
       |          | git branch -D branch-1                            |
       |          | git checkout branch-2                             |
       | branch-2 | git merge --no-edit --ff main                     |
-      |          | git checkout --ours file                          |
-      |          | git add file                                      |
     And Git Town prints the error:
       """
       CONFLICT (content): Merge conflict in other
@@ -47,8 +42,20 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
     And file "other" now has content:
       """
       <<<<<<< HEAD
-      other content of branch-2
+      change by branch-2
       =======
-      other content of main
+      change by main
       >>>>>>> main
       """
+
+  Scenario: undo
+    When I run "git-town undo"
+    Then Git Town runs the commands
+      | BRANCH   | COMMAND                                                 |
+      | branch-2 | git merge --abort                                       |
+      |          | git checkout main                                       |
+      | main     | git reset --hard {{ sha 'main commit 3' }}              |
+      |          | git branch branch-1 {{ sha-initial 'branch-1 commit' }} |
+      |          | git checkout branch-2                                   |
+    And no merge is now in progress
+    And the initial commits exist now
