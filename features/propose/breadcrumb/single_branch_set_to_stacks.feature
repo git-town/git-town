@@ -16,11 +16,11 @@ Feature: propose single branch with "stacks" setting
 
   Scenario: result
     Then Git Town runs the commands
-      | BRANCH   | COMMAND                                                             |
-      | branch-1 | git fetch --prune --tags                                            |
-      |          | Finding proposal from branch-1 into main ... none                   |
-      |          | open https://github.com/git-town/git-town/compare/branch-1?expand=1 |
-      |          | Finding all proposals for branch-1 ... none                         |
+      | BRANCH   | COMMAND                                                                    |
+      | branch-1 | git fetch --prune --tags                                                   |
+      |          | Finding proposal from branch-1 into main ... none                          |
+      |          | open https://github.com/git-town/git-town/compare/main...branch-1?expand=1 |
+      |          | Finding all proposals for branch-1 ... none                                |
 
   Scenario: undo
     When I run "git-town undo"

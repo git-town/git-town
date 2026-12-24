@@ -3,6 +3,7 @@ package forgedomain
 import (
 	"github.com/git-town/git-town/v24/internal/cli/clidomain"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/git/giturl"
 	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 )
@@ -35,6 +36,7 @@ type CreateProposalArgs struct {
 	ParentBranch   gitdomain.LocalBranchName
 	ProposalBody   Option[ProposalBody]
 	ProposalTitle  Option[ProposalTitle]
+	UpstreamURL    func() (Option[giturl.Parts], error) // runs Git commands, call this only if you need it
 }
 
 // CredentialVerifier describes capabilities to verify credentials.

@@ -14,7 +14,7 @@ Feature: set a custom browser via the CLI
 
   Scenario: result
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                               |
-      | feature | git fetch --prune --tags                                              |
-      |         | Finding proposal from feature into main ... none                      |
-      |         | firefox https://github.com/git-town/git-town/compare/feature?expand=1 |
+      | BRANCH  | COMMAND                                                                      |
+      | feature | git fetch --prune --tags                                                     |
+      |         | Finding proposal from feature into main ... none                             |
+      |         | firefox https://github.com/git-town/git-town/compare/main...feature?expand=1 |
