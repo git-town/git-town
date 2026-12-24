@@ -6,8 +6,8 @@ CONC         = $(RTA) --include=go conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) --include=go deadcode
 DEPTH        = $(RTA) depth
+EXHAUSTRUCT  = $(RTA) --include=go exhaustruct
 GO           = $(RTA) go
-EXHAUSTRUCT  = $(RTA) exhaustruct
 GOVULNCHECK  = $(RTA) --include=go govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
@@ -16,7 +16,7 @@ SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
 
 bitbucketcloud-golden-files: ${RTA}  # downloads the golden files for the Bitbucket Cloud connector tests
-	(cd tools/bitbucketcloud_golden_files && go build) && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
+	@$(GO) -C tools/bitbucketcloud_golden_files build && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
 
 ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
 	@$(TRIDENT) lint --scope=branch --show=verbose
