@@ -1,3 +1,4 @@
+@smoke
 Feature: append a new branch when no new branch type is configured
 
   Background:

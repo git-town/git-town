@@ -10,6 +10,7 @@ Feature: merge sync strategy
       | BRANCH   | LOCATION      | MESSAGE   | FILE NAME | FILE CONTENT |
       | branch-1 | local, origin | commit 1a | file_1    | content 1    |
       | branch-2 | local, origin | commit 2a | file_2    | content 2    |
+    And Git setting "git-town.sync-feature-strategy" is "merge"
     And the current branch is "branch-2"
     And an uncommitted file "changes" with content "my changes"
     And I ran "git add changes"

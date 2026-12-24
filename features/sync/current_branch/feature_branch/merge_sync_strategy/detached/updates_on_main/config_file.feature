@@ -2,6 +2,11 @@ Feature: sync the current feature branch with a tracking branch in detached mode
 
   Background:
     Given a Git repo with origin
+    And the committed configuration file:
+      """
+      [sync]
+      detached = true
+      """
     And the branches
       | NAME  | TYPE    | PARENT | LOCATIONS     |
       | alpha | feature | main   | local, origin |
@@ -11,7 +16,7 @@ Feature: sync the current feature branch with a tracking branch in detached mode
       | main   | local, origin | main commit  |
       | alpha  | local, origin | alpha commit |
     And the current branch is "beta"
-    When I run "git-town sync --detached"
+    When I run "git-town sync"
 
   Scenario: result
     Then Git Town runs the commands
@@ -26,8 +31,8 @@ Feature: sync the current feature branch with a tracking branch in detached mode
   Scenario: undo
     When I run "git-town undo"
     Then Git Town runs the commands
-      | BRANCH | COMMAND                                             |
-      | beta   | git reset --hard {{ sha-initial 'initial commit' }} |
-      |        | git push --force-with-lease --force-if-includes     |
+      | BRANCH | COMMAND                                                    |
+      | beta   | git reset --hard {{ sha-initial 'persisted config file' }} |
+      |        | git push --force-with-lease --force-if-includes            |
     And the initial branches and lineage exist now
     And the initial commits exist now
