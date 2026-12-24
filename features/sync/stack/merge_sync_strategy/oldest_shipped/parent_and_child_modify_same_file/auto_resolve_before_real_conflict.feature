@@ -34,6 +34,8 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
       |          | git branch -D branch-1                            |
       |          | git checkout branch-2                             |
       | branch-2 | git merge --no-edit --ff main                     |
+      |          | git checkout --ours file                          |
+      |          | git add file                                      |
     And Git Town prints the error:
       """
       CONFLICT (content): Merge conflict in other
@@ -42,11 +44,7 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
     And file "file" now has content:
       """
       line 1 changed by branch-1
-      <<<<<<< HEAD
       line 2 changed by branch-2
-      =======
-      line 2
-      >>>>>>> main
       """
     And file "other" now has content:
       """

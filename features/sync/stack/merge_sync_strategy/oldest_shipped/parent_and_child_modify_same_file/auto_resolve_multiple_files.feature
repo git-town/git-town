@@ -17,9 +17,9 @@ Feature: auto-resolve phantom merge conflicts in several files
       | NAME     | TYPE    | PARENT   | LOCATIONS     |
       | branch-2 | feature | branch-1 | local, origin |
     And the commits
-      | BRANCH   | LOCATION | MESSAGE           | FILE NAME | FILE CONTENT                                           |
-      | branch-2 | local    | branch-2 commit 1 | file-1    | line 1 changed by branch-1\nline 2 changed by branch-2 |
-      |          |          | branch-2 commit 2 | file-2    | line 1 changed by branch-1\nline 2 changed by branch-2 |
+      | BRANCH   | LOCATION      | MESSAGE           | FILE NAME | FILE CONTENT                                           |
+      | branch-2 | local, origin | branch-2 commit 1 | file-1    | line 1 changed by branch-1\nline 2 changed by branch-2 |
+      |          |               | branch-2 commit 2 | file-2    | line 1 changed by branch-1\nline 2 changed by branch-2 |
     And Git setting "git-town.sync-feature-strategy" is "merge"
     And origin ships the "branch-1" branch using the "squash-merge" ship-strategy
     And the current branch is "branch-2"
@@ -34,9 +34,21 @@ Feature: auto-resolve phantom merge conflicts in several files
       |          | git branch -D branch-1                            |
       |          | git checkout branch-2                             |
       | branch-2 | git merge --no-edit --ff main                     |
+      |          | git checkout --ours file-1                        |
+      |          | git add file-1                                    |
       |          | git checkout --ours file-2                        |
       |          | git add file-2                                    |
-    And Git Town prints the error:
+      |          | git commit --no-edit                              |
+      |          | git push                                          |
+    And Git Town prints:
+      """
+      Auto-resolved phantom merge conflict in "file-1".
+        conflict type: parent-matches-root
+        resolution: kept the version on "branch-2"
+        reason: "branch-1" and "main" have the same version of this file,
+                "branch-2" has that version in its reflog
+      """
+    And Git Town prints:
       """
       Auto-resolved phantom merge conflict in "file-2".
         conflict type: parent-matches-root
@@ -44,15 +56,11 @@ Feature: auto-resolve phantom merge conflicts in several files
         reason: "branch-1" and "main" have the same version of this file,
                 "branch-2" has that version in its reflog
       """
-    And a merge is now in progress
+    And no merge is now in progress
     And file "file-1" now has content:
       """
       line 1 changed by branch-1
-      <<<<<<< HEAD
       line 2 changed by branch-2
-      =======
-      line 2
-      >>>>>>> main
       """
     And file "file-2" now has content:
       """
@@ -64,7 +72,8 @@ Feature: auto-resolve phantom merge conflicts in several files
     When I run "git-town undo"
     Then Git Town runs the commands
       | BRANCH   | COMMAND                                                   |
-      | branch-2 | git merge --abort                                         |
+      | branch-2 | git reset --hard {{ sha 'branch-2 commit 2' }}            |
+      |          | git push --force-with-lease --force-if-includes           |
       |          | git checkout main                                         |
       | main     | git reset --hard {{ sha 'main commit 2' }}                |
       |          | git branch branch-1 {{ sha-initial 'branch-1 commit 2' }} |
