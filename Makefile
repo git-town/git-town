@@ -6,6 +6,7 @@ CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
+EXHAUSTRUCT  = $(RTA) exhaustruct
 GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
@@ -105,8 +106,7 @@ lint-print-config:
 	@(cd tools/print_config_exhaustive && go build) && ./tools/print_config_exhaustive/print_config_exhaustive
 
 lint-smoke: ${RTA}  # runs only the essential linters
-# TODO: re-enable exhaustruct when it supports Go 1.27
-# 	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
+	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
 # @$(RTA) ireturn --reject="github.com/git-town/git-town/v24/pkg/prelude.Option" github.com/git-town/git-town/...
 
 lint-steps:
