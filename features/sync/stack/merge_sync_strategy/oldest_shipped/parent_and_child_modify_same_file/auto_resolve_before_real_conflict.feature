@@ -3,23 +3,23 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
   Background:
     Given a Git repo with origin
     And the commits
-      | BRANCH | LOCATION      | MESSAGE       | FILE NAME | FILE CONTENT     |
-      | main   | local, origin | main commit 1 | file      | line 1 \n line 2 |
-      |        |               | main commit 2 | other     | other content    |
+      | BRANCH | LOCATION      | MESSAGE       | FILE NAME | FILE CONTENT   |
+      | main   | local, origin | main commit 1 | file      | line 1\nline 2 |
+      |        |               | main commit 2 | other     | other content  |
     And the branches
       | NAME     | TYPE    | PARENT | LOCATIONS     |
       | branch-1 | feature | main   | local, origin |
     And the commits
-      | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                         |
-      | branch-1 | local, origin | branch-1 commit | file      | line 1 changed by branch-1 \n line 2 |
+      | BRANCH   | LOCATION      | MESSAGE         | FILE NAME | FILE CONTENT                       |
+      | branch-1 | local, origin | branch-1 commit | file      | line 1 changed by branch-1\nline 2 |
     And the branches
       | NAME     | TYPE    | PARENT   | LOCATIONS     |
       | branch-2 | feature | branch-1 | local, origin |
     And the commits
-      | BRANCH   | LOCATION      | MESSAGE           | FILE NAME | FILE CONTENT                                             |
-      | branch-2 | local         | branch-2 commit 1 | file      | line 1 changed by branch-1 \n line 2 changed by branch-2 |
-      |          |               | branch-2 commit 2 | other     | change by branch-2                                       |
-      | main     | local, origin | main commit 3     | other     | change by main                                           |
+      | BRANCH   | LOCATION      | MESSAGE           | FILE NAME | FILE CONTENT                                           |
+      | branch-2 | local         | branch-2 commit 1 | file      | line 1 changed by branch-1\nline 2 changed by branch-2 |
+      |          |               | branch-2 commit 2 | other     | change by branch-2                                     |
+      | main     | local, origin | main commit 3     | other     | change by main                                         |
     And Git setting "git-town.sync-feature-strategy" is "merge"
     And origin ships the "branch-1" branch using the "squash-merge" ship-strategy
     And the current branch is "branch-2"
@@ -39,6 +39,15 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
       CONFLICT (content): Merge conflict in other
       """
     And a merge is now in progress
+    And file "file" now has content:
+      """
+      line 1 changed by branch-1
+      <<<<<<< HEAD
+      line 2 changed by branch-2
+      =======
+      line 2
+      >>>>>>> main
+      """
     And file "other" now has content:
       """
       <<<<<<< HEAD
