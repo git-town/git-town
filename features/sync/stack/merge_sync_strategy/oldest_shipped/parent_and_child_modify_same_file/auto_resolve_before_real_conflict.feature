@@ -44,11 +44,7 @@ Feature: auto-resolve a phantom merge conflict that is listed before a real merg
     And file "file" now has content:
       """
       line 1 changed by branch-1
-      <<<<<<< HEAD
       line 2 changed by branch-2
-      =======
-      line 2
-      >>>>>>> main
       """
     And file "other" now has content:
       """
