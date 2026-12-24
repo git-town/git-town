@@ -319,16 +319,15 @@ func (self *Commands) CommentOutSquashCommitMessage(querier subshelldomain.Queri
 
 func (self *Commands) Commit(runner subshelldomain.Runner, useMessage configdomain.UseMessage, author Option[gitdomain.Author], commitHook configdomain.CommitHook) error {
 	args := []string{"commit"}
-	switch {
-	case useMessage.IsCustomMessage():
-		message := useMessage.GetCustomMessageOrPanic()
-		args = append(args, "-m", message.String())
-	case useMessage.IsUseDefault():
+	switch useMessage := useMessage.(type) {
+	case configdomain.UseCustomMessage:
+		args = append(args, "-m", useMessage.Message.String())
+	case configdomain.UseDefaultMessage:
 		args = append(args, "--no-edit")
-	case useMessage.IsEditDefault():
+	case configdomain.EditDefaultMessage:
 		// This is the default behaviour of `git commit`.
 	default:
-		return fmt.Errorf("unhandled %#v case", useMessage)
+		panic(fmt.Sprintf("unknown UseMessage variant: %T", useMessage))
 	}
 	if author, hasAuthor := author.Get(); hasAuthor {
 		args = append(args, "--author", author.String())
@@ -713,19 +712,18 @@ func (self *Commands) MergeFastForward(runner subshelldomain.Runner, branch gitd
 
 func (self *Commands) MergeNoFastForward(runner subshelldomain.Runner, useMessage configdomain.UseMessage, branch gitdomain.LocalBranchName) error {
 	args := []string{"merge", "--no-ff"}
-	switch {
-	case useMessage.IsCustomMessage():
-		message := useMessage.GetCustomMessageOrPanic()
-		args = append(args, "-m", message.String())
-	case useMessage.IsUseDefault():
+	switch useMessage := useMessage.(type) {
+	case configdomain.UseCustomMessage:
+		args = append(args, "-m", useMessage.Message.String())
+	case configdomain.UseDefaultMessage:
 		args = append(args, "--no-edit")
-	case useMessage.IsEditDefault():
+	case configdomain.EditDefaultMessage:
 		// Unlike `git commit`, `git merge` only launches the editor in a tty.
 		// Until cucumber tests run git subcommands in a tty we have to explicitly set
 		// `--edit` mode to test commit message behaviour.
 		args = append(args, "--edit")
 	default:
-		return fmt.Errorf("unhandled %#v case", useMessage)
+		panic(fmt.Sprintf("unknown UseMessage variant: %T", useMessage))
 	}
 	// Add branch name as the last argument.
 	args = append(args, "--", branch.String())
