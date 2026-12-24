@@ -15,6 +15,7 @@ import (
 const (
 	// keep-sorted start
 	Browser                     = "BROWSER"
+	Term                        = "TERM"
 	autoResolve                 = "GIT_TOWN_AUTO_RESOLVE"
 	autoSync                    = "GIT_TOWN_AUTO_SYNC"
 	bitbucketAPIToken           = "GIT_TOWN_BITBUCKET_API_TOKEN"
@@ -62,7 +63,6 @@ const (
 	syncPrototypeStrategy       = "GIT_TOWN_SYNC_PROTOTYPE_STRATEGY"
 	syncTags                    = "GIT_TOWN_SYNC_TAGS"
 	syncUpstream                = "GIT_TOWN_SYNC_UPSTREAM"
-	term                        = "TERM"
 	unknownBranchType           = "GIT_TOWN_UNKNOWN_BRANCH_TYPE"
 	verbose                     = "GIT_TOWN_VERBOSE"
 	// keep-sorted end
@@ -87,7 +87,7 @@ func Load(env EnvVars) (configdomain.PartialConfig, error) {
 	gitlabConnectorType, errGitlabConnectorType := load(env, gitlabConnectorType, forgedomain.ParseGitlabConnectorType)
 	ignoreUncommitted, errIgnoreUncommitted := load(env, ignoreUncommitted, gohacks.ParseBoolOpt[configdomain.IgnoreUncommitted])
 	interactive1, errInteractive1 := load(env, interactive, gohacks.ParseBoolOpt[bool])
-	interactive2 := clidomain.NewInteractiveFromEnv(env.Get(term), interactive1)
+	interactive2 := clidomain.NewInteractiveFromEnv(env.Get(Term), interactive1)
 	newBranchType, errNewBranchType := load(env, newBranchType, configdomain.ParseBranchType)
 	observedRegex, errObservedRegex := load(env, observedRegex, configdomain.ParseObservedRegex)
 	offline, errOffline := load(env, offline, gohacks.ParseBoolOpt[configdomain.Offline])
