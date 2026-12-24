@@ -114,7 +114,7 @@ func saveAllToFile(userInput UserInput, existingConfigFile configdomain.PartialC
 	userInput.Data.MainBranch = Some(userInput.ValidatedConfig.MainBranch)
 	configData := existingConfigFile.Merge(userInput.Data)
 	if !enterAll {
-		configData = AdvancedSetupSettings(gitConfig).Merge(existingConfigFile).Merge(userInput.Data)
+		configData = AdvancedSetupSettings(gitConfig).Merge(configData)
 	}
 	if err := configfile.Save(configData); err != nil {
 		return err
