@@ -34,12 +34,13 @@ const (
 	goModFileName              = "go.mod"
 	goWorkPath                 = "go.work"
 	miseTomlPath               = "mise.toml"
+	runThatAppPath             = "run-that-app"
 )
 
 var (
 	// matches the Go version in the setup instructions of the development documentation, for example "install [Go](https://golang.org) version 1.27"
 	developmentDocGoRE = regexp.MustCompile(`(install \[Go\]\([^)]*\) version )(\d+(?:\.\d+)*)`)
-	// matches the "go" directive in go.mod and go.work files.
+	// matches the "go" directive in go.mod and go.work files, and the "go" entry in the run-that-app file.
 	// Captures an optional trailing carriage return so that files with CRLF line endings (Windows) match and keep their line endings.
 	goDirectiveRE = regexp.MustCompile(`(?m)^go[ \t]+(\S+)[ \t]*(\r?)$`)
 	// matches the Go version in the base image of a Dockerfile, for example "FROM mcr.microsoft.com/devcontainers/go:1.27"
@@ -108,6 +109,9 @@ func SyncGoVersion(rootDir string) error {
 	if err := updateFile(filepath.Join(rootDir, miseTomlPath), goVersion, UpdateMiseToml); err != nil {
 		return err
 	}
+	if err := updateFile(filepath.Join(rootDir, runThatAppPath), goVersion, UpdateGoDirective); err != nil {
+		return err
+	}
 	if err := updateFile(filepath.Join(rootDir, filepath.FromSlash(devcontainerDockerfilePath)), goVersion, UpdateDockerfile); err != nil {
 		return err
 	}
@@ -132,7 +136,7 @@ func UpdateDockerfile(content string, goVersion GoVersion) (string, error) {
 	return dockerfileGoImageRE.ReplaceAllString(content, "${1}"+goVersion.MajorMinor()), nil
 }
 
-// UpdateGoDirective updates the "go" directive in the given go.mod or go.work content to the given Go version.
+// UpdateGoDirective updates the "go" directive in the given go.mod, go.work, or run-that-app content to the given Go version.
 func UpdateGoDirective(content string, goVersion GoVersion) (string, error) {
 	if !goDirectiveRE.MatchString(content) {
 		return content, errors.New("no go directive found")
