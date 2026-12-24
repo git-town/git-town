@@ -322,7 +322,14 @@ func (self *Commands) Commit(runner subshelldomain.Runner, useMessage configdoma
 	switch {
 	case useMessage.IsCustomMessage():
 		message := useMessage.GetCustomMessageOrPanic()
-		args = append(args, "-m", message.String())
+		if useMessage.IsCleanupVerbatim() {
+			args = append(args, "--cleanup=verbatim", "-m", message.String())
+			if message.String() == "" {
+				args = append(args, "--allow-empty-message")
+			}
+		} else {
+			args = append(args, "-m", message.String())
+		}
 	case useMessage.IsUseDefault():
 		args = append(args, "--no-edit")
 	case useMessage.IsEditDefault():
@@ -344,6 +351,19 @@ func (self *Commands) Commit(runner subshelldomain.Runner, useMessage configdoma
 func (self *Commands) CommitMessage(querier subshelldomain.Querier, sha gitdomain.SHA) (gitdomain.CommitMessage, error) {
 	output, err := querier.QueryTrim("git", "show", "--no-patch", "--format=%B", sha.String())
 	return gitdomain.CommitMessage(output), err
+}
+
+func (self *Commands) CommitSHAsInFeatureBranchWithoutMerges(querier subshelldomain.Querier, branch gitdomain.LocalBranchName, parent gitdomain.BranchName) (gitdomain.SHAs, error) {
+	output, err := querier.QueryTrim("git", "rev-list", "--reverse", "--topo-order", "--no-merges", fmt.Sprintf("%s..%s", parent.String(), branch.String()))
+	if err != nil {
+		return gitdomain.SHAs{}, err
+	}
+	lines := stringslice.NonEmptyLines(output.String())
+	result := make(gitdomain.SHAs, 0, len(lines))
+	for _, line := range lines {
+		result = append(result, gitdomain.NewSHAOrPanic(stringss.Trim(line)))
+	}
+	return result, nil
 }
 
 func (self *Commands) CommitStart(runner subshelldomain.Runner) error {

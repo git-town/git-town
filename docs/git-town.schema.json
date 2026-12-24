@@ -42,6 +42,15 @@
       "additionalProperties": false,
       "type": "object"
     },
+    "Compress": {
+      "properties": {
+        "strategy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
     "Create": {
       "properties": {
         "branch-prefix": {
@@ -67,6 +76,9 @@
       "properties": {
         "branches": {
           "$ref": "#/$defs/Branches"
+        },
+        "compress": {
+          "$ref": "#/$defs/Compress"
         },
         "create": {
           "$ref": "#/$defs/Create"

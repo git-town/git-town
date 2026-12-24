@@ -29,6 +29,9 @@ Feature: display information from config file
       order = "desc"
       display-types = "all"
 
+      [compress]
+      strategy = "squash"
+
       [create]
       branch-prefix = "acme-"
       share-new-branches = "push"
@@ -81,6 +84,9 @@ Feature: display information from config file
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: squash
 
       Create:
         branch prefix: acme-

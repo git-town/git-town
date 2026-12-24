@@ -126,6 +126,9 @@ func saveAllToFile(userInput UserInput, existingConfigFile configdomain.PartialC
 	if gitConfig.BranchPrefix.IsSome() {
 		_ = gitconfig.RemoveBranchPrefix(runner)
 	}
+	if gitConfig.CompressStrategy.IsSome() {
+		_ = gitconfig.RemoveCompressStrategy(runner)
+	}
 	if gitConfig.ContributionRegex.IsSome() {
 		_ = gitconfig.RemoveContributionRegex(runner)
 	}
@@ -272,6 +275,11 @@ func saveAllToGit(userInput UserInput, existingGitConfig configdomain.PartialCon
 	if configFile.BranchPrefix.IsNone() {
 		fc.Check(
 			saveBranchPrefix(userInput.Data.BranchPrefix, existingGitConfig.BranchPrefix, frontend),
+		)
+	}
+	if configFile.CompressStrategy.IsNone() {
+		fc.Check(
+			saveCompressStrategy(userInput.Data.CompressStrategy, existingGitConfig.CompressStrategy, frontend),
 		)
 	}
 	if configFile.ContributionRegex.IsNone() {
@@ -434,6 +442,16 @@ func saveBranchPrefix(valueToWriteToGit Option[configdomain.BranchPrefix], value
 	}
 	_ = gitconfig.RemoveBranchPrefix(runner)
 	return nil
+}
+
+func saveCompressStrategy(valueToWriteToGit Option[configdomain.CompressStrategy], valueAlreadyInGit Option[configdomain.CompressStrategy], runner subshelldomain.Runner) error {
+	if valueAlreadyInGit.Equal(valueToWriteToGit) {
+		return nil
+	}
+	if value, has := valueToWriteToGit.Get(); has {
+		return gitconfig.SetCompressStrategy(runner, value, configdomain.ConfigScopeLocal)
+	}
+	return gitconfig.RemoveCompressStrategy(runner)
 }
 
 func saveContributionRegex(valueToWriteToGit Option[configdomain.ContributionRegex], valueAlreadyInGit Option[configdomain.ContributionRegex], runner subshelldomain.Runner) error {

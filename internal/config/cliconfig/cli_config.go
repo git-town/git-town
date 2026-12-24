@@ -36,6 +36,7 @@ func New(args NewArgs) configdomain.PartialConfig {
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{},
 		BrowserEnabled:              args.BrowserEnabled,
 		BrowserExecutable:           args.BrowserExecutable,
+		CompressStrategy:            None[configdomain.CompressStrategy](),
 		ForgejoToken:                None[forgedomain.ForgejoToken](),
 		ContributionRegex:           None[configdomain.ContributionRegex](),
 		Detached:                    args.Detached,

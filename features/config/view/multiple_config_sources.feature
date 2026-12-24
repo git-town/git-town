@@ -106,6 +106,9 @@ Feature: show the configuration
         git user name: user
         git user email: (configured)
 
+      Compress:
+        compress strategy: fixup
+
       Create:
         branch prefix: git-
         new branch type: (not set)

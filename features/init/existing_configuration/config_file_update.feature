@@ -16,6 +16,9 @@ Feature: don't ask for information already provided by the config file
       unknown-type = "observed"
       order = "desc"
 
+      [compress]
+      strategy = "fixup"
+
       [create]
       branch-prefix = "acme-"
       new-branch-type = "feature"
@@ -82,6 +85,9 @@ Feature: don't ask for information already provided by the config file
       perennials = ["staging"]
       perennial-regex = "release-"
       unknown-type = "observed"
+
+      [compress]
+      strategy = "fixup"
 
       [create]
       branch-prefix = "acme-"

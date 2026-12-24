@@ -39,6 +39,7 @@ type NormalConfig struct {
 	BranchTypeOverrides         configdomain.BranchTypeOverrides
 	BrowserEnabled              browserdomain.BrowserEnabled
 	BrowserExecutable           Option[browserdomain.BrowserExecutable]
+	CompressStrategy            configdomain.CompressStrategy
 	ContributionRegex           Option[configdomain.ContributionRegex]
 	Detached                    configdomain.Detached
 	DevRemote                   gitdomain.Remote
@@ -96,6 +97,7 @@ func NewNormalConfigFromPartial(partial configdomain.PartialConfig, defaults Nor
 		BranchTypeOverrides:         partial.BranchTypeOverrides,
 		BrowserEnabled:              partial.BrowserEnabled.GetOr(defaults.BrowserEnabled),
 		BrowserExecutable:           partial.BrowserExecutable.Or(defaults.BrowserExecutable),
+		CompressStrategy:            partial.CompressStrategy.GetOr(defaults.CompressStrategy),
 		ContributionRegex:           partial.ContributionRegex,
 		Detached:                    partial.Detached.GetOr(defaults.Detached),
 		DevRemote:                   partial.DevRemote.GetOr(defaults.DevRemote),
@@ -171,6 +173,7 @@ func (self *NormalConfig) OverwriteWith(other configdomain.PartialConfig) Normal
 		BranchTypeOverrides:         other.BranchTypeOverrides.Concat(self.BranchTypeOverrides),
 		BrowserEnabled:              other.BrowserEnabled.GetOr(self.BrowserEnabled),
 		BrowserExecutable:           other.BrowserExecutable.Or(self.BrowserExecutable),
+		CompressStrategy:            other.CompressStrategy.GetOr(self.CompressStrategy),
 		ContributionRegex:           other.ContributionRegex.Or(self.ContributionRegex),
 		Detached:                    other.Detached.GetOr(self.Detached),
 		DevRemote:                   other.DevRemote.GetOr(self.DevRemote),
@@ -328,6 +331,7 @@ func DefaultNormalConfig() NormalConfig {
 		BranchTypeOverrides: configdomain.BranchTypeOverrides{},
 		BrowserEnabled:      true,
 		BrowserExecutable:   None[browserdomain.BrowserExecutable](),
+		CompressStrategy:    configdomain.CompressStrategyFixup,
 		ContributionRegex:   None[configdomain.ContributionRegex](),
 		Detached:            false,
 		DevRemote:           gitdomain.RemoteOrigin,
