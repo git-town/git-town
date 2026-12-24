@@ -4,12 +4,20 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/git-town/git-town/v24/internal/cli/clidomain"
+	"github.com/git-town/git-town/v24/internal/config/configdomain"
 	"github.com/git-town/git-town/v24/internal/config/envconfig"
 )
 
 // SupportsTerminalProgress indicates whether the terminal described by the given environment
 // supports OSC 9;4 progress sequences. Allowlist ported from anstyle-progress 0.1.6.
-func SupportsTerminalProgress(env envconfig.EnvVars) bool {
+func SupportsTerminalProgress(env envconfig.EnvVars, interactive clidomain.Interactive, stdoutTTY configdomain.HasTTY) bool {
+	if interactive.IsDisabled() {
+		return false
+	}
+	if !stdoutTTY {
+		return false
+	}
 	detector := newProgressDetector(env)
 	if detector.isDumb() {
 		return false

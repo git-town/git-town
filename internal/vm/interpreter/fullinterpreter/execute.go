@@ -51,7 +51,7 @@ func Execute(args ExecuteArgs) error {
 	if err := runlog.Write(runlog.EventStart, args.InitialBranchesSnapshot.Branches, args.PendingCommand, runlogPath); err != nil {
 		return err
 	}
-	enabled := config.DetermineTerminalProgress(envconfig.NewEnvVars(os.Environ()), args.Config.NormalConfig.Interactive, systemconfig.DetermineStdoutTTY())
+	enabled := print.SupportsTerminalProgress(envconfig.NewEnvVars(os.Environ()), args.Config.NormalConfig.Interactive, systemconfig.DetermineStdoutTTY())
 	progress := print.NewProgress(os.Stdout, enabled)
 	progress.Start()
 	defer progress.Clear()
