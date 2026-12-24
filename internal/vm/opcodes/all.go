@@ -19,6 +19,7 @@ func All() []shared.Opcode {
 		&BranchLocalDelete{},
 		&BranchLocalDeleteContent{},
 		&BranchLocalRename{},
+		&BranchPushesRemove{},
 		&BranchRemoteCreate{},
 		&BranchRemoteSetToSHA{},
 		&BranchRemoteSetToSHAIfNeeded{},
