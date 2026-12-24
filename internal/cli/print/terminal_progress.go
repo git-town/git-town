@@ -1,11 +1,34 @@
-package envconfig
+package print
 
 import (
 	"strconv"
 	"strings"
+
+	"github.com/git-town/git-town/v24/internal/config/envconfig"
 )
 
-// progressDetector is a helper for detecting whether a terminal supports OSC 9;4 progress sequences.
+// SupportsTerminalProgress indicates whether the terminal described by the given environment
+// supports OSC 9;4 progress sequences. Allowlist ported from anstyle-progress 0.1.6.
+func SupportsTerminalProgress(env envconfig.EnvVars) bool {
+	detector := newProgressDetector(env)
+	if detector.isDumb() {
+		return false
+	}
+	return false ||
+		// keep-sorted start
+		detector.conEmu(env) ||
+		detector.ghostty() ||
+		detector.gnome(env) ||
+		detector.herdr() ||
+		detector.iterm2(env) ||
+		detector.konsole(env) ||
+		detector.tmux(env) ||
+		detector.wezTerm() ||
+		detector.windowsTerminal(env)
+	// keep-sorted end
+}
+
+// progressDetector determines whether the terminal supports OSC 9;4 progress sequences
 type progressDetector struct {
 	// the lowercase term of the TERM environment variable
 	term string
@@ -13,16 +36,18 @@ type progressDetector struct {
 	termProgram string
 }
 
-// indicates whether the terminal is https://github.com/Maximus5/ConEmu and supports progress sequences
-func (self progressDetector) conEmu(env EnvVars) bool {
+// checks https://github.com/Maximus5/ConEmu
+func (self progressDetector) conEmu(env envconfig.EnvVars) bool {
 	return env.GetOpt("ConEmuANSI").GetOr("") == "ON"
 }
 
+// checks https://github.com/ghostty/ghostty
 func (self progressDetector) ghostty() bool {
 	return self.termProgram == "ghostty" || self.term == "xterm-ghostty"
 }
 
-func (self progressDetector) gnome(env EnvVars) bool {
+// checks https://gitlab.gnome.org/chergert/ptyxis
+func (self progressDetector) gnome(env envconfig.EnvVars) bool {
 	ptyxisMajor, _, _ := strings.Cut(env.GetOpt("PTYXIS_VERSION").GetOr(""), ".")
 	if version, err := strconv.ParseInt(ptyxisMajor, 10, 32); err == nil && version >= 48 {
 		return true
@@ -30,6 +55,7 @@ func (self progressDetector) gnome(env EnvVars) bool {
 	return self.termProgram == "gnome-terminal"
 }
 
+// checks https://github.com/herdrdev/herdr
 func (self progressDetector) herdr() bool {
 	return self.termProgram == "herdr"
 }
@@ -39,7 +65,8 @@ func (self progressDetector) isDumb() bool {
 	return self.term == "dumb"
 }
 
-func (self progressDetector) iterm2(env EnvVars) bool {
+// checks https://github.com/gnachman/iTerm2
+func (self progressDetector) iterm2(env envconfig.EnvVars) bool {
 	// iTerm2 advertises OSC 9;4 support with the feature token "P".
 	value := env.GetOpt("TERM_FEATURES").GetOr("")
 	current := ""
@@ -59,7 +86,8 @@ func (self progressDetector) iterm2(env EnvVars) bool {
 	return current == "P"
 }
 
-func (self progressDetector) konsole(env EnvVars) bool {
+// checks https://invent.kde.org/utilities/konsole
+func (self progressDetector) konsole(env envconfig.EnvVars) bool {
 	version, err := strconv.ParseUint(env.GetOpt("KONSOLE_VERSION").GetOr(""), 10, 32)
 	if err != nil {
 		return false
@@ -67,7 +95,8 @@ func (self progressDetector) konsole(env EnvVars) bool {
 	return version >= 260400
 }
 
-func (self progressDetector) tmux(env EnvVars) bool {
+// checks https://github.com/tmux/tmux
+func (self progressDetector) tmux(env envconfig.EnvVars) bool {
 	if self.termProgram != "tmux" {
 		return false
 	}
@@ -84,39 +113,19 @@ func (self progressDetector) tmux(env EnvVars) bool {
 	return errMajor == nil && errMinor == nil && (majorNum > 3 || (majorNum == 3 && minorNum >= 7))
 }
 
-// indicates whether the terminal is https://github.com/wezterm/wezterm
+// checks https://github.com/wezterm/wezterm
 func (self progressDetector) wezTerm() bool {
 	return self.termProgram == "wezterm"
 }
 
-func (self progressDetector) windowsTerminal(env EnvVars) bool {
+// checks https://learn.microsoft.com/en-us/windows/terminal/
+func (self progressDetector) windowsTerminal(env envconfig.EnvVars) bool {
 	return env.GetOpt("WT_SESSION").IsSome()
 }
 
-// SupportsTerminalProgress indicates whether the terminal described by the given environment
-// supports OSC 9;4 progress sequences. Allowlist ported from anstyle-progress 0.1.6.
-func SupportsTerminalProgress(env EnvVars) bool {
-	detector := newTerminalDetector(env)
-	if detector.isDumb() {
-		return false
-	}
-	return false ||
-		// keep-sorted start
-		detector.conEmu(env) ||
-		detector.ghostty() ||
-		detector.gnome(env) ||
-		detector.herdr() ||
-		detector.iterm2(env) ||
-		detector.konsole(env) ||
-		detector.tmux(env) ||
-		detector.wezTerm() ||
-		detector.windowsTerminal(env)
-	// keep-sorted end
-}
-
-func newProgressDetector(env EnvVars) progressDetector {
+func newProgressDetector(env envconfig.EnvVars) progressDetector {
 	return progressDetector{
-		term:        strings.ToLower(env.GetOpt(term).GetOr("")),
+		term:        strings.ToLower(env.GetOpt(envconfig.Term).GetOr("")),
 		termProgram: strings.ToLower(env.GetOpt("TERM_PROGRAM").GetOr("")),
 	}
 }

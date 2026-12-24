@@ -1,4 +1,4 @@
-package envconfig_test
+package print_test
 
 import (
 	"strings"
@@ -36,7 +36,9 @@ func TestSupportsTerminalProgress(t *testing.T) {
 	for env, want := range tests {
 		t.Run(env, func(t *testing.T) {
 			t.Parallel()
-			have := envconfig.SupportsTerminalProgress(envconfig.NewEnvVars(strings.Fields(env)))
+			envVars := envconfig.NewEnvVars(strings.Fields(env))
+
+			have := print.SupportsTerminalProgress(envVars)
 			must.EqOp(t, want, have)
 		})
 	}
