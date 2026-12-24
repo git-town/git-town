@@ -103,32 +103,13 @@ func SupportsTerminalProgress(env EnvVars) bool {
 	if detector.isDumb() {
 		return false
 	}
-	if detector.isWezTerm() {
-		return true
-	}
-	if detector.isGhostty() {
-		return true
-	}
-	if detector.isGNOME(env) {
-		return true
-	}
-	if detector.isKonsole(env) {
-		return true
-	}
-	if detector.isTmux(env) {
-		return true
-	}
-	if detector.isHerdr() {
-		return true
-	}
-	if detector.isIterm2(env) {
-		return true
-	}
-	if detector.isWindowsTerminal(env) {
-		return true
-	}
-	if detector.isConEmu(env) {
-		return true
-	}
-	return false
+	return detector.isWezTerm() ||
+		detector.isGhostty() ||
+		detector.isGNOME(env) ||
+		detector.isKonsole(env) ||
+		detector.isTmux(env) ||
+		detector.isHerdr() ||
+		detector.isIterm2(env) ||
+		detector.isWindowsTerminal(env) ||
+		detector.isConEmu(env)
 }
