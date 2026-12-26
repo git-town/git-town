@@ -192,9 +192,9 @@ Feature: amend changes made by a walk command
       |          | git checkout branch-1        |
     And the current branch is now "branch-1"
     And these commits exist now
-      | BRANCH   | LOCATION | MESSAGE  | FILE NAME | FILE CONTENT                 |
+      | BRANCH   | LOCATION | MESSAGE  | FILE NAME | FILE CONTENT                  |
       | branch-1 | local    | commit 1 | file      | content 1\nnew line\nhook fix |
-      | branch-2 | local    | commit 2 | file      | content 2\nnew line          |
+      | branch-2 | local    | commit 2 | file      | content 2\nnew line           |
     And no uncommitted files exist now
 
   Scenario: preserve initial untracked files hidden by git status

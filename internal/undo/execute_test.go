@@ -18,12 +18,12 @@ func TestExecute(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range []struct {
+		hasOpenChanges bool
 		name           string
 		status         stringss.ZeroDelineated
-		hasOpenChanges bool
 	}{
-		{name: "broader repository status reports changes", status: "", hasOpenChanges: true},
-		{name: "worktree status reports changes", status: "?? file\x00", hasOpenChanges: false},
+		{hasOpenChanges: true, name: "broader repository status reports changes", status: ""},
+		{hasOpenChanges: false, name: "worktree status reports changes", status: "?? file\x00"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()

@@ -80,6 +80,18 @@ Running "git town walk --stack make lint" produces this output:
 `
 )
 
+func amendableWalkBranches(candidates gitdomain.LocalBranchNames, validatedConfig *config.ValidatedConfig) gitdomain.LocalBranchNames {
+	result := make(gitdomain.LocalBranchNames, 0, len(candidates))
+	for _, branch := range candidates {
+		branchType := validatedConfig.BranchType(branch)
+		if branchType == configdomain.BranchTypeContributionBranch || branchType == configdomain.BranchTypeObservedBranch {
+			continue
+		}
+		result = append(result, branch)
+	}
+	return result
+}
+
 func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches, amend configdomain.Amend, stack configdomain.FullStack) (walkData, configdomain.ProgramFlow, error) {
 	inputs := dialogcomponents.LoadInputs(os.Environ())
 	var emptyResult walkData
@@ -185,18 +197,6 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 		previousBranch:     previousBranch,
 		stashSize:          stashSize,
 	}, configdomain.ProgramFlowContinue, nil
-}
-
-func amendableWalkBranches(candidates gitdomain.LocalBranchNames, validatedConfig *config.ValidatedConfig) gitdomain.LocalBranchNames {
-	result := make(gitdomain.LocalBranchNames, 0, len(candidates))
-	for _, branch := range candidates {
-		branchType := validatedConfig.BranchType(branch)
-		if branchType == configdomain.BranchTypeContributionBranch || branchType == configdomain.BranchTypeObservedBranch {
-			continue
-		}
-		result = append(result, branch)
-	}
-	return result
 }
 
 type executeWalkArgs struct {

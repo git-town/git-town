@@ -85,13 +85,6 @@ func TestJSONStatus(t *testing.T) {
 	}
 }
 
-func TestJSONStatusMissingCommand(t *testing.T) {
-	t.Parallel()
-	var gitCommands git.Commands
-	_, err := status.NewJSONData(Some(runstate.EmptyRunState()), runstate.FilePath("runstate.json"), gitCommands, nil)
-	must.ErrorContains(t, err, "persisted runstate in runstate.json has no command")
-}
-
 func TestJSONStatusFailedWalkCheckout(t *testing.T) {
 	t.Parallel()
 	state := runstate.EmptyRunState()
@@ -115,12 +108,19 @@ func TestJSONStatusFailedWalkCheckout(t *testing.T) {
 		t.Run(string(testCase.current), func(t *testing.T) {
 			t.Parallel()
 			var gitCommands git.Commands
-			backend := branchQuerier{Querier: nil, current: testCase.current}
+			backend := branchQuerier{current: testCase.current, Querier: nil}
 			result, err := status.NewJSONData(Some(state), runstate.FilePath("runstate.json"), gitCommands, backend)
 			must.NoError(t, err)
 			must.Eq(t, testCase.recovery, result.RecoveryCommands)
 		})
 	}
+}
+
+func TestJSONStatusMissingCommand(t *testing.T) {
+	t.Parallel()
+	var gitCommands git.Commands
+	_, err := status.NewJSONData(Some(runstate.EmptyRunState()), runstate.FilePath("runstate.json"), gitCommands, nil)
+	must.ErrorContains(t, err, "persisted runstate in runstate.json has no command")
 }
 
 type branchQuerier struct {

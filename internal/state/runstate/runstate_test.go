@@ -13,6 +13,95 @@ import (
 	"github.com/shoenig/test/must"
 )
 
+func TestPendingWalkAmendment(t *testing.T) {
+	t.Parallel()
+	for _, testCase := range []struct {
+		beforeFirstCheckout bool
+		commandStarted      bool
+		expectedBranch      Option[gitdomain.LocalBranchName]
+		name                string
+		program             program.Program
+	}{
+		{
+			beforeFirstCheckout: false,
+			commandStarted:      true,
+			expectedBranch:      Some(gitdomain.LocalBranchName("current")),
+			name:                "failed command before amendment",
+			program: program.Program{
+				&opcodes.ExecuteShellCommand{Args: []string{}, Executable: "format"},
+				&opcodes.CommitAmendIfNeeded{Branch: "current"},
+				&opcodes.ProgramEndOfBranch{},
+				&opcodes.CommitAmendIfNeeded{Branch: "next"},
+			},
+		},
+		{
+			beforeFirstCheckout: false,
+			commandStarted:      false,
+			expectedBranch:      Some(gitdomain.LocalBranchName("current")),
+			name:                "failed worktree validation before command",
+			program: program.Program{
+				&opcodes.ValidateCleanWorktreeForAmend{BeforeFirstCheckout: false, Branch: "current"},
+				&opcodes.ExecuteShellCommand{Args: []string{}, Executable: "format"},
+				&opcodes.CommitAmendIfNeeded{Branch: "current"},
+			},
+		},
+		{
+			beforeFirstCheckout: true,
+			commandStarted:      false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			name:                "failed validation before first checkout",
+			program: program.Program{
+				&opcodes.ValidateCleanWorktreeForAmend{BeforeFirstCheckout: true, Branch: "initial"},
+				&opcodes.CheckoutIfNeeded{Branch: "next"},
+				&opcodes.CommitAmendIfNeeded{Branch: "next"},
+			},
+		},
+		{
+			beforeFirstCheckout: false,
+			commandStarted:      false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			name:                "ordinary walk",
+			program: program.Program{
+				&opcodes.ExecuteShellCommand{Args: []string{}, Executable: "check"},
+				&opcodes.ProgramEndOfBranch{},
+			},
+		},
+		{
+			beforeFirstCheckout: false,
+			commandStarted:      false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			name:                "amendment exists only in the next branch segment",
+			program: program.Program{
+				&opcodes.ProgramEndOfBranch{},
+				&opcodes.CommitAmendIfNeeded{Branch: "next"},
+			},
+		},
+		{
+			beforeFirstCheckout: false,
+			commandStarted:      false,
+			expectedBranch:      None[gitdomain.LocalBranchName](),
+			name:                "no remaining program",
+			program:             program.Program{},
+		},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			t.Parallel()
+			state := runstate.EmptyRunState()
+			state.Command = "walk"
+			state.RunProgram = testCase.program
+			encoded, err := json.Marshal(state)
+			must.NoError(t, err)
+			must.NoError(t, json.Unmarshal(encoded, &state))
+
+			branch, commandStarted := state.PendingWalkAmendment()
+			must.Eq(t, testCase.expectedBranch, branch)
+			must.Eq(t, testCase.commandStarted, commandStarted)
+			must.Eq(t, testCase.beforeFirstCheckout, state.IsBeforeFirstWalkAmendmentCheckout())
+			must.Eq(t, testCase.program, state.RunProgram)
+		})
+	}
+}
+
 func TestRunState(t *testing.T) {
 	t.Parallel()
 
@@ -158,93 +247,4 @@ func TestRunState(t *testing.T) {
 		must.NoError(t, err)
 		must.Eq(t, runState, &newRunState)
 	})
-}
-
-func TestPendingWalkAmendment(t *testing.T) {
-	t.Parallel()
-	for _, testCase := range []struct {
-		name                string
-		program             program.Program
-		expectedBranch      Option[gitdomain.LocalBranchName]
-		commandStarted      bool
-		beforeFirstCheckout bool
-	}{
-		{
-			name: "failed command before amendment",
-			program: program.Program{
-				&opcodes.ExecuteShellCommand{Executable: "format", Args: []string{}},
-				&opcodes.CommitAmendIfNeeded{Branch: "current"},
-				&opcodes.ProgramEndOfBranch{},
-				&opcodes.CommitAmendIfNeeded{Branch: "next"},
-			},
-			expectedBranch:      Some(gitdomain.LocalBranchName("current")),
-			commandStarted:      true,
-			beforeFirstCheckout: false,
-		},
-		{
-			name: "failed worktree validation before command",
-			program: program.Program{
-				&opcodes.ValidateCleanWorktreeForAmend{BeforeFirstCheckout: false, Branch: "current"},
-				&opcodes.ExecuteShellCommand{Executable: "format", Args: []string{}},
-				&opcodes.CommitAmendIfNeeded{Branch: "current"},
-			},
-			expectedBranch:      Some(gitdomain.LocalBranchName("current")),
-			commandStarted:      false,
-			beforeFirstCheckout: false,
-		},
-		{
-			name: "failed validation before first checkout",
-			program: program.Program{
-				&opcodes.ValidateCleanWorktreeForAmend{BeforeFirstCheckout: true, Branch: "initial"},
-				&opcodes.CheckoutIfNeeded{Branch: "next"},
-				&opcodes.CommitAmendIfNeeded{Branch: "next"},
-			},
-			expectedBranch:      None[gitdomain.LocalBranchName](),
-			commandStarted:      false,
-			beforeFirstCheckout: true,
-		},
-		{
-			name: "ordinary walk",
-			program: program.Program{
-				&opcodes.ExecuteShellCommand{Executable: "check", Args: []string{}},
-				&opcodes.ProgramEndOfBranch{},
-			},
-			expectedBranch:      None[gitdomain.LocalBranchName](),
-			commandStarted:      false,
-			beforeFirstCheckout: false,
-		},
-		{
-			name: "amendment exists only in the next branch segment",
-			program: program.Program{
-				&opcodes.ProgramEndOfBranch{},
-				&opcodes.CommitAmendIfNeeded{Branch: "next"},
-			},
-			expectedBranch:      None[gitdomain.LocalBranchName](),
-			commandStarted:      false,
-			beforeFirstCheckout: false,
-		},
-		{
-			name:                "no remaining program",
-			program:             program.Program{},
-			expectedBranch:      None[gitdomain.LocalBranchName](),
-			commandStarted:      false,
-			beforeFirstCheckout: false,
-		},
-	} {
-		t.Run(testCase.name, func(t *testing.T) {
-			t.Parallel()
-			state := runstate.EmptyRunState()
-			state.Command = "walk"
-			state.RunProgram = testCase.program
-			encoded, err := json.Marshal(state)
-			must.NoError(t, err)
-			must.NoError(t, json.Unmarshal(encoded, &state))
-
-			branch, commandStarted := state.PendingWalkAmendment()
-			must.Eq(t, testCase.expectedBranch, branch)
-			must.Eq(t, testCase.commandStarted, commandStarted)
-			must.Eq(t, testCase.beforeFirstCheckout, state.IsBeforeFirstWalkAmendmentCheckout())
-			must.Eq(t, testCase.program, state.RunProgram)
-		})
-	}
 }

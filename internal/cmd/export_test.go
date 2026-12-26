@@ -1,4 +1,6 @@
 package cmd
 
-var AmendableWalkBranches = amendableWalkBranches
-var UndoCmd = undoCmd
+var (
+	AmendableWalkBranches = amendableWalkBranches
+	UndoCmd               = undoCmd
+)

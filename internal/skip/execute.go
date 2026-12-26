@@ -93,6 +93,22 @@ func Execute(args ExecuteArgs) error {
 	})
 }
 
+// removes the remaining opcodes for the current branch from the given program
+func RemoveOpcodesForCurrentBranch(prog program.Program) program.Program {
+	result := make(program.Program, 0, len(prog)-1)
+	skipping := true
+	for _, opcode := range prog {
+		if opcodes.IsEndOfBranchProgramOpcode(opcode) && skipping {
+			skipping = false
+			continue
+		}
+		if !skipping {
+			result.Add(opcode)
+		}
+	}
+	return result
+}
+
 // ValidateAmendmentTarget verifies the checkout and worktree before skipping an amendment branch.
 func ValidateAmendmentTarget(state runstate.RunState, gitCommands git.Commands, backend subshelldomain.RunnerQuerier) (Option[gitdomain.LocalBranchName], error) {
 	expectedBranch, _ := state.PendingWalkAmendment()
@@ -118,22 +134,6 @@ func ValidateAmendmentTarget(state runstate.RunState, gitCommands git.Commands, 
 		return expectedBranch, errors.New(messages.SkipWalkAmendRequiresCleanWorktree)
 	}
 	return expectedBranch, nil
-}
-
-// removes the remaining opcodes for the current branch from the given program
-func RemoveOpcodesForCurrentBranch(prog program.Program) program.Program {
-	result := make(program.Program, 0, len(prog)-1)
-	skipping := true
-	for _, opcode := range prog {
-		if opcodes.IsEndOfBranchProgramOpcode(opcode) && skipping {
-			skipping = false
-			continue
-		}
-		if !skipping {
-			result.Add(opcode)
-		}
-	}
-	return result
 }
 
 func revertChangesToCurrentBranch(args ExecuteArgs) error {
