@@ -59,7 +59,17 @@ func BranchProgram(localName gitdomain.LocalBranchName, branchInfo gitdomain.Bra
 	case trackingBranchGone:
 		deletedBranchProgram(localName, parentNameOpt, parentSHAInitial, parentSHAPrevious, args)
 	case branchInfo.SyncStatus == gitdomain.SyncStatusOtherWorktree:
-		// cannot sync branches that are active in another worktree
+		// Cannot sync branches that are active in another worktree.
+		// If the tracking branch of such a branch is gone, the branch was shipped.
+		// It can only be deleted from the worktree that has it checked out
+		// but its children can move on to its parent right away.
+		if hasDescendents && trackingBranchGoneInOtherWorktree(branchInfo) && !args.Config.IsMainOrPerennialBranch(localName) {
+			if usesRebaseSyncStrategy {
+				args.BranchesToDelete.Value.Add(localName)
+			} else {
+				reparentChildren(localName, args)
+			}
+		}
 	default:
 		localBranchProgram(localBranchProgramArgs{
 			branchInfo:         branchInfo,
@@ -246,4 +256,19 @@ func updateCurrentPerennialBranchOpcode(prog Mutable[program.Program], otherBran
 	case configdomain.SyncPerennialStrategyFFOnly:
 		prog.Value.Add(&opcodes.MergeFastForward{Branch: otherBranch.BranchName()})
 	}
+}
+
+// reparentChildren makes the children of the given branch children of the parent of the given branch.
+func reparentChildren(branch gitdomain.LocalBranchName, args BranchProgramArgs) {
+	for _, child := range args.Config.NormalConfig.Lineage.Children(branch, args.Config.NormalConfig.Order) {
+		args.Program.Value.Add(&opcodes.LineageParentSetToGrandParent{Branch: child})
+	}
+}
+
+// trackingBranchGoneInOtherWorktree indicates whether the given branch, which is active in another worktree,
+// has a tracking branch that doesn't exist at the remote anymore.
+// Such a branch has the sync status "active in another worktree" and not "deleted at remote",
+// so this has to be derived from the tracking branch information.
+func trackingBranchGoneInOtherWorktree(branchInfo gitdomain.BranchInfo) bool {
+	return branchInfo.RemoteName.IsSome() && branchInfo.RemoteSHA.IsNone()
 }
