@@ -34,7 +34,7 @@ Executes the given command on each local feature branch in stack order.
 Stops if the command exits with an error,
 giving you a chance to investigate and fix the issue.
 
-* use "git town continue" to retry the command on the current branch
+* use "git town continue" to retry the failed step on the current branch
 * use "git town skip" to move on to the next branch
 * use "git town undo" to abort the iteration and undo all changes made
 * use "git town status reset" to abort the iteration and keep all changes made
@@ -42,6 +42,20 @@ giving you a chance to investigate and fix the issue.
 If no shell command is provided, drops you into an interactive shell for each branch.
 You can manually run any shell commands,
 then proceed to the next branch with "git town continue".
+
+With --amend, Git Town stages changes left by a successful command
+and amends the tip commit on each affected branch.
+This rewrites local history while preserving the commit messages.
+The command skips observed and contribution branches.
+In a stack, each tip is amended independently. A child branch keeps
+its original parent commit, so repair the ancestry separately if needed.
+If an amendment fails, fix the problem and run "git town continue"
+to retry it. The --amend option requires a command that leaves the branch
+checked out. Git Town stops before running the command if uncommitted
+changes remain in the worktree after stashing or checking out a branch.
+
+For example, "git town walk --stack --amend -- gofmt -w ." applies and
+amends formatting changes on each branch in the stack.
 
 Consider this stack:
 
@@ -66,10 +80,29 @@ Running "git town walk --stack make lint" produces this output:
 `
 )
 
-func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches, stack configdomain.FullStack) (walkData, configdomain.ProgramFlow, error) {
+func amendableWalkBranches(candidates gitdomain.LocalBranchNames, validatedConfig *config.ValidatedConfig) gitdomain.LocalBranchNames {
+	result := make(gitdomain.LocalBranchNames, 0, len(candidates))
+	for _, branch := range candidates {
+		branchType := validatedConfig.BranchType(branch)
+		if branchType == configdomain.BranchTypeContributionBranch || branchType == configdomain.BranchTypeObservedBranch {
+			continue
+		}
+		result = append(result, branch)
+	}
+	return result
+}
+
+func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches, amend configdomain.Amend, stack configdomain.FullStack) (walkData, configdomain.ProgramFlow, error) {
 	inputs := dialogcomponents.LoadInputs(os.Environ())
 	var emptyResult walkData
-	repoStatus, err := repo.Git.RepoStatus(repo.Backend)
+	repoStatusReader := repo.Git.RepoStatus
+	if amend {
+		if !bool(repo.UnvalidatedConfig.NormalConfig.DryRun) && repo.Git.HasMergeInProgress(repo.Backend) {
+			return emptyResult, configdomain.ProgramFlowExit, errors.New(messages.WalkAmendMergeInProgress)
+		}
+		repoStatusReader = repo.Git.RepoStatusWithAllUntrackedFiles
+	}
+	repoStatus, err := repoStatusReader(repo.Backend)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
@@ -112,8 +145,8 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 	if !hasInitialBranch {
 		return emptyResult, configdomain.ProgramFlowExit, errors.New(messages.CurrentBranchCannotDetermine)
 	}
-	branchesAndTypes := repo.UnvalidatedConfig.UnvalidatedBranchesAndTypes(branchesSnapshot.Branches.LocalBranches().NamesLocalBranches())
 	localBranches := branchesSnapshot.Branches.LocalBranches().NamesLocalBranches()
+	branchesAndTypes := repo.UnvalidatedConfig.UnvalidatedBranchesAndTypes(localBranches)
 	remotes, err := repo.Git.Remotes(repo.Backend)
 	if err != nil {
 		return emptyResult, configdomain.ProgramFlowExit, err
@@ -137,16 +170,20 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 	if err != nil || exit {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
-	perennialBranchNames := branchesAndTypes.BranchesOfTypes(configdomain.BranchTypePerennialBranch, configdomain.BranchTypeMainBranch)
+	validatedBranchesAndTypes := validatedConfig.BranchesAndTypes(localBranches)
+	mainAndPerennialBranches := validatedBranchesAndTypes.BranchesOfTypes(configdomain.BranchTypePerennialBranch, configdomain.BranchTypeMainBranch)
 	branchesToWalk := gitdomain.LocalBranchNames{}
 	switch {
 	case all.Enabled():
-		branchesToWalk = localBranches.Remove(perennialBranchNames...)
+		branchesToWalk = localBranches.Remove(mainAndPerennialBranches...)
 	case stack.Enabled():
-		branchesToWalk = validatedConfig.NormalConfig.Lineage.BranchLineageWithoutRoot(initialBranch, perennialBranchNames, validatedConfig.NormalConfig.Order)
+		branchesToWalk = validatedConfig.NormalConfig.Lineage.BranchLineageWithoutRoot(initialBranch, mainAndPerennialBranches, validatedConfig.NormalConfig.Order).Remove(mainAndPerennialBranches...)
 	}
 	branchesInOtherWorktrees := branchesSnapshot.Branches.BranchesInOtherWorktrees()
 	branchesInCurrentWorktree := branchesToWalk.Remove(branchesInOtherWorktrees...)
+	if amend {
+		branchesInCurrentWorktree = amendableWalkBranches(branchesInCurrentWorktree, &validatedConfig)
+	}
 	return walkData{
 		branchesSnapshot:   branchesSnapshot,
 		branchesToWalk:     branchesInCurrentWorktree,
@@ -164,12 +201,16 @@ func determineWalkData(repo execute.OpenRepoResult, all configdomain.AllBranches
 
 type executeWalkArgs struct {
 	allBranches configdomain.AllBranches
+	amend       configdomain.Amend
 	argv        []string
 	cliConfig   configdomain.PartialConfig
 	stack       configdomain.FullStack
 }
 
 func executeWalk(args executeWalkArgs) error {
+	if args.amend && len(args.argv) == 0 {
+		return errors.New(messages.WalkAmendRequiresCommand)
+	}
 Start:
 	repo, err := execute.OpenRepo(execute.OpenRepoArgs{
 		CliConfig:        args.cliConfig,
@@ -188,7 +229,7 @@ Start:
 	if err := validateArgs(args.allBranches, args.stack); err != nil {
 		return err
 	}
-	data, flow, err := determineWalkData(repo, args.allBranches, args.stack)
+	data, flow, err := determineWalkData(repo, args.allBranches, args.amend, args.stack)
 	if err != nil {
 		return err
 	}
@@ -199,7 +240,7 @@ Start:
 	case configdomain.ProgramFlowRestart:
 		goto Start
 	}
-	runProgram := walkProgram(args.argv, data)
+	runProgram := walkProgram(args.argv, args.amend, data)
 	runState := runstate.RunState{
 		BeginBranchesSnapshot: data.branchesSnapshot,
 		BeginConfigSnapshot:   repo.ConfigSnapshot,
@@ -266,6 +307,7 @@ func validateArgs(all configdomain.AllBranches, stack configdomain.FullStack) er
 
 func walkCommand() *cobra.Command {
 	addAllFlag, readAllFlag := flags.All[configdomain.AllBranches]("iterate all local branches")
+	addAmendFlag, readAmendFlag := flags.Amend()
 	addDryRunFlag, readDryRunFlag := flags.DryRun()
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
 	addStackFlag, readStackFlag := flags.Stack("iterate all branches in the current stack")
@@ -275,11 +317,12 @@ func walkCommand() *cobra.Command {
 		Long: cmdhelpers.Long(walkDesc, walkHelp),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			allBranches, errAllBranches := readAllFlag(cmd)
+			amend, errAmend := readAmendFlag(cmd)
 			dryRun, errDryRun := readDryRunFlag(cmd)
 			interactive, errInteractive := readInteractiveFlag(cmd)
 			stack, errStack := readStackFlag(cmd)
 			verbose, errVerbose := readVerboseFlag(cmd)
-			if err := cmp.Or(errAllBranches, errDryRun, errInteractive, errStack, errVerbose); err != nil {
+			if err := cmp.Or(errAllBranches, errAmend, errDryRun, errInteractive, errStack, errVerbose); err != nil {
 				return err
 			}
 			cliConfig := cliconfig.New(cliconfig.NewArgs{
@@ -299,6 +342,7 @@ func walkCommand() *cobra.Command {
 			})
 			return executeWalk(executeWalkArgs{
 				allBranches: allBranches,
+				amend:       amend,
 				argv:        args,
 				cliConfig:   cliConfig,
 				stack:       stack,
@@ -308,6 +352,7 @@ func walkCommand() *cobra.Command {
 		Use:   walkCmd,
 	}
 	addAllFlag(&cmd)
+	addAmendFlag(&cmd)
 	addDryRunFlag(&cmd)
 	addInteractiveFlag(&cmd)
 	addStackFlag(&cmd)
@@ -315,19 +360,34 @@ func walkCommand() *cobra.Command {
 	return &cmd
 }
 
-func walkProgram(args []string, data walkData) program.Program {
+func walkProgram(args []string, amend configdomain.Amend, data walkData) program.Program {
 	prog := NewMutable(&program.Program{})
 	hasCall, executable, callArgs := parseArgs(args)
+	if amend && len(data.branchesToWalk) > 0 {
+		prog.Value.Add(&opcodes.ValidateCleanWorktreeForAmend{
+			BeforeFirstCheckout: true,
+			Branch:              data.initialBranch,
+		})
+	}
 	for _, branchToWalk := range data.branchesToWalk {
 		prog.Value.Add(&opcodes.CheckoutIfNeeded{Branch: branchToWalk})
 		if hasCall {
-			prog.Value.Add(
-				&opcodes.ExecuteShellCommand{
-					Args:       callArgs,
-					Executable: executable,
-				},
-				&opcodes.ExitToShellIfUncommittedChanges{},
-			)
+			command := &opcodes.ExecuteShellCommand{
+				Args:       callArgs,
+				Executable: executable,
+			}
+			if amend {
+				prog.Value.Add(
+					&opcodes.ValidateCleanWorktreeForAmend{
+						BeforeFirstCheckout: false,
+						Branch:              branchToWalk,
+					},
+					command,
+					&opcodes.CommitAmendIfNeeded{Branch: branchToWalk},
+				)
+			} else {
+				prog.Value.Add(command, &opcodes.ExitToShellIfUncommittedChanges{})
+			}
 		} else {
 			prog.Value.Add(
 				&opcodes.ExitToShell{},
