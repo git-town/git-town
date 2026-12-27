@@ -23,8 +23,8 @@ func FromGherkinTable(table *godog.Table, lineage configdomain.Lineage) []forged
 		id := Some(r)
 		source := None[gitdomain.LocalBranchName]()
 		target := None[gitdomain.LocalBranchName]()
-		title := None[gitdomain.ProposalTitle]()
-		body := None[gitdomain.ProposalBody]()
+		title := None[forgedomain.ProposalTitle]()
+		body := None[forgedomain.ProposalBody]()
 		url := None[string]()
 		for f, field := range row.Cells {
 			switch headers[f] {
@@ -35,9 +35,9 @@ func FromGherkinTable(table *godog.Table, lineage configdomain.Lineage) []forged
 			case "TARGET BRANCH":
 				target = Some(gitdomain.LocalBranchNameOrPanic(stringss.Trimmed(field.Value))) // Gherkin already trims the value in cell.Value
 			case "TITLE":
-				title = Some(gitdomain.ProposalTitle(field.Value))
+				title = Some(forgedomain.ProposalTitle(field.Value))
 			case "BODY":
-				body = Some(gitdomain.ProposalBody(field.Value))
+				body = Some(forgedomain.ProposalBody(field.Value))
 			case "URL":
 				url = Some(field.Value)
 			}
@@ -53,7 +53,7 @@ func FromGherkinTable(table *godog.Table, lineage configdomain.Lineage) []forged
 			target = Some(parent)
 		}
 		if title.IsNone() {
-			title = Some(gitdomain.ProposalTitle(fmt.Sprintf("Proposal from %s to %s", source.GetOrPanic(), target.GetOrPanic())))
+			title = Some(forgedomain.ProposalTitle(fmt.Sprintf("Proposal from %s to %s", source.GetOrPanic(), target.GetOrPanic())))
 		}
 		result = append(result, forgedomain.ProposalData{
 			Active:       true,

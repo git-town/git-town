@@ -187,7 +187,7 @@ func performSwitch(branchToCheckout gitdomain.LocalBranchName, stash configdomai
 }
 
 func switchCmd() *cobra.Command {
-	addAllFlag, readAllFlag := flags.All("list both remote-tracking and local branches")
+	addAllFlag, readAllFlag := flags.All[configdomain.AllBranches]("list both remote-tracking and local branches")
 	addDisplayTypesFlag, readDisplayTypesFlag := flags.Displaytypes()
 	addMergeFlag, readMergeFlag := flags.Merge()
 	addOrderFlag, readOrderFlag := flags.Order()

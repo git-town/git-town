@@ -1,4 +1,3 @@
-@messyoutput
 Feature: switch branches from detached head
 
   Background:

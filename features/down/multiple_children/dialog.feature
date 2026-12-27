@@ -1,4 +1,3 @@
-@messyoutput
 Feature: move down when branch has multiple children
 
   Background:

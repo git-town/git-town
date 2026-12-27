@@ -30,7 +30,7 @@ func TestWebConnector(t *testing.T) {
 			t.Parallel()
 			connector := github.WebConnector{}
 			give := forgedomain.ProposalData{
-				Body:   gitdomain.NewProposalBodyOpt("body"),
+				Body:   forgedomain.NewProposalBodyOpt("body"),
 				Number: 123,
 				Title:  "my title",
 			}
@@ -43,52 +43,52 @@ func TestWebConnector(t *testing.T) {
 	t.Run("NewProposalURL", func(t *testing.T) {
 		t.Parallel()
 		tests := map[string]struct {
-			body   Option[gitdomain.ProposalBody]
+			body   Option[forgedomain.ProposalBody]
 			branch gitdomain.LocalBranchName
 			parent gitdomain.LocalBranchName
-			title  Option[gitdomain.ProposalTitle]
+			title  Option[forgedomain.ProposalTitle]
 			want   string
 		}{
 			"top-level branch": {
 				branch: "feature",
 				parent: "main",
-				title:  None[gitdomain.ProposalTitle](),
-				body:   None[gitdomain.ProposalBody](),
+				title:  None[forgedomain.ProposalTitle](),
+				body:   None[forgedomain.ProposalBody](),
 				want:   "https://github.com/organization/repo/compare/feature?expand=1",
 			},
 			"stacked change": {
 				branch: "feature-3",
 				parent: "feature-2",
-				title:  None[gitdomain.ProposalTitle](),
-				body:   None[gitdomain.ProposalBody](),
+				title:  None[forgedomain.ProposalTitle](),
+				body:   None[forgedomain.ProposalBody](),
 				want:   "https://github.com/organization/repo/compare/feature-2...feature-3?expand=1",
 			},
 			"special characters in branch name": {
 				branch: "feature-#",
 				parent: "main",
-				title:  None[gitdomain.ProposalTitle](),
-				body:   None[gitdomain.ProposalBody](),
+				title:  None[forgedomain.ProposalTitle](),
+				body:   None[forgedomain.ProposalBody](),
 				want:   "https://github.com/organization/repo/compare/feature-%23?expand=1",
 			},
 			"provide title and body": {
 				branch: "feature-#",
 				parent: "main",
-				title:  Some(gitdomain.ProposalTitle("my title")),
-				body:   gitdomain.NewProposalBodyOpt("my body"),
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   forgedomain.NewProposalBodyOpt("my body"),
 				want:   "https://github.com/organization/repo/compare/feature-%23?expand=1&title=my+title&body=my+body",
 			},
 			"provide title only": {
 				branch: "feature-#",
 				parent: "main",
-				title:  Some(gitdomain.ProposalTitle("my title")),
-				body:   None[gitdomain.ProposalBody](),
+				title:  Some(forgedomain.ProposalTitle("my title")),
+				body:   None[forgedomain.ProposalBody](),
 				want:   "https://github.com/organization/repo/compare/feature-%23?expand=1&title=my+title",
 			},
 			"provide body only": {
 				branch: "feature-#",
 				parent: "main",
-				title:  None[gitdomain.ProposalTitle](),
-				body:   gitdomain.NewProposalBodyOpt("my body"),
+				title:  None[forgedomain.ProposalTitle](),
+				body:   forgedomain.NewProposalBodyOpt("my body"),
 				want:   "https://github.com/organization/repo/compare/feature-%23?expand=1&body=my+body",
 			},
 		}
