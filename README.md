@@ -115,4 +115,19 @@ Found a bug or have an idea for a new feature?
 or send a [pull request](https://help.github.com/articles/using-pull-requests)!
 Our [developer documentation](docs/DEVELOPMENT.md) helps you get started.
 
+## Sponsors
+
+<p>
+  <a href="https://neon.com">
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset="https://neon.com/brand/neon-logo-light-color.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="https://neon.com/brand/neon-logo-dark-color.svg">
+      <img alt="Sponsored by Neon" src="https://neon.com/brand/neon-logo-light-color.svg" width="157">
+    </picture>
+  </a>
+</p>
+
+Git Town is sponsored by [Neon](https://neon.com),
+serverless Postgres with database branches.
+
 [![Stargazers over time](https://starchart.cc/git-town/git-town.svg)](https://starchart.cc/git-town/git-town)

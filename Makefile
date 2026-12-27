@@ -6,12 +6,16 @@ CONC         = $(RTA) conc
 CONTEST      = $(RTA) contest
 DEADCODE     = $(RTA) deadcode
 DEPTH        = $(RTA) depth
+EXHAUSTRUCT  = $(RTA) exhaustruct
 GOVULNCHECK  = $(RTA) govulncheck
 NPM          = $(RTA) npm
 NPX          = $(RTA) npx
 NODE         = $(RTA) node
 SCC          = $(RTA) scc
 TEXTRUNNER   = $(NODE) node_modules/.bin/text-runner
+
+bitbucketcloud-golden-files: ${RTA}  # downloads the golden files for the Bitbucket Cloud connector tests
+	(cd tools/bitbucketcloud_golden_files && go build) && ./tools/bitbucketcloud_golden_files/bitbucketcloud_golden_files .
 
 ci-win: install node_modules ${TRIDENT} ${RTA}  # runs the commands that the Windows CI runs
 	@$(TRIDENT) lint --scope=branch --show=verbose
@@ -102,8 +106,7 @@ lint-print-config:
 	@(cd tools/print_config_exhaustive && go build) && ./tools/print_config_exhaustive/print_config_exhaustive
 
 lint-smoke: ${RTA}  # runs only the essential linters
-# TODO: re-enable exhaustruct when it supports Go 1.27
-# 	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
+	@$(EXHAUSTRUCT) -test=false -explicit "-enforce-rx=github.com/git-town/git-town.*" github.com/git-town/git-town/...
 # @$(RTA) ireturn --reject="github.com/git-town/git-town/v24/pkg/prelude.Option" github.com/git-town/git-town/...
 
 lint-steps:
@@ -127,6 +130,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 		"$(GOVULNCHECK) ./..." \
 		"cd website && make test" \
 		"cd tools/biome_version && make ps" \
+		"cd tools/bitbucketcloud_golden_files && make ps" \
 		"cd tools/collector_addf && make ps" \
 		"cd tools/format_cmp_or && make ps" \
 		"cd tools/format_self && make ps" \
@@ -179,6 +183,7 @@ UNIT_TEST_DIRS = \
 	./internal/... \
 	./pkg/... \
 	./tools/biome_version/... \
+	./tools/bitbucketcloud_golden_files/... \
 	./tools/format_self/... \
 	./tools/format_unittests/... \
 	./tools/generate_opcodes_all/... \
@@ -248,10 +253,17 @@ deadcode: ${RTA}
 			| grep -v UseDefaultMessage \
 			|| true"
 
+ifeq ($(OS),Windows_NT)
+${RTA}:
+	@rm -f tools/rta*
+	@(cd tools && powershell -NoProfile -ExecutionPolicy Bypass -Command "& ([scriptblock]::Create((Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/kevgo/run-that-app/main/download.ps1).Content)) -Version ${RTA_VERSION}")
+	@cp tools/rta.exe ${RTA}
+else
 ${RTA}:
 	@rm -f tools/rta*
 	@(cd tools && curl https://raw.githubusercontent.com/kevgo/run-that-app/main/download.sh | sh -s -- --version ${RTA_VERSION} --name rta@${RTA_VERSION})
 	@ln -s rta@${RTA_VERSION}${EXE} tools/rta${EXE}
+endif
 
 ${TRIDENT}:
 	@rm -f tools/trident*

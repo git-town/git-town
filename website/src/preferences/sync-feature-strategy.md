@@ -12,7 +12,24 @@ When using the "merge" feature sync strategy
 [git town sync](../commands/sync.md) merges the parent
 and tracking branches into local feature branches.
 
-`merge` is the default value because it is the safest and easiest option.
+`merge` is the default strategy
+because it best supports fast-paced code development in a team setting
+and frequent syncing.
+
+- Merging only appends commits, it never modifies existing ones.
+  This keeps branch history stable across computers and team members,
+  which avoids force-pushes and modifying history that others might build on.
+- You need to resolve conflicts only once per branch,
+  while rebasing might require that for each commit.
+- Merges are cleaner to [undo](../commands/undo.md) by removing the merge
+  commit.
+
+Code review is the new bottleneck in agentic engineering.
+Git Town enables small, focused feature branches that are easy
+and efficient to review for both humans and AI.
+Such single-purpose branches tyically get squashed when being shipped.
+Their individual commits don't end up in the repo's history,
+so curating them is usually not worth the extra effort.
 
 ### rebase
 
