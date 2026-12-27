@@ -100,6 +100,15 @@ When shipping [stacked changes](../stacked-changes.md), use the
 [fast-forward ship strategy](../preferences/ship-strategy.md#fast-forward) to
 avoid empty merge conflicts.
 
+The [squash-merge ship strategy](../preferences/ship-strategy.md#squash-merge)
+replaces the shipped commits with a single new commit.
+If you use the
+[rebase sync strategy](../preferences/sync-feature-strategy.md#rebase), _ship_
+therefore removes the shipped commits from the descendents of the shipped
+branch.
+It doesn't change descendents that are active in another worktree
+or have diverged from their tracking branch, and the branches below them.
+
 If you have configured the API tokens
 for [GitHub](../preferences/github-token.md),
 [GitLab](../preferences/gitlab-token.md),

@@ -124,7 +124,7 @@ func detachProgram(repo execute.OpenRepoResult, data detachData, finalMessages s
 			}
 		}
 		sync.RemoveAncestorCommits(sync.RemoveAncestorCommitsArgs{
-			Ancestor:          data.branchToDetachName.BranchName(),
+			Ancestor:          data.branchToDetachName.Location(),
 			Branch:            descendent.name,
 			HasTrackingBranch: descendent.info.HasTrackingBranch(),
 			Program:           prog,
