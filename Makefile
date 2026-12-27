@@ -157,7 +157,7 @@ ps-all: ps ${RTA} ${TRIDENT}  # runs all linters
 setup-ci: ${TRIDENT} ${RTA}  # sets up the CI environment
 	${TRIDENT} install
 
-setup-githooks: ${TRIDENT}  # installs a Git pre-commit hook that auto-formats code
+setup-githooks: ${TRIDENT} ${RTA}  # installs a Git pre-commit hook that auto-formats code
 	@$(TRIDENT) init:githook
 
 stats: ${RTA}  # shows code statistics
@@ -205,9 +205,10 @@ unit: install  # runs only the unit tests for changed code
 
 unit-file: ${RTA}  # runs unit tests in FILE's package or directory
 	@package="$(FILE)"; \
+	if [ -d "$$package" ]; then package="$$(cd "$$package" && pwd)"; fi; \
 	case "$$package" in *_test.go) package="$$(cd "$$(dirname "$$package")" && pwd)" ;; esac; \
 	case "$$package" in \
-		internal/test/commands|./internal/test/commands|*/internal/test/commands) make --no-print-directory install || exit 1 ;; \
+		*/internal/test/commands|*/internal/test/commands/) make --no-print-directory install || exit 1 ;; \
 	esac; \
 	env GOGC=off $(GO) test $(ARGS) "$$package"
 
