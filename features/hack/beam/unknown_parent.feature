@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam commits onto a new feature branch when the parent branch is unknown
 
   Background:

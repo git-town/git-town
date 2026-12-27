@@ -36,11 +36,11 @@ func ParseJSONOutput(output string) ([]forgedomain.Proposal, error) {
 // data returned by glab in JSON mode
 type jsonData struct {
 	BaseRefName gitdomain.LocalBranchName `json:"baseRefName"`
-	Body        gitdomain.ProposalBody    `json:"body"`
+	Body        forgedomain.ProposalBody  `json:"body"`
 	HeadRefName gitdomain.LocalBranchName `json:"headRefName"`
 	Mergeable   string                    `json:"mergeable"`
 	Number      int                       `json:"number"`
 	State       string                    `json:"state"`
-	Title       gitdomain.ProposalTitle   `json:"title"`
+	Title       forgedomain.ProposalTitle `json:"title"`
 	URL         string                    `json:"url"`
 }

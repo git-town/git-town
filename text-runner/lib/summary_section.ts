@@ -48,7 +48,9 @@ export class SummarySection {
 
   /** provides the name of the Git Town command described by this summary section */
   command(): GitTownCommand {
-    const match = this.text.match(/^git town ([^<[(]+?)(?:\s+-|\s+<|\s+\[|\s+\(|$)/)
+    const match = this.text.match(
+      /^git town ([^<[(]+?)(?:\s+-|\s+<|\s+\[|\s+\(|$)/
+    )
     const commandName = match?.[1]?.trim() || ""
     return new GitTownCommand(commandName)
   }

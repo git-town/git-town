@@ -40,6 +40,10 @@ func TestParse(t *testing.T) {
 		"ssh://git@git.example.com:4022/a/b.git":               {Host: "git.example.com", Org: "a", Repo: "b", User: Some("git")},
 		"ssh://git@git.example.com:4022/a/b":                   {Host: "git.example.com", Org: "a", Repo: "b", User: Some("git")},
 		"git@ssh.dev.azure.com:v3/project/org/repo":            {Host: "ssh.dev.azure.com", Org: "project/org", Repo: "repo", User: Some("git")},
+		"https://org@dev.azure.com/org/project/_git/repo.git":  {Host: "dev.azure.com", Org: "org/project", Repo: "repo", User: Some("org")},
+		"https://org@dev.azure.com/org/project/_git/repo":      {Host: "dev.azure.com", Org: "org/project", Repo: "repo", User: Some("org")},
+		"https://dev.azure.com/org/project/_git/repo.git":      {Host: "dev.azure.com", Org: "org/project", Repo: "repo", User: None[string]()},
+		"https://dev.azure.com/org/project/_git/repo":          {Host: "dev.azure.com", Org: "org/project", Repo: "repo", User: None[string]()},
 	}
 	for give, want := range tests {
 		have, has := giturl.Parse(give).Get()

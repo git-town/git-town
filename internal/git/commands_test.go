@@ -1558,6 +1558,7 @@ func TestBackendCommands(t *testing.T) {
 				{
 					FilePath:   "file",
 					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
 				},
 			}
 			must.Eq(t, want, have)
@@ -1706,6 +1707,7 @@ func TestBackendCommands(t *testing.T) {
 				{
 					FilePath:   "file",
 					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
 				},
 			}
 			must.Eq(t, want, have)
@@ -1876,10 +1878,12 @@ func TestBackendCommands(t *testing.T) {
 				{
 					FilePath:   "phantom-1",
 					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
 				},
 				{
 					FilePath:   "phantom-2",
 					Resolution: gitdomain.ConflictResolutionOurs,
+					Type:       gitdomain.PhantomConflictTypeParentMatchesRoot,
 				},
 			}
 			must.Eq(t, want, have)

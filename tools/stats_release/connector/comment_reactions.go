@@ -8,14 +8,14 @@ import (
 	"github.com/google/go-github/v58/github"
 )
 
-func (gh Connector) CommentReactions(comment github.IssueComment) []*github.Reaction {
+func (self Connector) CommentReactions(comment github.IssueComment) []*github.Reaction {
 	if *comment.Reactions.TotalCount == 0 {
 		return []*github.Reaction{}
 	}
 	fmt.Printf("loading reactions to comment #%d ", comment.GetID())
 	var result []*github.Reaction
 	for page := 1; ; page++ {
-		reactions, response, err := gh.client.Reactions.ListIssueCommentReactions(gh.context, org, repo, *comment.ID, &github.ListOptions{
+		reactions, response, err := self.client.Reactions.ListIssueCommentReactions(self.context, org, repo, *comment.ID, &github.ListOptions{
 			Page:    page,
 			PerPage: pageSize,
 		})

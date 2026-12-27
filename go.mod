@@ -1,6 +1,6 @@
 module github.com/git-town/git-town/v24
 
-go 1.27
+go 1.27.5
 
 require (
 	code.gitea.io/sdk/gitea v0.25.1

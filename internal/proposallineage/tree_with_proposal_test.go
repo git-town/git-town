@@ -15,7 +15,7 @@ import (
 
 // a double that implements the forgedomain.ProposalFinder interface
 type testFinder2 struct {
-	requests []gitdomain.ProposalTitle
+	requests []forgedomain.ProposalTitle
 }
 
 func (self *testFinder2) BrowseRepository(_ subshelldomain.Runner) error {
@@ -34,7 +34,7 @@ func (self *testFinder2) FindProposal(source, target gitdomain.LocalBranchName) 
 	if strings.Contains(source.String(), "no-proposal") {
 		return None[forgedomain.Proposal](), nil
 	}
-	title := gitdomain.ProposalTitle(fmt.Sprintf("proposal from %s to %s", source, target))
+	title := forgedomain.ProposalTitle(fmt.Sprintf("proposal from %s to %s", source, target))
 	self.requests = append(self.requests, title)
 	return Some(forgedomain.Proposal{
 		Data: forgedomain.ProposalData{
