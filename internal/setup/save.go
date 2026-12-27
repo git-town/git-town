@@ -20,6 +20,7 @@ func AdvancedSetupSettings(config configdomain.PartialConfig) configdomain.Parti
 	result := configdomain.EmptyPartialConfig()
 	result.AutoSync = config.AutoSync
 	result.BranchPrefix = config.BranchPrefix
+	result.CompressStrategy = config.CompressStrategy
 	result.ContributionRegex = config.ContributionRegex
 	result.Detached = config.Detached
 	result.FeatureRegex = config.FeatureRegex
