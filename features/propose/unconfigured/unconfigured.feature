@@ -1,4 +1,3 @@
-@messyoutput
 Feature: ask for missing configuration
 
   Background:

@@ -1,4 +1,3 @@
-@messyoutput
 Feature: ask for missing parent information
 
   Scenario:

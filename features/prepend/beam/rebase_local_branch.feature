@@ -1,4 +1,3 @@
-@messyoutput
 Feature: prepend a branch to a local feature branch using the "rebase" sync strategy
 
   Background:

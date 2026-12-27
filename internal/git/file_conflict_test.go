@@ -140,4 +140,99 @@ func TestParseLsFilesUnmergedOutput(t *testing.T) {
 		must.NoError(t, err)
 		must.Eq(t, want, have)
 	})
+
+	t.Run("multiple conflicting files", func(t *testing.T) {
+		t.Parallel()
+		give := `
+			100755 1111111111111111111111111111111111111111 2	file-1
+			100755 2222222222222222222222222222222222222222 3	file-1
+			100755 3333333333333333333333333333333333333333 2	file-2
+			100755 4444444444444444444444444444444444444444 3	file-2
+			100755 5555555555555555555555555555555555555555 2	file-3
+			100755 6666666666666666666666666666666666666666 3	file-3`
+		have, err := git.ParseLsFilesUnmergedOutput(give)
+		want := []git.FileConflict{
+			{
+				BaseChange: None[git.Blob](),
+				CurrentBranchChange: Some(git.Blob{
+					FilePath:   "file-1",
+					Permission: "100755",
+					SHA:        "1111111111111111111111111111111111111111",
+				}),
+				IncomingChange: Some(git.Blob{
+					FilePath:   "file-1",
+					Permission: "100755",
+					SHA:        "2222222222222222222222222222222222222222",
+				}),
+			},
+			{
+				BaseChange: None[git.Blob](),
+				CurrentBranchChange: Some(git.Blob{
+					FilePath:   "file-2",
+					Permission: "100755",
+					SHA:        "3333333333333333333333333333333333333333",
+				}),
+				IncomingChange: Some(git.Blob{
+					FilePath:   "file-2",
+					Permission: "100755",
+					SHA:        "4444444444444444444444444444444444444444",
+				}),
+			},
+			{
+				BaseChange: None[git.Blob](),
+				CurrentBranchChange: Some(git.Blob{
+					FilePath:   "file-3",
+					Permission: "100755",
+					SHA:        "5555555555555555555555555555555555555555",
+				}),
+				IncomingChange: Some(git.Blob{
+					FilePath:   "file-3",
+					Permission: "100755",
+					SHA:        "6666666666666666666666666666666666666666",
+				}),
+			},
+		}
+		must.NoError(t, err)
+		must.Eq(t, want, have)
+	})
+
+	t.Run("multiple files with different stages", func(t *testing.T) {
+		t.Parallel()
+		give := `
+			100755 1111111111111111111111111111111111111111 1	file-1
+			100755 2222222222222222222222222222222222222222 2	file-1
+			100755 3333333333333333333333333333333333333333 1	file-2
+			100755 4444444444444444444444444444444444444444 3	file-2`
+		have, err := git.ParseLsFilesUnmergedOutput(give)
+		want := []git.FileConflict{
+			{
+				BaseChange: Some(git.Blob{
+					FilePath:   "file-1",
+					Permission: "100755",
+					SHA:        "1111111111111111111111111111111111111111",
+				}),
+				CurrentBranchChange: Some(git.Blob{
+					FilePath:   "file-1",
+					Permission: "100755",
+					SHA:        "2222222222222222222222222222222222222222",
+				}),
+				IncomingChange: None[git.Blob](),
+			},
+			{
+				BaseChange: Some(git.Blob{
+					FilePath:   "file-2",
+					Permission: "100755",
+					SHA:        "3333333333333333333333333333333333333333",
+				}),
+				CurrentBranchChange: None[git.Blob](),
+				IncomingChange: Some(git.Blob{
+					FilePath:   "file-2",
+					Permission: "100755",
+					SHA:        "4444444444444444444444444444444444444444",
+				}),
+			},
+		}
+		must.NoError(t, err)
+		must.Eq(t, want, have)
+	})
 }

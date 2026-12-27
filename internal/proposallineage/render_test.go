@@ -40,7 +40,7 @@ func (tf *testFinder) FindProposal(source, _ gitdomain.LocalBranchName) (Option[
 	tf.count++
 	return Some(forgedomain.Proposal{
 		Data: forgedomain.ProposalData{
-			Title: gitdomain.ProposalTitle(source.String() + " proposal title"),
+			Title: forgedomain.ProposalTitle(source.String() + " proposal title"),
 			URL:   "https://www.github.com/git-town/git-town/pull/" + strconv.Itoa(tf.count),
 		},
 	}), nil

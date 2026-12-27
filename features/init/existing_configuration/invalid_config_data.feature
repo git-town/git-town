@@ -1,4 +1,3 @@
-@messyoutput
 Feature: Fix invalid configuration data
 
   Background:

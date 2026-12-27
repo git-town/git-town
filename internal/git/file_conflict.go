@@ -105,11 +105,11 @@ func ParseLsFilesUnmergedOutput(output string) (FileConflicts, error) {
 				CurrentBranchChange: currentBranchChange,
 				IncomingChange:      incomingChange,
 			})
-			filePathOpt = Some(file)
 			baseChange = None[Blob]()
 			currentBranchChange = None[Blob]()
 			incomingChange = None[Blob]()
 		}
+		filePathOpt = Some(file)
 		switch stage {
 		case UnmergedStageBase:
 			baseChange = Some(change)

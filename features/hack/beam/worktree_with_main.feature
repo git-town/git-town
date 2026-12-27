@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam commits from a branch on the same worktree as main
 
   Background:

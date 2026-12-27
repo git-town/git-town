@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam a commit and uncommitted changes onto a new child branch and propose
 
   Background:

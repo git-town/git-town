@@ -71,8 +71,8 @@ type prependArgs struct {
 	cliConfig     configdomain.PartialConfig
 	commit        configdomain.Commit
 	commitMessage Option[gitdomain.CommitMessage]
-	proposalBody  Option[gitdomain.ProposalBody]
-	proposalTitle Option[gitdomain.ProposalTitle]
+	proposalBody  Option[forgedomain.ProposalBody]
+	proposalTitle Option[forgedomain.ProposalTitle]
 	propose       configdomain.Propose
 	prototype     configdomain.Prototype
 }
@@ -265,8 +265,8 @@ type prependData struct {
 	preFetchBranchInfos gitdomain.BranchInfos
 	previousBranch      Option[gitdomain.LocalBranchName]
 	proposal            Option[forgedomain.Proposal]
-	proposalBody        Option[gitdomain.ProposalBody]
-	proposalTitle       Option[gitdomain.ProposalTitle]
+	proposalBody        Option[forgedomain.ProposalBody]
+	proposalTitle       Option[forgedomain.ProposalTitle]
 	propose             configdomain.Propose
 	prototype           configdomain.Prototype
 	remotes             gitdomain.Remotes
@@ -538,6 +538,7 @@ func prependProgram(repo execute.OpenRepoResult, data prependData, finalMessages
 			},
 			&opcodes.ProposalCreate{
 				Branch:        data.targetBranch,
+				Draft:         false,
 				Interactive:   data.config.NormalConfig.Interactive,
 				MainBranch:    data.config.ValidatedConfigData.MainBranch,
 				ProposalBody:  data.proposalBody,
