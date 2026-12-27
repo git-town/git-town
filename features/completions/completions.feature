@@ -15,3 +15,4 @@ Feature: shell autocompletion
       | bash       |
       | zsh        |
       | powershell |
+      | nushell    |

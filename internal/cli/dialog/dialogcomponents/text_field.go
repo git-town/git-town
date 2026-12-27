@@ -27,8 +27,7 @@ func TextField(args TextFieldArgs) (stringss.Trimmed, dialogdomain.Exit, error) 
 		textInput: textInput,
 		title:     args.Title,
 	}
-	program := tea.NewProgram(model)
-	SendInputs(args.DialogName, args.Inputs.Next(), program)
+	program := NewProgram(args.DialogName, args.Inputs.Next(), model)
 	dialogResult, err := program.Run()
 	result := dialogResult.(textFieldModel)
 	return stringss.Trim(result.textInput.Value()), result.status == list.StatusExit, err

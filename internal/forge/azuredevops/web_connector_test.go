@@ -6,7 +6,6 @@ import (
 	"github.com/git-town/git-town/v24/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v24/internal/forge/azuredevops"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/git/giturl"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/shoenig/test/must"
@@ -22,6 +21,27 @@ func TestWebConnector(t *testing.T) {
 		Repository:        url.Repo,
 	}
 
+	t.Run("HTTPS remote", func(t *testing.T) {
+		t.Parallel()
+		url := giturl.Parse("https://kevingoslar@dev.azure.com/kevingoslar/tikibase/_git/tikibase").GetOrPanic()
+		connector := azuredevops.WebConnector{
+			BrowserExecutable: None[browserdomain.BrowserExecutable](),
+			Hostname:          url.Host,
+			Organization:      url.Org,
+			Repository:        url.Repo,
+		}
+		have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
+			Branch:         "feature",
+			FrontendRunner: nil,
+			MainBranch:     "main",
+			ParentBranch:   "parent",
+			ProposalBody:   forgedomain.NewProposalBodyOpt("body"),
+			ProposalTitle:  Some(forgedomain.ProposalTitle("title")),
+		})
+		want := "https://dev.azure.com/kevingoslar/tikibase/_git/tikibase/pullrequestcreate?sourceRef=feature&targetRef=parent"
+		must.EqOp(t, want, have)
+	})
+
 	t.Run("NewProposalURL", func(t *testing.T) {
 		t.Parallel()
 		have := connector.NewProposalURL(forgedomain.CreateProposalArgs{
@@ -29,8 +49,8 @@ func TestWebConnector(t *testing.T) {
 			FrontendRunner: nil,
 			MainBranch:     "main",
 			ParentBranch:   "parent",
-			ProposalBody:   gitdomain.NewProposalBodyOpt("body"),
-			ProposalTitle:  Some(gitdomain.ProposalTitle("title")),
+			ProposalBody:   forgedomain.NewProposalBodyOpt("body"),
+			ProposalTitle:  Some(forgedomain.ProposalTitle("title")),
 		})
 		want := "https://dev.azure.com/kevingoslar/tikibase/_git/tikibase/pullrequestcreate?sourceRef=feature&targetRef=parent"
 		must.EqOp(t, want, have)

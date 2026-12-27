@@ -30,6 +30,7 @@ func TestNewCompletionType(t *testing.T) {
 		tests := map[string]cmd.CompletionType{
 			"bash":       cmd.CompletionTypeBash,
 			"fish":       cmd.CompletionTypeFish,
+			"nushell":    cmd.CompletionTypeNushell,
 			"powershell": cmd.CompletionTypePowershell,
 			"zsh":        cmd.CompletionTypeZsh,
 		}

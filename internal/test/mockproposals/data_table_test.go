@@ -27,14 +27,14 @@ func TestToDocString(t *testing.T) {
 				Number: forgedomain.ProposalNumber(1),
 				Source: gitdomain.LocalBranchName("branch-1"),
 				Target: gitdomain.LocalBranchName("main"),
-				Body:   gitdomain.NewProposalBodyOpt(""),
+				Body:   forgedomain.NewProposalBodyOpt(""),
 				URL:    "https://example.com/pr/1",
 			},
 			{
 				Number: forgedomain.ProposalNumber(2),
 				Source: gitdomain.LocalBranchName("branch-2"),
 				Target: gitdomain.LocalBranchName("main"),
-				Body:   gitdomain.NewProposalBodyOpt("Body 2"),
+				Body:   forgedomain.NewProposalBodyOpt("Body 2"),
 				URL:    "https://example.com/pr/2",
 			},
 		}
@@ -63,14 +63,14 @@ body:
 				Number: forgedomain.ProposalNumber(1),
 				Source: gitdomain.LocalBranchName("branch-1"),
 				Target: gitdomain.LocalBranchName("main"),
-				Body:   gitdomain.NewProposalBodyOpt("Body 1\n"),
+				Body:   forgedomain.NewProposalBodyOpt("Body 1\n"),
 				URL:    "https://example.com/pr/1",
 			},
 			{
 				Number: forgedomain.ProposalNumber(2),
 				Source: gitdomain.LocalBranchName("branch-2"),
 				Target: gitdomain.LocalBranchName("main"),
-				Body:   gitdomain.NewProposalBodyOpt("Body 2"),
+				Body:   forgedomain.NewProposalBodyOpt("Body 2"),
 				URL:    "https://example.com/pr/2",
 			},
 		}
@@ -99,7 +99,7 @@ body:
 				Number: forgedomain.ProposalNumber(999),
 				Source: gitdomain.LocalBranchName("test"),
 				Target: gitdomain.LocalBranchName("main"),
-				Body:   gitdomain.NewProposalBodyOpt(""),
+				Body:   forgedomain.NewProposalBodyOpt(""),
 				URL:    "",
 			},
 		}
@@ -120,7 +120,7 @@ body:`[1:]
 				Number: forgedomain.ProposalNumber(789),
 				Source: gitdomain.LocalBranchName("feature"),
 				Target: gitdomain.LocalBranchName("main"),
-				Body:   gitdomain.NewProposalBodyOpt("Line 1\n\nLine 3"),
+				Body:   forgedomain.NewProposalBodyOpt("Line 1\n\nLine 3"),
 				URL:    "https://example.com/pr/789",
 			},
 		}

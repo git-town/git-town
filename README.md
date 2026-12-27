@@ -5,15 +5,16 @@
     <img alt="Git Town logo" src="https://raw.githubusercontent.com/git-town/git-town/main/website/src/logo.svg">
   </picture>
   <br>
-  <img src="https://github.com/git-town/git-town/actions/workflows/cuke.yml/badge.svg" alt="end-to-end test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/unit.yml/badge.svg" alt="unit test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/lint.yml/badge.svg" alt="linters and documentation test status">
-  <img src="https://github.com/git-town/git-town/actions/workflows/windows.yml/badge.svg" alt="windows tests">
+  <img src="https://github.com/git-town/git-town/actions/workflows/linux.yml/badge.svg" alt="Linux test status">
+  <img src="https://github.com/git-town/git-town/actions/workflows/macos.yml/badge.svg" alt="macOS test status">
+  <img src="https://github.com/git-town/git-town/actions/workflows/windows.yml/badge.svg" alt="Windows test status">
   <img src="https://api.netlify.com/api/v1/badges/c2ea5505-be48-42e5-bb8a-b807d18d99ed/deploy-status" alt="Netlify deploy status">
 </p>
 
-Git Town provides additional Git commands that automate the creation,
-synchronization, shipping, and cleanup of Git branches.
+Git Town is your Git powertool for high-velocity AI development.
+It provides additional Git commands that automate the creation
+and organization of Git branches while keeping them in sync.
+
 Compatible with all popular Git workflows like Git Flow, GitHub Flow,
 GitLab Flow, and trunk-based development.
 Supports mono-repos and stacked changes.
@@ -113,5 +114,20 @@ Found a bug or have an idea for a new feature?
 [Open an issue](https://github.com/git-town/git-town/issues/new)
 or send a [pull request](https://help.github.com/articles/using-pull-requests)!
 Our [developer documentation](docs/DEVELOPMENT.md) helps you get started.
+
+## Sponsors
+
+<p>
+  <a href="https://neon.com">
+    <picture>
+      <source media="(prefers-color-scheme: light)" srcset="https://neon.com/brand/neon-logo-light-color.svg">
+      <source media="(prefers-color-scheme: dark)" srcset="https://neon.com/brand/neon-logo-dark-color.svg">
+      <img alt="Sponsored by Neon" src="https://neon.com/brand/neon-logo-light-color.svg" width="157">
+    </picture>
+  </a>
+</p>
+
+Git Town is sponsored by [Neon](https://neon.com),
+serverless Postgres with database branches.
 
 [![Stargazers over time](https://starchart.cc/git-town/git-town.svg)](https://starchart.cc/git-town/git-town)

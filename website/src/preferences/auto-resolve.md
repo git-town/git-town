@@ -8,6 +8,23 @@ please [report it](https://github.com/git-town/git-town/issues)
 and then use this configuration setting to disable auto-resolution
 as a temporary workaround until the issue is addressed.
 
+## Conflict types
+
+Git Town can resolve several types of phantom conflicts.
+
+### parent-matches-root
+
+How it happens:
+
+- You previously resolved a real conflict between your branch and its parent.
+- You amend a commit on your branch.
+- The amended commit conflicts with the parent branch again.
+
+Git Town uses your branch's [reflog](https://git-scm.com/docs/git-reflog) to
+recognize the earlier resolution.
+If the parent and the root branch of the stack have the same version of the
+file, it is safe to keep the version on your branch.
+
 ## CLI flags
 
 In one-off situations you can call commands
