@@ -93,7 +93,7 @@ func (self APIConnector) SquashMergeProposal(number forgedomain.ProposalNumber, 
 	return err
 }
 
-func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedBody gitdomain.ProposalBody) error {
+func (self APIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, updatedBody forgedomain.ProposalBody) error {
 	data := proposalData.Data()
 	self.log.Start(messages.APIProposalUpdateBody, colors.BoldGreen().Styled("#"+data.Number.String()))
 	_, _, err := self.client.Value.PullRequests.Edit(context.Background(), self.Organization, self.Repository, data.Number.Int(), &github.PullRequest{

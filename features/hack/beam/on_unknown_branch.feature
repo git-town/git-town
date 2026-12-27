@@ -1,4 +1,3 @@
-@messyoutput
 Feature: beam from a branch without parent
 
   Background:

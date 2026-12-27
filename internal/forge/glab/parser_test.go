@@ -5,7 +5,6 @@ import (
 
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/forge/glab"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 	"github.com/shoenig/test/must"
 )
@@ -49,7 +48,7 @@ func TestParseJsonOutput(t *testing.T) {
 		want := []forgedomain.Proposal{
 			{
 				Data: forgedomain.ProposalData{
-					Body:         None[gitdomain.ProposalBody](),
+					Body:         None[forgedomain.ProposalBody](),
 					MergeWithAPI: true,
 					Number:       5,
 					Source:       "kg-test",

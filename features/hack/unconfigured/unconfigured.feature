@@ -1,4 +1,3 @@
-@messyoutput
 Feature: missing configuration
 
   Background:

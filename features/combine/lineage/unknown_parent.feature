@@ -1,4 +1,3 @@
-@messyoutput
 Feature: combining with missing lineage
 
   Background:

@@ -62,7 +62,7 @@ func (self *CachedAPIConnector) SquashMergeProposal(proposalNumber forgedomain.P
 	return self.api.SquashMergeProposal(proposalNumber, message)
 }
 
-func (self *CachedAPIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody gitdomain.ProposalBody) error {
+func (self *CachedAPIConnector) UpdateProposalBody(proposalData forgedomain.ProposalInterface, newBody forgedomain.ProposalBody) error {
 	self.cache.Clear(proposalData.Data().Number)
 	return self.api.UpdateProposalBody(proposalData, newBody)
 }
