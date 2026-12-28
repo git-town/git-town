@@ -60,7 +60,8 @@ func (self BranchChanges) UndoProgram(args BranchChangesUndoProgramArgs) program
 		result.Add(&opcodes.CheckoutIfNeeded{Branch: branch})
 		result.Add(&opcodes.BranchCurrentResetToSHAIfNeeded{MustHaveSHA: change.After, SetToSHA: change.Before})
 		if branchInfo, hasBranchInfo := args.BranchInfos.FindByLocalName(branch).Get(); hasBranchInfo {
-			if tracking, hasTracking := branchInfo.RemoteName.Get(); hasTracking {
+			// never force-push main or perennial branches, even if a feature branch tracks them
+			if tracking, hasTracking := branchInfo.RemoteName.Get(); hasTracking && !args.Config.IsMainOrPerennialBranch(tracking.LocalBranchName()) {
 				result.Add(&opcodes.PushCurrentBranchForceIfNeeded{CurrentBranch: branch, ForceIfIncludes: true, TrackingBranch: tracking})
 			}
 		}
@@ -103,11 +104,14 @@ func (self BranchChanges) UndoProgram(args BranchChangesUndoProgramArgs) program
 				MustHaveSHA: AfterSHAs.LocalSHA,
 				SetToSHA:    local.SHA,
 			})
-			result.Add(&opcodes.BranchRemoteSetToSHAIfNeeded{
-				Branch:      beforeRemoteName,
-				MustHaveSHA: AfterSHAs.RemoteSHA,
-				SetToSHA:    beforeRemoteSHA,
-			})
+			// never force-push main or perennial branches, even if a feature branch tracks them
+			if !args.Config.IsMainOrPerennialBranch(beforeRemoteName.LocalBranchName()) {
+				result.Add(&opcodes.BranchRemoteSetToSHAIfNeeded{
+					Branch:      beforeRemoteName,
+					MustHaveSHA: AfterSHAs.RemoteSHA,
+					SetToSHA:    beforeRemoteSHA,
+				})
+			}
 		}
 	}
 
