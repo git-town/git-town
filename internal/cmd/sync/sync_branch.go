@@ -46,7 +46,7 @@ func BranchProgram(localName gitdomain.LocalBranchName, branchInfo gitdomain.Bra
 				rebaseOnto = youngestAncestor.BranchName()
 			}
 			RemoveAncestorCommits(RemoveAncestorCommitsArgs{
-				Ancestor:          ancestorToRemove.BranchName(),
+				Ancestor:          ancestorToRemove.Location(),
 				Branch:            localName,
 				HasTrackingBranch: branchInfo.HasTrackingBranch(),
 				Program:           args.Program,
@@ -109,7 +109,7 @@ func RemoveAncestorCommits(args RemoveAncestorCommitsArgs) {
 	args.Program.Value.Add(
 		&opcodes.RebaseOnto{
 			BranchToRebaseOnto: args.RebaseOnto,
-			CommitsToRemove:    args.Ancestor.Location(),
+			CommitsToRemove:    args.Ancestor,
 		},
 	)
 	if args.HasTrackingBranch && args.PushBranches.ShouldPush() {
@@ -212,7 +212,7 @@ func pushFeatureBranchProgram(prog Mutable[program.Program], branch gitdomain.Lo
 }
 
 type RemoveAncestorCommitsArgs struct {
-	Ancestor          gitdomain.BranchName
+	Ancestor          gitdomain.Location
 	Branch            gitdomain.LocalBranchName
 	HasTrackingBranch bool
 	Program           Mutable[program.Program]

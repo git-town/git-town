@@ -168,7 +168,7 @@ func deleteLocalBranch(prog, finalUndoProgram Mutable[program.Program], data del
 						parent = data.config.NormalConfig.Lineage.Parent(parent).GetOr(data.config.ValidatedConfigData.MainBranch)
 					}
 					sync.RemoveAncestorCommits(sync.RemoveAncestorCommitsArgs{
-						Ancestor:          localBranchToDelete.BranchName(),
+						Ancestor:          localBranchToDelete.Location(),
 						Branch:            descendent,
 						HasTrackingBranch: branchInfo.HasTrackingBranch(),
 						Program:           prog,

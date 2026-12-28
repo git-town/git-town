@@ -48,14 +48,19 @@ func shipProgramSquashMerge(prog Mutable[program.Program], repo execute.OpenRepo
 			}
 		}
 	}
+	descendentsToRebase := determineDescendentsToRebase(sharedData)
+	removeShippedCommits(prog, descendentsToRebase, sharedData.config)
 	for _, child := range sharedData.childBranches {
 		prog.Value.Add(&opcodes.LineageParentSetToGrandParent{Branch: child})
 	}
 	if !repo.UnvalidatedConfig.NormalConfig.DryRun {
 		prog.Value.Add(&opcodes.LineageParentRemove{Branch: sharedData.branchToShip})
 	}
-	if !sharedData.isShippingInitialBranch {
+	switch {
+	case !sharedData.isShippingInitialBranch:
 		prog.Value.Add(&opcodes.CheckoutIfNeeded{Branch: sharedData.initialBranch})
+	case len(descendentsToRebase) > 0:
+		prog.Value.Add(&opcodes.CheckoutIfNeeded{Branch: sharedData.targetBranchName})
 	}
 	prog.Value.Add(&opcodes.BranchLocalDelete{Branch: sharedData.branchToShip})
 	previousBranchCandidates := []Option[gitdomain.LocalBranchName]{sharedData.previousBranch}
@@ -64,6 +69,6 @@ func shipProgramSquashMerge(prog Mutable[program.Program], repo execute.OpenRepo
 		InitialStashSize:         sharedData.stashSize,
 		PreviousBranchCandidates: previousBranchCandidates,
 		RunInGitRoot:             true,
-		StashOpenChanges:         !sharedData.isShippingInitialBranch && sharedData.hasOpenChanges,
+		StashOpenChanges:         sharedData.hasOpenChanges && (!sharedData.isShippingInitialBranch || len(descendentsToRebase) > 0),
 	})
 }
