@@ -15,17 +15,18 @@ type APICache struct {
 
 func (self *APICache) Clear(proposalID ProposalNumber) {
 	self.results = slices.DeleteFunc(self.results, func(result Result) bool {
-		if proposalResult, ok := result.(lookupResult); ok {
-			proposal, hasProposal := proposalResult.proposal.Get()
+		switch result := result.(type) {
+		case lookupResult:
+			proposal, hasProposal := result.proposal.Get()
 			if !hasProposal {
 				return true
 			}
 			return proposal.Data.Data().Number == proposalID
-		}
-		if _, ok := result.(searchResult); ok {
+		case searchResult:
 			return true
+		default:
+			panic(fmt.Sprintf("unknown result type: %T", result))
 		}
-		return false
 	})
 }
 
@@ -109,7 +110,12 @@ func (self *APICache) removeSearchResult(source gitdomain.LocalBranchName) {
 	})
 }
 
-type Result any
+// Result is the result of an API call that the APICache stores.
+//
+//sumtype:decl
+type Result interface {
+	isResult()
+}
 
 // the result of a find operation
 type lookupResult struct {
@@ -118,8 +124,12 @@ type lookupResult struct {
 	target   gitdomain.LocalBranchName
 }
 
+func (self lookupResult) isResult() {}
+
 // the result of a search operation
 type searchResult struct {
 	proposals []Proposal
 	source    gitdomain.LocalBranchName
 }
+
+func (self searchResult) isResult() {}

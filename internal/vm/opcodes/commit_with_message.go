@@ -15,5 +15,5 @@ type CommitWithMessage struct {
 }
 
 func (self *CommitWithMessage) Run(args shared.RunArgs) error {
-	return args.Git.Commit(args.Frontend, configdomain.UseCustomMessage(self.Message), self.AuthorOverride, self.CommitHook)
+	return args.Git.Commit(args.Frontend, configdomain.UseCustomMessage{Message: self.Message}, self.AuthorOverride, self.CommitHook)
 }
