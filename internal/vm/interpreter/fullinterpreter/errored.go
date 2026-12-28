@@ -75,7 +75,8 @@ func errored(failedOpcode shared.Opcode, runErr error, args ExecuteArgs) error {
 		canSkip = true
 	}
 	if args.RunState.Command == "walk" {
-		canSkip = true
+		validation, isWorktreeValidation := failedOpcode.(*opcodes.ValidateCleanWorktreeForAmend)
+		canSkip = !isWorktreeValidation || !validation.BeforeFirstCheckout
 	}
 	if err = args.RunState.MarkAsUnfinished(args.Git, args.Backend, canSkip); err != nil {
 		return err
@@ -91,10 +92,8 @@ func errored(failedOpcode shared.Opcode, runErr error, args ExecuteArgs) error {
 	} else {
 		message += messages.UndoContinueGuidance
 	}
-	if unfinishedDetails, hasUnfinishedDetails := args.RunState.UnfinishedDetails.Get(); hasUnfinishedDetails {
-		if unfinishedDetails.CanSkip {
-			message += messages.ContinueSkipGuidance
-		}
+	if args.RunState.CanRecommendSkip(args.Git, args.Backend) {
+		message += messages.ContinueSkipGuidance
 	}
 	message += "\n"
 	args.Inputs.VerifyAllUsed()

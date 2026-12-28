@@ -43,6 +43,9 @@ type ExecuteArgs struct {
 
 // Execute runs the commands in the given runstate.
 func Execute(args ExecuteArgs) error {
+	if err := validateResumedWalkCommand(args); err != nil {
+		return err
+	}
 	runlogPath := runlog.NewRunlogPath(args.ConfigDir)
 	if err := runlog.Write(runlog.EventStart, args.InitialBranchesSnapshot.Branches, args.PendingCommand, runlogPath); err != nil {
 		return err
@@ -94,4 +97,19 @@ func Execute(args ExecuteArgs) error {
 			args.RunState.UndoAPIProgram = append(args.RunState.UndoAPIProgram, undoExternal.UndoExternalChanges()...)
 		}
 	}
+}
+
+// A failed shell command is retried directly, without replaying the preceding worktree check.
+func validateResumedWalkCommand(args ExecuteArgs) error {
+	if bool(args.Config.NormalConfig.DryRun) || !args.RunState.HasRunProgram() {
+		return nil
+	}
+	if _, retriesShellCommand := args.RunState.RunProgram[0].(*opcodes.ExecuteShellCommand); !retriesShellCommand {
+		return nil
+	}
+	expectedBranch, _ := args.RunState.PendingWalkAmendment()
+	if branch, hasBranch := expectedBranch.Get(); hasBranch {
+		return opcodes.ValidateWalkAmendBranch(args.Git, args.Backend, branch)
+	}
+	return nil
 }

@@ -111,6 +111,19 @@ func loadSkipData(repo execute.OpenRepoResult, park configdomain.Park) (skipData
 	case configdomain.ProgramFlowExit, configdomain.ProgramFlowRestart:
 		return emptyResult, flow, nil
 	}
+	runstatePath := runstate.NewRunstatePath(repo.ConfigDir)
+	runStateOpt, err := runstate.Load(runstatePath)
+	if err != nil {
+		return emptyResult, configdomain.ProgramFlowExit, fmt.Errorf(messages.RunstateLoadProblem, err)
+	}
+	runState, hasRunState := runStateOpt.Get()
+	// Reject unsafe amendment skips before validating the current branch's
+	// configuration. A detached snapshot represents HEAD as a synthetic branch.
+	if hasRunState && !runState.IsFinished() {
+		if _, err := skip.ValidateAmendmentTarget(runState, repo.Git, repo.Backend); err != nil {
+			return emptyResult, configdomain.ProgramFlowExit, err
+		}
+	}
 	activeBranch, hasCurrentBranch := branchesSnapshot.Active.Get()
 	if !hasCurrentBranch {
 		currentBranchOpt, err := repo.Git.CurrentBranch(repo.Backend)
@@ -146,12 +159,6 @@ func loadSkipData(repo execute.OpenRepoResult, park configdomain.Park) (skipData
 	if err != nil || exit {
 		return emptyResult, configdomain.ProgramFlowExit, err
 	}
-	runstatePath := runstate.NewRunstatePath(repo.ConfigDir)
-	runStateOpt, err := runstate.Load(runstatePath)
-	if err != nil {
-		return emptyResult, configdomain.ProgramFlowExit, fmt.Errorf(messages.RunstateLoadProblem, err)
-	}
-	runState, hasRunState := runStateOpt.Get()
 	if !hasRunState || runState.IsFinished() {
 		return emptyResult, configdomain.ProgramFlowExit, errors.New(messages.SkipNothingToDo)
 	}
@@ -222,6 +229,9 @@ type skipData struct {
 func validateSkipData(data skipData, repo execute.OpenRepoResult) error {
 	if unfinishedDetails, hasUnfinishedDetails := data.runState.UnfinishedDetails.Get(); hasUnfinishedDetails {
 		if !unfinishedDetails.CanSkip {
+			if data.runState.Command == "walk" {
+				return errors.New(messages.SkipWalkBeforeFirstBranch)
+			}
 			return errors.New(messages.SkipBranchHasConflicts)
 		}
 	}

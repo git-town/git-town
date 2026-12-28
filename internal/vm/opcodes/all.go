@@ -47,6 +47,7 @@ func All() []shared.Opcode {
 		&CherryPickAbort{},
 		&CherryPickContinue{},
 		&Commit{},
+		&CommitAmendIfNeeded{},
 		&CommitAutoUndo{},
 		&CommitIfNeeded{},
 		&CommitMessageCommentOut{},
@@ -117,5 +118,6 @@ func All() []shared.Opcode {
 		&SyncFeatureBranchMerge{},
 		&SyncFeatureBranchRebase{},
 		&UndoLastCommit{},
+		&ValidateCleanWorktreeForAmend{},
 	} //exhaustruct:ignore
 }

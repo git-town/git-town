@@ -19,6 +19,10 @@ By default, undo only reverts changes made by Git Town and refuses to run
 if you have made additional changes since then.
 Use this flag to undo anyway.
 
+After an interrupted `walk --amend` command, save any edits before undoing.
+Once the branch command has started, `undo --force` discards staged, unstaged,
+and untracked files, including changes you made after the failure.
+
 #### `-h`<br>`--help`
 
 Display help for this command.

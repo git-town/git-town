@@ -6,8 +6,11 @@ import (
 	"time"
 
 	"github.com/git-town/git-town/v24/internal/cmd/status"
+	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
+	"github.com/git-town/git-town/v24/internal/gohacks/stringss"
 	"github.com/git-town/git-town/v24/internal/state/runstate"
+	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	"github.com/git-town/git-town/v24/internal/vm/opcodes"
 	"github.com/git-town/git-town/v24/internal/vm/program"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
@@ -16,6 +19,7 @@ import (
 
 func TestJSONStatus(t *testing.T) {
 	t.Parallel()
+	var gitCommands git.Commands
 	finished := runstate.EmptyRunState()
 	finished.Command = "sync"
 	finished.EndBranchesSnapshot = Some(gitdomain.BranchesSnapshot{
@@ -72,7 +76,7 @@ func TestJSONStatus(t *testing.T) {
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
 			t.Parallel()
-			result, err := status.NewJSONData(testCase.state, runstate.FilePath("runstate.json"))
+			result, err := status.NewJSONData(testCase.state, runstate.FilePath("runstate.json"), gitCommands, nil)
 			must.NoError(t, err)
 			encoded, err := json.Marshal(result)
 			must.NoError(t, err)
@@ -81,8 +85,49 @@ func TestJSONStatus(t *testing.T) {
 	}
 }
 
+func TestJSONStatusFailedWalkCheckout(t *testing.T) {
+	t.Parallel()
+	state := runstate.EmptyRunState()
+	state.Command = "walk"
+	state.RunProgram = program.Program{
+		&opcodes.Checkout{Branch: "target"},
+		&opcodes.CommitAmendIfNeeded{Branch: "target"},
+	}
+	state.UnfinishedDetails = MutableSome(&runstate.UnfinishedRunStateDetails{
+		CanSkip:   true,
+		EndBranch: "previous",
+		EndTime:   time.Now(),
+	})
+	for _, testCase := range []struct {
+		current  stringss.Trimmed
+		recovery []string
+	}{
+		{current: "previous", recovery: []string{"continue"}},
+		{current: "target", recovery: []string{"continue", "skip"}},
+	} {
+		t.Run(string(testCase.current), func(t *testing.T) {
+			t.Parallel()
+			var gitCommands git.Commands
+			backend := branchQuerier{current: testCase.current, Querier: nil}
+			result, err := status.NewJSONData(Some(state), runstate.FilePath("runstate.json"), gitCommands, backend)
+			must.NoError(t, err)
+			must.Eq(t, testCase.recovery, result.RecoveryCommands)
+		})
+	}
+}
+
 func TestJSONStatusMissingCommand(t *testing.T) {
 	t.Parallel()
-	_, err := status.NewJSONData(Some(runstate.EmptyRunState()), runstate.FilePath("runstate.json"))
+	var gitCommands git.Commands
+	_, err := status.NewJSONData(Some(runstate.EmptyRunState()), runstate.FilePath("runstate.json"), gitCommands, nil)
 	must.ErrorContains(t, err, "persisted runstate in runstate.json has no command")
+}
+
+type branchQuerier struct {
+	subshelldomain.Querier
+	current stringss.Trimmed
+}
+
+func (self branchQuerier) QueryTrim(_ string, _ ...string) (stringss.Trimmed, error) {
+	return self.current, nil
 }

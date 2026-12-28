@@ -152,6 +152,7 @@ Start:
 		Connector:         data.connector,
 		DetectedForgeType: data.detectedForgeType,
 		FinalMessages:     repo.FinalMessages,
+		Force:             force,
 		Frontend:          repo.Frontend,
 		Git:               repo.Git,
 		HasOpenChanges:    data.hasOpenChanges,
@@ -172,7 +173,7 @@ type undoData struct {
 }
 
 func undoCmd() *cobra.Command {
-	addForceFlag, readForceFlag := flags.Force("undo even if this deletes branches that received new commits")
+	addForceFlag, readForceFlag := flags.Force("undo even if this deletes branches that received new commits or discards uncommitted changes during failed walk --amend recovery")
 	addInteractiveFlag, readInteractiveFlag := flags.Interactive()
 	addVerboseFlag, readVerboseFlag := flags.Verbose()
 	cmd := cobra.Command{

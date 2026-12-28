@@ -5,9 +5,11 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/git-town/git-town/v24/internal/state/runstate"
+	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
 )
 
@@ -19,7 +21,7 @@ type JSONData struct {
 	State            string                            `json:"state"`
 }
 
-func NewJSONData(savedState Option[runstate.RunState], filepath runstate.FilePath) (JSONData, error) {
+func NewJSONData(savedState Option[runstate.RunState], filepath runstate.FilePath, gitCommands git.Commands, backend subshelldomain.Querier) (JSONData, error) {
 	result := JSONData{
 		State:            "none",
 		Command:          None[string](),
@@ -53,14 +55,14 @@ func NewJSONData(savedState Option[runstate.RunState], filepath runstate.FilePat
 	if state.HasRunProgram() {
 		result.RecoveryCommands = append(result.RecoveryCommands, "continue")
 	}
-	if hasUnfinishedDetails && unfinishedDetails.CanSkip {
+	if state.CanRecommendSkip(gitCommands, backend) {
 		result.RecoveryCommands = append(result.RecoveryCommands, "skip")
 	}
 	return result, nil
 }
 
-func displayJSONStatus(data displayStatusData) error {
-	jsonData, err := NewJSONData(data.state, data.filepath)
+func displayJSONStatus(data displayStatusData, gitCommands git.Commands, backend subshelldomain.Querier) error {
+	jsonData, err := NewJSONData(data.state, data.filepath, gitCommands, backend)
 	if err != nil {
 		return err
 	}

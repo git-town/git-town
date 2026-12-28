@@ -10,6 +10,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/cli/dialog/dialogdomain"
 	"github.com/git-town/git-town/v24/internal/config"
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
+	"github.com/git-town/git-town/v24/internal/config/gitconfig"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/git"
 	"github.com/git-town/git-town/v24/internal/git/gitdomain"
@@ -71,6 +72,17 @@ func Config(args ConfigArgs) (config.ValidatedConfig, dialogdomain.Exit, error) 
 		}
 	}
 	if len(lineageResult.AdditionalPerennials) > 0 {
+		// Explicit overrides take precedence over the perennial list, so update any
+		// conflicting override to honor the user's perennial choice.
+		for _, branch := range lineageResult.AdditionalPerennials {
+			overrides := args.Unvalidated.Value.NormalConfig.BranchTypeOverrides
+			if branchType, hasOverride := overrides[branch]; hasOverride && branchType != configdomain.BranchTypePerennialBranch {
+				if err := gitconfig.SetBranchTypeOverride(args.Backend, configdomain.BranchTypePerennialBranch, branch); err != nil {
+					return config.EmptyValidatedConfig(), false, err
+				}
+				overrides[branch] = configdomain.BranchTypePerennialBranch
+			}
+		}
 		newPerennials := append(args.Unvalidated.Value.NormalConfig.PerennialBranches, lineageResult.AdditionalPerennials...)
 		if err = args.Unvalidated.Value.NormalConfig.SetPerennialBranches(args.Backend, newPerennials); err != nil {
 			return config.EmptyValidatedConfig(), false, err

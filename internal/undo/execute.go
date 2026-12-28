@@ -1,6 +1,7 @@
 package undo
 
 import (
+	"errors"
 	"fmt"
 	"os"
 
@@ -27,6 +28,7 @@ type ExecuteArgs struct {
 	Connector         Option[forgedomain.Connector]
 	DetectedForgeType Option[forgedomain.DetectedForgeType]
 	FinalMessages     stringslice.Collector
+	Force             configdomain.Force
 	Frontend          subshelldomain.Runner
 	Git               git.Commands
 	HasOpenChanges    bool
@@ -38,6 +40,26 @@ type ExecuteArgs struct {
 func Execute(args ExecuteArgs) error {
 	if args.RunState.DryRun {
 		return nil
+	}
+	expectedBranch, commandStarted := args.RunState.PendingWalkAmendment()
+	if branch, hasBranch := expectedBranch.Get(); hasBranch || args.RunState.IsBeforeFirstWalkAmendmentCheckout() {
+		if args.Git.HasMergeInProgress(args.Backend) {
+			return errors.New(messages.WalkAmendMergeInProgress)
+		}
+		if commandStarted {
+			if err := discardWalkAmendmentChanges(args, branch); err != nil {
+				return err
+			}
+			args.HasOpenChanges = false
+		} else {
+			hasChanges, err := args.Git.HasUncommittedChangesIgnoringSubmoduleWorktrees(args.Backend)
+			if err != nil {
+				return err
+			}
+			if hasChanges || args.HasOpenChanges {
+				return errors.New(messages.UndoWalkAmendRequiresCleanWorktree)
+			}
+		}
 	}
 	program := CreateUndoForFinishedProgram(CreateUndoProgramArgs{
 		Backend:        args.Backend,
@@ -67,4 +89,28 @@ func Execute(args ExecuteArgs) error {
 	}
 	print.Footer(args.Config.NormalConfig.Verbose, args.CommandsCounter.Immutable(), args.FinalMessages.Result())
 	return nil
+}
+
+// discardWalkAmendmentChanges removes changes without creating a commit that
+// would be missing from the branch snapshots used for the rest of undo.
+func discardWalkAmendmentChanges(args ExecuteArgs, branch gitdomain.LocalBranchName) error {
+	currentBranch, err := args.Git.CurrentBranchFromHEAD(args.Backend)
+	if err != nil {
+		return err
+	}
+	if !currentBranch.EqualSome(branch) {
+		return fmt.Errorf(messages.UndoWalkAmendBranchNotCheckedOut, branch)
+	}
+	hasChanges, err := args.Git.HasUncommittedChangesIgnoringSubmoduleWorktrees(args.Backend)
+	if err != nil || !hasChanges {
+		return err
+	}
+	if !args.Force {
+		return errors.New(messages.UndoWalkAmendDirty)
+	}
+	// Include untracked files left by a command that failed before staging.
+	if err := args.Git.StageFiles(args.Frontend, "-A"); err != nil {
+		return err
+	}
+	return args.Git.DiscardOpenChangesIgnoringSubmoduleWorktrees(args.Frontend)
 }
