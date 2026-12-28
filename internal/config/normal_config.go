@@ -171,8 +171,9 @@ func (self *NormalConfig) FeatureSyncStrategy(branchType configdomain.BranchType
 		configdomain.BranchTypeMainBranch,
 		configdomain.BranchTypeObservedBranch,
 		configdomain.BranchTypePerennialBranch:
+		return None[configdomain.SyncStrategy]()
 	}
-	return None[configdomain.SyncStrategy]()
+	panic(fmt.Sprintf("unhandled branch type: %s", branchType))
 }
 
 // OverwriteWith provides a new NormalConfig that contains data from the given PartialConfig,
