@@ -18,14 +18,14 @@ Feature: proposing using the "compress" sync strategy
     And wait 1 second to ensure new Git timestamps
     When I run "git-town propose"
     Then Git Town runs the commands
-      | BRANCH   | COMMAND                                                             |
-      | existing | git fetch --prune --tags                                            |
-      |          | git merge --no-edit --ff origin/existing                            |
-      |          | git reset --soft main --                                            |
-      |          | git commit -m "local existing commit 1"                             |
-      |          | git push --force-with-lease                                         |
-      |          | Finding proposal from existing into main ... none                   |
-      |          | open https://github.com/git-town/git-town/compare/existing?expand=1 |
+      | BRANCH   | COMMAND                                                                    |
+      | existing | git fetch --prune --tags                                                   |
+      |          | git merge --no-edit --ff origin/existing                                   |
+      |          | git reset --soft main --                                                   |
+      |          | git commit -m "local existing commit 1"                                    |
+      |          | git push --force-with-lease                                                |
+      |          | Finding proposal from existing into main ... none                          |
+      |          | open https://github.com/git-town/git-town/compare/main...existing?expand=1 |
     And the initial branches and lineage exist now
     And these commits exist now
       | BRANCH   | LOCATION      | MESSAGE                 |

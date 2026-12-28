@@ -18,5 +18,5 @@ Feature: set an empty browser via the CLI
       |         | Finding proposal from feature into main ... none |
     And Git Town prints:
       """
-      Please open in a browser: https://github.com/git-town/git-town/compare/feature?expand=1
+      Please open in a browser: https://github.com/git-town/git-town/compare/main...feature?expand=1
       """

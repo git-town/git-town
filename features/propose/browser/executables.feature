@@ -13,10 +13,10 @@ Feature: support many browsers and operating systems
     And tool "<TOOL>" is installed
     When I run "git-town propose"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                              |
-      | feature | git fetch --prune --tags                                             |
-      |         | Finding proposal from feature into main ... none                     |
-      |         | <TOOL> https://github.com/git-town/git-town/compare/feature?expand=1 |
+      | BRANCH  | COMMAND                                                                     |
+      | feature | git fetch --prune --tags                                                    |
+      |         | Finding proposal from feature into main ... none                            |
+      |         | <TOOL> https://github.com/git-town/git-town/compare/main...feature?expand=1 |
 
     Examples:
       | TOOL          |
@@ -35,5 +35,5 @@ Feature: support many browsers and operating systems
     When I run "git-town propose"
     Then Git Town prints:
       """
-      Please open in a browser: https://github.com/git-town/git-town/compare/feature?expand=1
+      Please open in a browser: https://github.com/git-town/git-town/compare/main...feature?expand=1
       """

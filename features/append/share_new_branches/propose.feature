@@ -13,13 +13,13 @@ Feature: auto-propose new branches
 
   Scenario: result
     Then Git Town runs the commands
-      | BRANCH | COMMAND                                                        |
-      | main   | git fetch --prune --tags                                       |
-      |        | git -c rebase.updateRefs=false rebase origin/main              |
-      |        | git checkout -b new                                            |
-      | new    | git push -u origin new                                         |
-      |        | Finding proposal from new into main ... none                   |
-      |        | open https://github.com/git-town/git-town/compare/new?expand=1 |
+      | BRANCH | COMMAND                                                               |
+      | main   | git fetch --prune --tags                                              |
+      |        | git -c rebase.updateRefs=false rebase origin/main                     |
+      |        | git checkout -b new                                                   |
+      | new    | git push -u origin new                                                |
+      |        | Finding proposal from new into main ... none                          |
+      |        | open https://github.com/git-town/git-town/compare/main...new?expand=1 |
     And this lineage exists now
       """
       main

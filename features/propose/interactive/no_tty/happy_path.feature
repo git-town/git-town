@@ -19,7 +19,7 @@ Feature: no TTY
       |          | Finding proposal from existing into main ... none |
     And Git Town prints:
       """
-      Please open in a browser: https://github.com/git-town/git-town/compare/existing?expand=1
+      Please open in a browser: https://github.com/git-town/git-town/compare/main...existing?expand=1
       """
 
   Scenario: undo

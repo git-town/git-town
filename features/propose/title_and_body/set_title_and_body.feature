@@ -13,26 +13,26 @@ Feature: Prepopulate title and body
   Scenario: provide title and body via CLI
     When I run "git-town propose --title=my_title --body=my_body"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                                                        |
-      | feature | git fetch --prune --tags                                                                       |
-      |         | Finding proposal from feature into main ... none                                               |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1&title=my_title&body=my_body |
+      | BRANCH  | COMMAND                                                                                               |
+      | feature | git fetch --prune --tags                                                                              |
+      |         | Finding proposal from feature into main ... none                                                      |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1&title=my_title&body=my_body |
 
   Scenario: provide title via CLI
     When I run "git-town propose --title=my_title"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                                           |
-      | feature | git fetch --prune --tags                                                          |
-      |         | Finding proposal from feature into main ... none                                  |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1&title=my_title |
+      | BRANCH  | COMMAND                                                                                  |
+      | feature | git fetch --prune --tags                                                                 |
+      |         | Finding proposal from feature into main ... none                                         |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1&title=my_title |
 
   Scenario: provide body via CLI
     When I run "git-town propose --body=my_body"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                                         |
-      | feature | git fetch --prune --tags                                                        |
-      |         | Finding proposal from feature into main ... none                                |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1&body=my_body |
+      | BRANCH  | COMMAND                                                                                |
+      | feature | git fetch --prune --tags                                                               |
+      |         | Finding proposal from feature into main ... none                                       |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1&body=my_body |
 
   Scenario: provide title via CLI and body via file
     And an uncommitted file "body.txt" with content:
@@ -43,14 +43,14 @@ Feature: Prepopulate title and body
       """
     When I run "git-town propose --body-file=body.txt"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                                                           |
-      | feature | git fetch --prune --tags                                                                          |
-      |         | git add -A                                                                                        |
-      |         | git stash -m "Git Town WIP"                                                                       |
-      |         | Finding proposal from feature into main ... none                                                  |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1&body=Proposal%0Abody%0Atext%21 |
-      |         | git stash pop                                                                                     |
-      |         | git restore --staged .                                                                            |
+      | BRANCH  | COMMAND                                                                                                  |
+      | feature | git fetch --prune --tags                                                                                 |
+      |         | git add -A                                                                                               |
+      |         | git stash -m "Git Town WIP"                                                                              |
+      |         | Finding proposal from feature into main ... none                                                         |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1&body=Proposal%0Abody%0Atext%21 |
+      |         | git stash pop                                                                                            |
+      |         | git restore --staged .                                                                                   |
 
   Scenario: non-existing body file
     When I run "git-town propose --body-file zonk.txt"
@@ -67,7 +67,7 @@ Feature: Prepopulate title and body
       text
       """
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                                                        |
-      | feature | git fetch --prune --tags                                                                       |
-      |         | Finding proposal from feature into main ... none                                               |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1&body=Proposal%0Abody%0Atext |
+      | BRANCH  | COMMAND                                                                                               |
+      | feature | git fetch --prune --tags                                                                              |
+      |         | Finding proposal from feature into main ... none                                                      |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1&body=Proposal%0Abody%0Atext |

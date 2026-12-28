@@ -33,7 +33,7 @@ Feature: create draft proposals
       | https://bitbucket.org/git-town/git-town.git             | bitbucket            | https://bitbucket.org/git-town/git-town/pull-requests/new?source=feature&dest=git-town%2Fgit-town%3Amain         |
       | git@self-hosted:git-town/git-town.git                   | bitbucket-datacenter | https://self-hosted/projects/git-town/repos/git-town/pull-requests?create&sourceBranch=feature&targetBranch=main |
       | git@codeberg.org:git-town/git-town.git                  | forgejo              | https://codeberg.org/git-town/git-town/compare/main...feature                                                    |
-      | git@github.com:git-town/git-town.git                    | github               | https://github.com/git-town/git-town/compare/feature?expand=1                                                    |
+      | git@github.com:git-town/git-town.git                    | github               | https://github.com/git-town/git-town/compare/main...feature?expand=1                                             |
 
   Scenario Outline: forges that prefix draft proposal titles
     Given the origin is "<ORIGIN>"

@@ -30,7 +30,7 @@ Feature: propose an entire stack
       |          | git push                                                                       |
       |          | git checkout branch-1                                                          |
       |          | Finding proposal from branch-1 into main ... none                              |
-      | branch-1 | open https://github.com/git-town/git-town/compare/branch-1?expand=1            |
+      | branch-1 | open https://github.com/git-town/git-town/compare/main...branch-1?expand=1     |
       |          | git checkout branch-2                                                          |
       |          | Finding proposal from branch-2 into branch-1 ... none                          |
       | branch-2 | open https://github.com/git-town/git-town/compare/branch-1...branch-2?expand=1 |

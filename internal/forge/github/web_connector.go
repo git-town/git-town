@@ -7,6 +7,7 @@ import (
 	"github.com/git-town/git-town/v24/internal/browser"
 	"github.com/git-town/git-town/v24/internal/browser/browserdomain"
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
+	"github.com/git-town/git-town/v24/internal/git/giturl"
 	"github.com/git-town/git-town/v24/internal/messages"
 	"github.com/git-town/git-town/v24/internal/subshell/subshelldomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
@@ -30,10 +31,14 @@ func (self WebConnector) BrowseRepository(runner subshelldomain.Runner) error {
 }
 
 func (self WebConnector) CreateProposal(data forgedomain.CreateProposalArgs) error {
+	upstreamURL, err := data.UpstreamURL()
+	if err != nil {
+		return err
+	}
 	if data.Draft.ShouldCreateDraftProposals() {
 		fmt.Println(messages.ProposalDraftUnsupported)
 	}
-	browser.Open(self.NewProposalURL(data), data.FrontendRunner, self.browserExecutable, self.browserEnabled)
+	browser.Open(self.NewProposalURL(data, upstreamURL), data.FrontendRunner, self.browserExecutable, self.browserEnabled)
 	return nil
 }
 
@@ -41,12 +46,15 @@ func (self WebConnector) DefaultProposalMessage(data forgedomain.ProposalData) s
 	return DefaultProposalMessage(data)
 }
 
-func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs) string {
-	toCompare := data.Branch.String()
-	if data.ParentBranch != data.MainBranch {
-		toCompare = data.ParentBranch.String() + "..." + data.Branch.String()
+func (self WebConnector) NewProposalURL(data forgedomain.CreateProposalArgs, upstreamURL Option[giturl.Parts]) string {
+	repositoryURL := self.RepositoryURL()
+	head := url.PathEscape(data.Branch.String())
+	if upstream, hasUpstream := upstreamURL.Get(); hasUpstream && upstream.Host == self.Hostname && data.ParentBranch == data.MainBranch {
+		// Stacked parents live on the fork; only main targets the upstream repository.
+		repositoryURL = RepositoryURL(self.HostnameWithStandardPort(), url.PathEscape(upstream.Org), url.PathEscape(upstream.Repo))
+		head = url.PathEscape(self.Organization) + ":" + url.PathEscape(self.Repository) + ":" + head
 	}
-	result := fmt.Sprintf("%s/compare/%s?expand=1", self.RepositoryURL(), url.PathEscape(toCompare))
+	result := fmt.Sprintf("%s/compare/%s...%s?expand=1", repositoryURL, url.PathEscape(data.ParentBranch.String()), head)
 	if title, hasTitle := data.ProposalTitle.Get(); hasTitle {
 		result += "&title=" + url.QueryEscape(title.String())
 	}

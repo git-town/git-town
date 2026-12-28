@@ -47,11 +47,11 @@ Feature: merge conflict
     Given I resolve the conflict in "conflicting_file"
     When I run "git-town continue"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                            |
-      | feature | git commit --no-edit                                               |
-      |         | git push                                                           |
-      |         | Finding proposal from feature into main ... none                   |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1 |
+      | BRANCH  | COMMAND                                                                   |
+      | feature | git commit --no-edit                                                      |
+      |         | git push                                                                  |
+      |         | Finding proposal from feature into main ... none                          |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1 |
     And these commits exist now
       | BRANCH  | LOCATION      | MESSAGE                                                    |
       | feature | local, origin | local commit                                               |
@@ -66,7 +66,7 @@ Feature: merge conflict
     When I run "git commit --no-edit"
     And I run "git-town continue"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                            |
-      | feature | git push                                                           |
-      |         | Finding proposal from feature into main ... none                   |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1 |
+      | BRANCH  | COMMAND                                                                   |
+      | feature | git push                                                                  |
+      |         | Finding proposal from feature into main ... none                          |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1 |

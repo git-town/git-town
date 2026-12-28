@@ -26,8 +26,8 @@ Feature: dry-run proposing changes
   Scenario: there is no PR for this branch yet
     When I run "git-town propose --dry-run"
     Then Git Town runs the commands
-      | BRANCH  | COMMAND                                                            |
-      | feature | git fetch --prune --tags                                           |
-      |         | Finding proposal from feature into main ... none                   |
-      |         | open https://github.com/git-town/git-town/compare/feature?expand=1 |
+      | BRANCH  | COMMAND                                                                   |
+      | feature | git fetch --prune --tags                                                  |
+      |         | Finding proposal from feature into main ... none                          |
+      |         | open https://github.com/git-town/git-town/compare/main...feature?expand=1 |
     And the initial branches and lineage exist now

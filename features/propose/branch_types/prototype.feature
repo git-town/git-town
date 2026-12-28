@@ -17,11 +17,11 @@ Feature: Create proposals for prototype branches
 
   Scenario: result
     Then Git Town runs the commands
-      | BRANCH    | COMMAND                                                              |
-      | prototype | git fetch --prune --tags                                             |
-      |           | git push -u origin prototype                                         |
-      |           | Finding proposal from prototype into main ... none                   |
-      |           | open https://github.com/git-town/git-town/compare/prototype?expand=1 |
+      | BRANCH    | COMMAND                                                                     |
+      | prototype | git fetch --prune --tags                                                    |
+      |           | git push -u origin prototype                                                |
+      |           | Finding proposal from prototype into main ... none                          |
+      |           | open https://github.com/git-town/git-town/compare/main...prototype?expand=1 |
     And Git Town prints:
       """
       branch prototype is no longer a prototype branch
