@@ -574,7 +574,7 @@ func prependProgram(repo execute.OpenRepoResult, data prependData, finalMessages
 
 // basic sync of the current branch with its parent after beaming some commits into the parent
 func syncWithParent(prog Mutable[program.Program], parentName gitdomain.LocalBranchName, initialBranchInfo gitdomain.BranchInfo, initialBranchType configdomain.BranchType, config config.NormalConfig) {
-	if syncStrategy, hasSyncStrategy := sync.FeatureSyncStrategy(initialBranchType, config).Get(); hasSyncStrategy {
+	if syncStrategy, hasSyncStrategy := config.FeatureSyncStrategy(initialBranchType).Get(); hasSyncStrategy {
 		switch syncStrategy {
 		case configdomain.SyncStrategyCompress, configdomain.SyncStrategyMerge:
 			prog.Value.Add(

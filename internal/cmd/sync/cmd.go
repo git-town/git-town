@@ -482,7 +482,7 @@ func needsFirstCommitMessage(branchInfo gitdomain.BranchInfo, validatedConfig co
 	if !hasLocalName {
 		return false
 	}
-	syncStrategy, hasSyncStrategy := FeatureSyncStrategy(validatedConfig.BranchType(localName), validatedConfig.NormalConfig).Get()
+	syncStrategy, hasSyncStrategy := validatedConfig.NormalConfig.FeatureSyncStrategy(validatedConfig.BranchType(localName)).Get()
 	return hasSyncStrategy && syncStrategy == configdomain.SyncStrategyCompress
 }
 

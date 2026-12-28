@@ -3,7 +3,6 @@ package sync_test
 import (
 	"testing"
 
-	"github.com/git-town/git-town/v24/internal/cmd/sync"
 	"github.com/git-town/git-town/v24/internal/config"
 	"github.com/git-town/git-town/v24/internal/config/configdomain"
 	. "github.com/git-town/git-town/v24/pkg/prelude"
@@ -24,26 +23,26 @@ func TestFeatureSyncStrategy(t *testing.T) {
 			configdomain.BranchTypeObservedBranch,
 			configdomain.BranchTypePerennialBranch,
 		} {
-			have := sync.FeatureSyncStrategy(branchType, normalConfig)
+			have := normalConfig.FeatureSyncStrategy(branchType)
 			must.Eq(t, None[configdomain.SyncStrategy](), have)
 		}
 	})
 
 	t.Run("feature branch", func(t *testing.T) {
 		t.Parallel()
-		have := sync.FeatureSyncStrategy(configdomain.BranchTypeFeatureBranch, normalConfig)
+		have := normalConfig.FeatureSyncStrategy(configdomain.BranchTypeFeatureBranch)
 		must.True(t, have.EqualSome(configdomain.SyncStrategyCompress))
 	})
 
 	t.Run("parked branch", func(t *testing.T) {
 		t.Parallel()
-		have := sync.FeatureSyncStrategy(configdomain.BranchTypeParkedBranch, normalConfig)
+		have := normalConfig.FeatureSyncStrategy(configdomain.BranchTypeParkedBranch)
 		must.True(t, have.EqualSome(configdomain.SyncStrategyCompress))
 	})
 
 	t.Run("prototype branch", func(t *testing.T) {
 		t.Parallel()
-		have := sync.FeatureSyncStrategy(configdomain.BranchTypePrototypeBranch, normalConfig)
+		have := normalConfig.FeatureSyncStrategy(configdomain.BranchTypePrototypeBranch)
 		must.True(t, have.EqualSome(configdomain.SyncStrategyMerge))
 	})
 }
