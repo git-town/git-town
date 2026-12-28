@@ -128,9 +128,10 @@ func localBranchProgram(args localBranchProgramArgs) {
 		return
 	}
 	args.Program.Value.Add(&opcodes.CheckoutIfNeeded{Branch: args.localName})
+	syncStrategy := args.Config.NormalConfig.FeatureSyncStrategy(branchType).GetOrZero()
 	switch branchType {
 	case configdomain.BranchTypeFeatureBranch:
-		FeatureBranchProgram(args.Config.NormalConfig.SyncFeatureStrategy.SyncStrategy(), featureBranchArgs{
+		FeatureBranchProgram(syncStrategy, featureBranchArgs{
 			firstCommitMessage:   args.firstCommitMessage,
 			initialParentName:    args.parentNameInitial,
 			initialParentSHA:     args.parentSHAInitial,
@@ -145,7 +146,7 @@ func localBranchProgram(args localBranchProgramArgs) {
 	case configdomain.BranchTypePerennialBranch, configdomain.BranchTypeMainBranch:
 		PerennialBranchProgram(args.branchInfo, args.BranchProgramArgs)
 	case configdomain.BranchTypeParkedBranch:
-		ParkedBranchProgram(args.Config.NormalConfig.SyncFeatureStrategy.SyncStrategy(), args.InitialBranch, featureBranchArgs{
+		ParkedBranchProgram(syncStrategy, args.InitialBranch, featureBranchArgs{
 			firstCommitMessage:   args.firstCommitMessage,
 			initialParentName:    args.parentNameInitial,
 			initialParentSHA:     args.parentSHAInitial,
@@ -162,7 +163,7 @@ func localBranchProgram(args localBranchProgramArgs) {
 	case configdomain.BranchTypeObservedBranch:
 		ObservedBranchProgram(args.branchInfo, args.Program)
 	case configdomain.BranchTypePrototypeBranch:
-		FeatureBranchProgram(args.Config.NormalConfig.SyncPrototypeStrategy.SyncStrategy(), featureBranchArgs{
+		FeatureBranchProgram(syncStrategy, featureBranchArgs{
 			firstCommitMessage:   args.firstCommitMessage,
 			initialParentName:    args.parentNameInitial,
 			initialParentSHA:     args.parentSHAInitial,
