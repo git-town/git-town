@@ -55,7 +55,7 @@ func BranchesToSync(branchInfosToSync gitdomain.BranchInfos, allBranchInfos gitd
 	result := make(configdomain.BranchesToSync, len(branchInfosToSync))
 	for b, branchInfo := range branchInfosToSync {
 		branchNameToSync := branchInfo.GetLocalOrRemoteName()
-		if branchNameToSync.LocalName() == mainBranch || !needsFirstCommitMessage(branchInfo, validatedConfig) {
+		if branchNameToSync.LocalName() == mainBranch || !validatedConfig.NeedsFirstCommitMessage(branchInfo) {
 			result[b] = configdomain.BranchToSync{
 				BranchInfo:         branchInfo,
 				FirstCommitMessage: None[gitdomain.CommitMessage](),
@@ -473,17 +473,6 @@ Start:
 		PendingCommand:          None[string](),
 		RunState:                runState,
 	})
-}
-
-// needsFirstCommitMessage indicates whether syncing the given branch might use the message of its first commit.
-// Only the "compress" sync strategy uses it, and BranchesProgram syncs only branches that exist locally.
-func needsFirstCommitMessage(branchInfo gitdomain.BranchInfo, validatedConfig config.ValidatedConfig) bool {
-	localName, hasLocalName := branchInfo.LocalName().Get()
-	if !hasLocalName {
-		return false
-	}
-	syncStrategy, hasSyncStrategy := validatedConfig.NormalConfig.FeatureSyncStrategy(validatedConfig.BranchType(localName)).Get()
-	return hasSyncStrategy && syncStrategy == configdomain.SyncStrategyCompress
 }
 
 func validateSyncData(data syncData) error {
