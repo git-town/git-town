@@ -1,0 +1,20 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint:
+    name: tool check macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make setup-ci
+      - run: make ps
+      - name: Indicate formatting issues
+        run: git diff HEAD --exit-code --color

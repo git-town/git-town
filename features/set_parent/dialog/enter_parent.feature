@@ -1,4 +1,3 @@
-@messyoutput
 Feature: select the new parent via a visual dialog
 
   Background:

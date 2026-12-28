@@ -36,6 +36,14 @@ Feature: auto-resolve phantom merge conflicts when parent and child modify the s
       |          | git commit --no-edit                              |
       |          | git merge --no-edit --ff origin/branch-2          |
       |          | git push                                          |
+    And Git Town prints:
+      """
+      Auto-resolved phantom merge conflict in "file".
+        conflict type: parent-matches-root
+        resolution: kept the version on "branch-2"
+        reason: "branch-1" and "main" have the same version of this file,
+                "branch-2" has that version in its reflog
+      """
     And no merge is now in progress
     And these commits exist now
       | BRANCH   | LOCATION      | MESSAGE                           | FILE NAME | FILE CONTENT                                             |

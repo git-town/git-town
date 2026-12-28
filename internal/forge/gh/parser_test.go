@@ -5,7 +5,6 @@ import (
 
 	"github.com/git-town/git-town/v24/internal/forge/forgedomain"
 	"github.com/git-town/git-town/v24/internal/forge/gh"
-	"github.com/git-town/git-town/v24/internal/git/gitdomain"
 	"github.com/shoenig/test/must"
 )
 
@@ -73,7 +72,7 @@ func TestParseJSONOutput(t *testing.T) {
 		want := []forgedomain.Proposal{
 			{
 				Data: forgedomain.ProposalData{
-					Body:         gitdomain.NewProposalBodyOpt("GitLab also provides a CLI app. This PR adds support for it similar to GitHub.\n"),
+					Body:         forgedomain.NewProposalBodyOpt("GitLab also provides a CLI app. This PR adds support for it similar to GitHub.\n"),
 					MergeWithAPI: true,
 					Number:       5079,
 					Source:       "kg-glab",

@@ -1,4 +1,3 @@
-@messyoutput
 Feature: enable stashing via CLI flag
 
   Background:

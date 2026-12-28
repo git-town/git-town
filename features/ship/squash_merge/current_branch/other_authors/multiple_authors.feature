@@ -1,4 +1,4 @@
-@messyoutput @skipWindows
+@skipWindows
 Feature: ship a coworker's feature branch
 
   Background:
