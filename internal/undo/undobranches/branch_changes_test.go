@@ -1412,6 +1412,57 @@ func TestChanges(t *testing.T) {
 		must.Eq(t, wantProgram, haveProgram)
 	})
 
+	t.Run("sync feature branches that track the main branch", func(t *testing.T) {
+		t.Parallel()
+		// branch-1 has its own commits, branch-2 has the same commits as the main branch
+		before1 := gitdomain.BranchInfo{
+			Local:      Some(gitdomain.BranchData{Name: "branch-1", SHA: "222222"}),
+			RemoteName: Some(gitdomain.RemoteBranchName("origin/main")),
+			RemoteSHA:  Some(gitdomain.SHA("111111")),
+			SyncStatus: gitdomain.SyncStatusAhead,
+		}
+		after1 := gitdomain.BranchInfo{
+			Local:      Some(gitdomain.BranchData{Name: "branch-1", SHA: "444444"}),
+			RemoteName: Some(gitdomain.RemoteBranchName("origin/main")),
+			RemoteSHA:  Some(gitdomain.SHA("333333")),
+			SyncStatus: gitdomain.SyncStatusAhead,
+		}
+		before2 := gitdomain.BranchInfo{
+			Local:      Some(gitdomain.BranchData{Name: "branch-2", SHA: "111111"}),
+			RemoteName: Some(gitdomain.RemoteBranchName("origin/main")),
+			RemoteSHA:  Some(gitdomain.SHA("111111")),
+			SyncStatus: gitdomain.SyncStatusUpToDate,
+		}
+		after2 := gitdomain.BranchInfo{
+			Local:      Some(gitdomain.BranchData{Name: "branch-2", SHA: "333333"}),
+			RemoteName: Some(gitdomain.RemoteBranchName("origin/main")),
+			RemoteSHA:  Some(gitdomain.SHA("333333")),
+			SyncStatus: gitdomain.SyncStatusUpToDate,
+		}
+		changes := undobranches.BranchSpans{
+			undobranches.BranchSpan{Before: Some(before1), After: Some(after1)},
+			undobranches.BranchSpan{Before: Some(before2), After: Some(after2)},
+		}.Changes()
+		have := changes.UndoProgram(undobranches.BranchChangesUndoProgramArgs{
+			BeginBranch: "branch-1",
+			BranchInfos: gitdomain.BranchInfos{before1, before2},
+			Config: config.ValidatedConfig{
+				ValidatedConfigData: configdomain.ValidatedConfigData{
+					MainBranch: "main",
+				},
+			},
+			EndBranch: "branch-1",
+		})
+		want := program.Program{
+			&opcodes.CheckoutIfNeeded{Branch: "branch-2"},
+			&opcodes.BranchCurrentResetToSHAIfNeeded{MustHaveSHA: "333333", SetToSHA: "111111"},
+			&opcodes.CheckoutIfNeeded{Branch: "branch-1"},
+			&opcodes.BranchCurrentResetToSHAIfNeeded{MustHaveSHA: "444444", SetToSHA: "222222"},
+			&opcodes.CheckoutIfExists{Branch: "branch-1"},
+		}
+		must.Eq(t, want, have)
+	})
+
 	t.Run("sync with a new upstream remote", func(t *testing.T) {
 		t.Parallel()
 		before := gitdomain.BranchesSnapshot{
