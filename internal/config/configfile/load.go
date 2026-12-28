@@ -55,6 +55,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		branchPrefix                Option[configdomain.BranchPrefix]
 		browserEnabled              Option[browserdomain.BrowserEnabled]
 		browserExecutable           Option[browserdomain.BrowserExecutable]
+		compressStrategy            Option[configdomain.CompressStrategy]
 		contributionRegex           Option[configdomain.ContributionRegex]
 		detached                    Option[configdomain.Detached]
 		devRemote                   Option[gitdomain.Remote]
@@ -166,6 +167,12 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 			branchType, err := configdomain.ParseBranchType(stringss.Trim(*data.Branches.UnknownType), messages.ConfigFile)
 			ec.Check(err)
 			unknownBranchType = configdomain.UnknownBranchTypeOpt(branchType)
+		}
+	}
+	if data.Compress != nil {
+		if data.Compress.Strategy != nil {
+			compressStrategy, err = configdomain.ParseCompressStrategy(stringss.Trim(*data.Compress.Strategy), messages.ConfigFile)
+			ec.Check(err)
 		}
 	}
 	if data.Create != nil {
@@ -305,6 +312,7 @@ func Validate(data Data, finalMessages stringslice.Collector) (configdomain.Part
 		BranchTypeOverrides:         configdomain.BranchTypeOverrides{},
 		BrowserExecutable:           browserExecutable,
 		BrowserEnabled:              browserEnabled,
+		CompressStrategy:            compressStrategy,
 		ForgejoToken:                None[forgedomain.ForgejoToken](),
 		ContributionRegex:           contributionRegex,
 		Detached:                    detached,

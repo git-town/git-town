@@ -43,6 +43,9 @@ perennials = ["public", "staging"]
 perennial-regex = "release-.*"
 unknown-type = "prototype"
 
+[compress]
+strategy = "squash"
+
 [create]
 branch-prefix = "feature-"
 new-branch-type = "prototype"
@@ -92,6 +95,9 @@ upstream = true
 					PerennialRegex:    new("release-.*"),
 					Perennials:        []string{"public", "staging"},
 					UnknownType:       new("prototype"),
+				},
+				Compress: &configfile.Compress{
+					Strategy: new("squash"),
 				},
 				Create: &configfile.Create{
 					BranchPrefix:     new("feature-"),
@@ -155,6 +161,7 @@ upstream = true
 				BranchPrefix:        Some(configdomain.BranchPrefix("feature-")),
 				BranchTypeOverrides: configdomain.BranchTypeOverrides{},
 				BrowserExecutable:   Some(browserdomain.BrowserExecutable("chrome")),
+				CompressStrategy:    Some(configdomain.CompressStrategySquash),
 				ContributionRegex:   asserts.NoError1(configdomain.ParseContributionRegex("^gittown-", "test")),
 				Detached:            Some(configdomain.Detached(true)),
 				DevRemote:           Some(gitdomain.Remote("origin")),

@@ -21,6 +21,7 @@ Feature: clear local Git settings while migrating to a config file
       | branch prefix                 | backspace backspace backspace backspace backspace enter |
       | new branch type               | enter                                                   |
       | unknown branch type           | enter                                                   |
+      | compress strategy             | enter                                                   |
       | sync feature strategy         | enter                                                   |
       | sync perennial strategy       | enter                                                   |
       | sync prototype strategy       | enter                                                   |
@@ -62,6 +63,9 @@ Feature: clear local Git settings while migrating to a config file
       main = "main"
       order = "asc"
       unknown-type = "feature"
+
+      [compress]
+      strategy = "fixup"
 
       [create]
       new-branch-type = "feature"

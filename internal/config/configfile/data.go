@@ -3,6 +3,7 @@ package configfile
 // Data defines the Go equivalent of the TOML file content.
 type Data struct {
 	Branches                 *Branches     `toml:"branches"`
+	Compress                 *Compress     `toml:"compress"`
 	Create                   *Create       `toml:"create"`
 	CreatePrototypeBranches  *bool         `toml:"create-prototype-branches"`
 	Hosting                  *Hosting      `toml:"hosting"`
@@ -34,6 +35,10 @@ type Branches struct {
 
 func (self Branches) IsEmpty() bool {
 	return self.Main == nil && len(self.Perennials) == 0
+}
+
+type Compress struct {
+	Strategy *string `toml:"strategy"`
 }
 
 type Create struct {

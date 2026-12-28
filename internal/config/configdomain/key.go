@@ -65,6 +65,7 @@ const (
 	KeyBitbucketUsername                   = Key("git-town.bitbucket-username")
 	KeyBranchPrefix                        = Key("git-town.branch-prefix")
 	KeyBrowser                             = Key("git-town.browser")
+	KeyCompressStrategy                    = Key("git-town.compress-strategy")
 	KeyContributionRegex                   = Key("git-town.contribution-regex")
 	KeyDeprecatedAliasKill                 = Key("alias.kill")
 	KeyDeprecatedAliasRenameBranch         = Key("alias.rename-branch")
@@ -140,6 +141,7 @@ var keys = []Key{
 	KeyBitbucketUsername,
 	KeyBranchPrefix,
 	KeyBrowser,
+	KeyCompressStrategy,
 	KeyContributionRegex,
 	KeyDeprecatedAliasKill,
 	KeyDeprecatedAliasRenameBranch,

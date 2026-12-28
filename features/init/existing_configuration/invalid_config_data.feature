@@ -5,6 +5,7 @@ Feature: Fix invalid configuration data
     And Git Town is not configured
     And local Git setting "git-town.auto-sync" is "zonk"
     And local Git setting "git-town.branch-prefix" is "xx"
+    And local Git setting "git-town.compress-strategy" is "zonk"
     And local Git setting "git-town.contribution-regex" is "(cont"
     And local Git setting "git-town.detached" is "zonk"
     And local Git setting "git-town.feature-regex" is "(feat"
@@ -44,6 +45,7 @@ Feature: Fix invalid configuration data
       | branch prefix                 | backspace backspace a b enter |
       | new branch type               | down enter                    |
       | unknown branch type           | down enter                    |
+      | compress strategy             | enter                         |
       | sync feature strategy         | down enter                    |
       | sync perennial strategy       | down enter                    |
       | sync prototype strategy       | down enter                    |
@@ -70,6 +72,7 @@ Feature: Fix invalid configuration data
       | git config git-town.main-branch main                   |
       | git config git-town.auto-sync false                    |
       | git config git-town.branch-prefix ab                   |
+      | git config git-town.compress-strategy fixup            |
       | git config git-town.contribution-regex cont            |
       | git config git-town.detached true                      |
       | git config git-town.feature-regex feat                 |
@@ -96,6 +99,7 @@ Feature: Fix invalid configuration data
     And Git Town prints:
       """
       Ignoring invalid value for "git-town.auto-sync": "zonk"
+      Ignoring invalid value for "git-town.compress-strategy": "zonk"
       Ignoring invalid value for "git-town.contribution-regex": "(cont"
       Ignoring invalid value for "git-town.detached": "zonk"
       Ignoring invalid value for "git-town.feature-regex": "(feat"

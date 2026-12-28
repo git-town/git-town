@@ -4,6 +4,7 @@ Feature: display invalid Git metadata
     Given a Git repo with origin
     And local Git setting "git-town.auto-sync" is "zonk"
     And local Git setting "git-town.branch-prefix" is ""
+    And local Git setting "git-town.compress-strategy" is "zonk"
     And local Git setting "git-town.contribution-regex" is "(cont"
     And local Git setting "git-town.detached" is "zonk"
     And local Git setting "git-town.feature-regex" is "(feat"
@@ -29,6 +30,7 @@ Feature: display invalid Git metadata
     Then Git Town prints:
       """
       Ignoring invalid value for "git-town.auto-sync": "zonk"
+      Ignoring invalid value for "git-town.compress-strategy": "zonk"
       Ignoring invalid value for "git-town.contribution-regex": "(cont"
       Ignoring invalid value for "git-town.detached": "zonk"
       Ignoring invalid value for "git-town.feature-regex": "(feat"
@@ -70,6 +72,9 @@ Feature: display invalid Git metadata
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: fixup
 
       Create:
         branch prefix: (not set)

@@ -20,6 +20,7 @@ Feature: display configuration from Git metadata
     And Git setting "git-town.auto-sync" is "false"
     And Git setting "git-town.branch-prefix" is "acme-"
     And Git setting "git-town.browser" is "firefox"
+    And Git setting "git-town.compress-strategy" is "squash"
     And Git setting "git-town.contribution-regex" is "^renovate/"
     And Git setting "git-town.detached" is "true"
     And Git setting "git-town.display-types" is "all"
@@ -54,6 +55,9 @@ Feature: display configuration from Git metadata
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: squash
 
       Create:
         branch prefix: acme-
@@ -129,6 +133,9 @@ Feature: display configuration from Git metadata
         offline: no
         git user name: user
         git user email: (configured)
+
+      Compress:
+        compress strategy: fixup
 
       Create:
         branch prefix: (not set)

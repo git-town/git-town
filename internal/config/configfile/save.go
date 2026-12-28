@@ -82,6 +82,12 @@ func RenderTOML(data configdomain.PartialConfig) string {
 		// keep-sorted end
 	}
 
+	compressStrategy, hasCompressStrategy := data.CompressStrategy.Get()
+	if hasCompressStrategy {
+		result.WriteString("\n[compress]\n")
+		result.WriteString(fmt.Sprintf("strategy = %q\n", compressStrategy))
+	}
+
 	branchPrefix, hasBranchPrefix := data.BranchPrefix.Get()
 	newBranchType, hasNewBranchType := data.NewBranchType.Get()
 	shareNewBranches, hasShareNewBranches := data.ShareNewBranches.Get()

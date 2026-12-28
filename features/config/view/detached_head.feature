@@ -55,6 +55,9 @@ Feature: display configuration from Git metadata in detached head state
         git user name: user
         git user email: (configured)
 
+      Compress:
+        compress strategy: fixup
+
       Create:
         branch prefix: acme-
         new branch type: (not set)

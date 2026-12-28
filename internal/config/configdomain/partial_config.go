@@ -27,6 +27,7 @@ type PartialConfig struct {
 	BranchTypeOverrides         BranchTypeOverrides
 	BrowserEnabled              Option[browserdomain.BrowserEnabled]
 	BrowserExecutable           Option[browserdomain.BrowserExecutable]
+	CompressStrategy            Option[CompressStrategy]
 	ContributionRegex           Option[ContributionRegex]
 	Detached                    Option[Detached]
 	DevRemote                   Option[gitdomain.Remote]
@@ -85,6 +86,7 @@ func (self PartialConfig) Merge(other PartialConfig) PartialConfig {
 		BranchTypeOverrides:         other.BranchTypeOverrides.Concat(self.BranchTypeOverrides),
 		BrowserEnabled:              other.BrowserEnabled.Or(self.BrowserEnabled),
 		BrowserExecutable:           other.BrowserExecutable.Or(self.BrowserExecutable),
+		CompressStrategy:            other.CompressStrategy.Or(self.CompressStrategy),
 		ContributionRegex:           other.ContributionRegex.Or(self.ContributionRegex),
 		Detached:                    other.Detached.Or(self.Detached),
 		DevRemote:                   other.DevRemote.Or(self.DevRemote),

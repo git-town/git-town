@@ -57,6 +57,10 @@ func RemoveBranchTypeOverride(runner subshelldomain.Runner, branch gitdomain.Loc
 	return RemoveConfigValue(runner, configdomain.ConfigScopeLocal, key.Key)
 }
 
+func RemoveCompressStrategy(runner subshelldomain.Runner) error {
+	return RemoveConfigValue(runner, configdomain.ConfigScopeLocal, configdomain.KeyCompressStrategy)
+}
+
 func RemoveContributionRegex(runner subshelldomain.Runner) error {
 	return RemoveConfigValue(runner, configdomain.ConfigScopeLocal, configdomain.KeyContributionRegex)
 }
@@ -224,6 +228,10 @@ func SetBranchTypeOverride(runner subshelldomain.Runner, branchType configdomain
 		}
 	}
 	return nil
+}
+
+func SetCompressStrategy(runner subshelldomain.Runner, value configdomain.CompressStrategy, scope configdomain.ConfigScope) error {
+	return SetConfigValue(runner, scope, configdomain.KeyCompressStrategy, value.String())
 }
 
 func SetContributionRegex(runner subshelldomain.Runner, regex configdomain.ContributionRegex, scope configdomain.ConfigScope) error {

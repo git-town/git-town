@@ -72,6 +72,8 @@
     - [Perennial branches](preferences/perennial-branches.md)
     - [Perennial regex](preferences/perennial-regex.md)
     - [Unknown branch type](preferences/unknown-branch-type.md)
+  - [Compress]() <!-- rumdl-disable-line MD042 -->
+    - [Compress strategy](preferences/compress-strategy.md)
   - [Create]() <!-- rumdl-disable-line MD042 -->
     - [Branch prefix](preferences/branch-prefix.md)
     - [New branch type](preferences/new-branch-type.md)

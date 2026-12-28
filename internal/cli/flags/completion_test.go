@@ -30,31 +30,46 @@ func TestFilenameFlags(t *testing.T) {
 func TestFlagValueCompletions(t *testing.T) {
 	t.Parallel()
 	addOrderFlag, _ := flags.Order()
+	addCompressStrategyFlag, _ := flags.CompressStrategy()
 	addShipStrategyFlag, _ := flags.ShipStrategy()
 	addBranchTypeFlag, _ := flags.BranchType()
-	tests := map[string]struct {
-		addFlag flags.AddFunc
-		want    []cobra.Completion
+	tests := []struct {
+		addFlag  flags.AddFunc
+		flagName string
+		testName string
+		want     []cobra.Completion
 	}{
-		"order": {
-			addFlag: addOrderFlag,
-			want:    []cobra.Completion{"asc", "desc"},
+		{
+			addFlag:  addOrderFlag,
+			flagName: "order",
+			testName: "order",
+			want:     []cobra.Completion{"asc", "desc"},
 		},
-		"strategy": {
-			addFlag: addShipStrategyFlag,
-			want:    []cobra.Completion{"api", "always-merge", "fast-forward", "squash-merge"},
+		{
+			addFlag:  addCompressStrategyFlag,
+			flagName: "strategy",
+			testName: "compress strategy",
+			want:     []cobra.Completion{"fixup", "squash"},
 		},
-		"type": {
-			addFlag: addBranchTypeFlag,
-			want:    []cobra.Completion{"main", "perennial", "feature", "parked", "contribution", "observed", "prototype"},
+		{
+			addFlag:  addShipStrategyFlag,
+			flagName: "strategy",
+			testName: "ship strategy",
+			want:     []cobra.Completion{"api", "always-merge", "fast-forward", "squash-merge"},
+		},
+		{
+			addFlag:  addBranchTypeFlag,
+			flagName: "type",
+			testName: "branch type",
+			want:     []cobra.Completion{"main", "perennial", "feature", "parked", "contribution", "observed", "prototype"},
 		},
 	}
-	for flagName, test := range tests {
-		t.Run(flagName, func(t *testing.T) {
+	for _, test := range tests {
+		t.Run(test.testName, func(t *testing.T) {
 			t.Parallel()
 			cmd := cobra.Command{}
 			test.addFlag(&cmd)
-			completionFunc, hasCompletionFunc := cmd.GetFlagCompletionFunc(flagName)
+			completionFunc, hasCompletionFunc := cmd.GetFlagCompletionFunc(test.flagName)
 			must.True(t, hasCompletionFunc)
 			have, directive := completionFunc(&cmd, []string{}, "")
 			must.Eq(t, test.want, have)
