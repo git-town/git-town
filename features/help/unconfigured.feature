@@ -1,7 +1,8 @@
 Feature: show help even if the current repo misses configuration
 
   Scenario Outline:
-    Given I am outside a Git repo
+    Given a Git repo with origin
+    And Git Town is not configured
     When I run "<COMMAND>"
     Then Git Town prints:
       """
