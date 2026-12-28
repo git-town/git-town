@@ -20,7 +20,7 @@ func TestProgress(t *testing.T) {
 		progress.Clear()
 		want := ""
 		if enabled {
-			want = "\x1b]9;4;1;0\a\x1b]9;4;1;50\a\x1b]9;4;1;66\a\x1b]9;4;1;83\a\x1b]9;4;1;100\a\x1b]9;4;0\a"
+			want = "\x1b]9;4;1;0\x1b\\\x1b]9;4;1;50\x1b\\\x1b]9;4;1;66\x1b\\\x1b]9;4;1;83\x1b\\\x1b]9;4;1;100\x1b\\\x1b]9;4;0\x1b\\"
 		}
 		must.EqOp(t, want, output.String())
 	}

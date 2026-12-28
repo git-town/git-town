@@ -476,8 +476,8 @@ echo "new line" >> file
 	sc.Step(`^Git Town reports progress (\d+) times? in the terminal$`, func(ctx context.Context, want int) error {
 		state := ctx.Value(keyScenarioState).(*ScenarioState)
 		output := state.runResult.GetOrPanic().Output
-		progressRunPattern := regexp.MustCompile(`(?s)\x1b]9;4;1;0\a(.*?)\x1b]9;4;0\a`)
-		progressUpdatePattern := regexp.MustCompile(`\x1b]9;4;1;([1-9][0-9]?|100)\a`)
+		progressRunPattern := regexp.MustCompile(`(?s)\x1b]9;4;1;0\x1b\\(.*?)\x1b]9;4;0\x1b\\`)
+		progressUpdatePattern := regexp.MustCompile(`\x1b]9;4;1;([1-9][0-9]?|100)\x1b\\`)
 		have := 0
 		for _, progressRun := range progressRunPattern.FindAllStringSubmatch(output, -1) {
 			if progressUpdatePattern.MatchString(progressRun[1]) {

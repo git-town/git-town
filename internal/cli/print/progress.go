@@ -2,6 +2,7 @@ package print
 
 import (
 	"io"
+	"strings"
 
 	"github.com/charmbracelet/x/ansi"
 )
@@ -38,6 +39,8 @@ func (self *Progress) StepFinished(remaining int) {
 
 func (self *Progress) write(sequence string) {
 	if self.enabled {
+		// GNOME Terminal and Ptyxis ignore progress sequences that end with BEL
+		sequence = strings.TrimSuffix(sequence, "\a") + "\x1b\\"
 		_, _ = self.output.Write([]byte(sequence))
 	}
 }
