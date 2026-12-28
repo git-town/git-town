@@ -14,9 +14,9 @@ Feature: ship the parent of another branch with disabled "push-branches" setting
     And the commits
       | BRANCH | LOCATION      | MESSAGE      |
       | child  | local, origin | child commit |
+    And Git setting "git-town.push-branches" is "false"
     And Git setting "git-town.ship-strategy" is "squash-merge"
     And Git setting "git-town.sync-feature-strategy" is "rebase"
-    And Git setting "git-town.push-branches" is "false"
     And the current branch is "parent"
     When I run "git-town ship -m 'parent done'"
 
