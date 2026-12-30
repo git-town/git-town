@@ -158,6 +158,24 @@ func (self *NormalConfig) DevURL(querier subshelldomain.Querier) Option[giturl.P
 	return self.RemoteURL(querier, self.DevRemote)
 }
 
+// FeatureSyncStrategy provides the strategy with which BranchProgram syncs local branches of the given type,
+// or None if branches of this type don't sync using a feature sync strategy.
+func (self *NormalConfig) FeatureSyncStrategy(branchType configdomain.BranchType) Option[configdomain.SyncStrategy] {
+	switch branchType {
+	case configdomain.BranchTypeFeatureBranch, configdomain.BranchTypeParkedBranch:
+		return Some(self.SyncFeatureStrategy.SyncStrategy())
+	case configdomain.BranchTypePrototypeBranch:
+		return Some(self.SyncPrototypeStrategy.SyncStrategy())
+	case
+		configdomain.BranchTypeContributionBranch,
+		configdomain.BranchTypeMainBranch,
+		configdomain.BranchTypeObservedBranch,
+		configdomain.BranchTypePerennialBranch:
+		return None[configdomain.SyncStrategy]()
+	}
+	panic(fmt.Sprintf("unhandled branch type: %s", branchType))
+}
+
 // OverwriteWith provides a new NormalConfig that contains data from the given PartialConfig,
 // backfilled with data from this NormalConfig where missing
 func (self *NormalConfig) OverwriteWith(other configdomain.PartialConfig) NormalConfig {
