@@ -29,7 +29,6 @@ Feature: display all executed Git commands
       |          | backend  | git stash list                                                                                                                                                                                                                                                                                                                        |
       |          | backend  | git for-each-ref --format=refname:%(refname)%00branchname:%(refname:lstrip=2)%00sha:%(objectname)%00head:%(if)%(HEAD)%(then)Y%(else)N%(end)%00worktreepath:%(worktreepath)%00symref:%(if)%(symref)%(then)Y%(else)N%(end)%00upstream:%(upstream:lstrip=2)%00track:%(upstream:track,nobracket) --sort=refname refs/heads/ refs/remotes/ |
       |          | backend  | git rev-parse --verify --abbrev-ref @{-1}                                                                                                                                                                                                                                                                                             |
-      |          | backend  | git log main..existing --format=%s --reverse                                                                                                                                                                                                                                                                                          |
       |          | backend  | git log --no-merges --format=%H refs/heads/main ^refs/heads/existing                                                                                                                                                                                                                                                                  |
       |          | backend  | git rev-parse existing origin/existing                                                                                                                                                                                                                                                                                                |
       |          | backend  | git rev-parse --verify -q refs/heads/existing                                                                                                                                                                                                                                                                                         |
@@ -46,7 +45,7 @@ Feature: display all executed Git commands
       |          | backend  | git stash list                                                                                                                                                                                                                                                                                                                        |
     And Git Town prints:
       """
-      Ran 30 shell commands.
+      Ran 29 shell commands.
       """
 
   Scenario: undo
