@@ -73,6 +73,17 @@ func (self *ValidatedConfig) MainAndPerennials() gitdomain.LocalBranchNames {
 	return append(gitdomain.LocalBranchNames{self.ValidatedConfigData.MainBranch}, self.NormalConfig.PerennialBranches...)
 }
 
+// NeedsFirstCommitMessage indicates whether syncing the given branch might use the message of its first commit.
+// Only the "compress" sync strategy uses it, and BranchesProgram syncs only branches that exist locally.
+func (self *ValidatedConfig) NeedsFirstCommitMessage(branchInfo gitdomain.BranchInfo) bool {
+	localName, hasLocalName := branchInfo.LocalName().Get()
+	if !hasLocalName {
+		return false
+	}
+	syncStrategy, hasSyncStrategy := self.NormalConfig.FeatureSyncStrategy(self.BranchType(localName)).Get()
+	return hasSyncStrategy && syncStrategy == configdomain.SyncStrategyCompress
+}
+
 func (self *ValidatedConfig) RemoveDeletedBranchesFromLineage(branchInfos gitdomain.BranchInfos, nonExistingBranches gitdomain.LocalBranchNames, runner subshelldomain.Runner, order configdomain.Order) {
 	for _, nonExistingBranch := range nonExistingBranches {
 		self.CleanupBranchFromLineage(runner, nonExistingBranch, order)
